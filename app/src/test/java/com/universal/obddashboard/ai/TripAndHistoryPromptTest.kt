@@ -53,7 +53,7 @@ class TripAndHistoryPromptTest {
         assertEquals(listOf("P0420"), d.dtcCodes)
 
         val text = TripDigest.messages(d, profile, 0.0).joinToString("\n") { it.content }
-        assertTrue(text.contains("5ª 100%"))
+        assertTrue(text.contains("5 挡 100%"))
         assertTrue(text.contains("P0420"))
         for (secret in listOf("12.34", "45.67", "-12,3", "-45,6", t0.toString(), "10:20", "12/01")) {
             assertFalse("vazou: $secret", text.contains(secret))
@@ -72,11 +72,11 @@ class TripAndHistoryPromptTest {
 
     @Test fun historyContextHasTripsFuelAndCodesButNoPlaces() {
         val ctx = HistoryContext.text(profile, listOf(trip), fuelUps, dtcs, 0.0, 24.0, 11220.0, ms)
-        assertTrue(ctx.contains("12/01/2026: 91,6 km"))
-        assertTrue(ctx.contains("32,20 L de gasolina aditivada"))
+        assertTrue(ctx.contains("12/01/2026：91,6 km"))
+        assertTrue(ctx.contains("32,20 L 含添加剂汽油"))
         assertTrue(ctx.contains("12,98 km/l"))                              // 418 km / 32,203 L
         assertTrue(ctx.contains("P0420"))
-        assertTrue(ctx.contains("nível estimado agora 24,0 L"))
+        assertTrue(ctx.contains("当前估算油位 24,0 L"))
         for (secret in listOf("Posto A", "Posto B", "Cidade 1", "Cidade 2", "rua X", "12.34", "45.67", "10:20")) {
             assertFalse("vazou: $secret", ctx.contains(secret))
         }

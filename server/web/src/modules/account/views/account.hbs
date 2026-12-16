@@ -1,48 +1,48 @@
 <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
   <div class="profile-avatar">
-    {{#if account.avatarVersion}}<img src="/meus-dados/foto?v={{account.avatarVersion}}" alt="Sua foto de perfil">{{else}}<span aria-hidden="true">{{initials account.displayName account.username}}</span>{{/if}}
+    {{#if account.avatarVersion}}<img src="/meus-dados/foto?v={{account.avatarVersion}}" alt="您的头像照片">{{else}}<span aria-hidden="true">{{initials account.displayName account.username}}</span>{{/if}}
   </div>
   <div class="profile-head">
     <h1 class="h4 mb-0 text-break">{{#if account.displayName}}{{account.displayName}}{{else}}{{account.username}}{{/if}}</h1>
-    <p class="small text-body-secondary mb-2 text-break">{{#if account.email}}{{account.email}}{{else}}Sem e-mail cadastrado{{/if}}</p>
+    <p class="small text-body-secondary mb-2 text-break">{{#if account.email}}{{account.email}}{{else}}未登记邮箱{{/if}}</p>
     <span class="badge text-bg-primary">{{roleLabel account.role}}</span>
-    <span class="badge text-bg-success">Ativo</span>
+    <span class="badge text-bg-success">已激活</span>
   </div>
   <div class="profile-actions d-flex flex-wrap align-items-center gap-2">
     <form method="post" action="/meus-dados/foto" enctype="multipart/form-data">
       <input type="hidden" name="_csrf" value="{{csrf}}">
-      <label class="btn btn-outline-primary btn-sm mb-0" for="avatar"><i class="fa-solid fa-camera me-1" aria-hidden="true"></i>Alterar foto</label>
+      <label class="btn btn-outline-primary btn-sm mb-0" for="avatar"><i class="fa-solid fa-camera me-1" aria-hidden="true"></i>更换照片</label>
       <input class="visually-hidden" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp">
     </form>
     {{#if account.avatarVersion}}
-    <form method="post" action="/meus-dados/foto/remover" data-confirm="Remover sua foto de perfil?" data-confirm-label="Remover" data-confirm-tone="warning">
+    <form method="post" action="/meus-dados/foto/remover" data-confirm="移除您的头像照片？" data-confirm-label="移除" data-confirm-tone="warning">
       <input type="hidden" name="_csrf" value="{{csrf}}">
-      <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Remover foto</button>
+      <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>移除照片</button>
     </form>
     {{/if}}
   </div>
 </div>
-<p class="small text-body-secondary">Foto em JPG, PNG ou WebP, com até 5 MB.</p>
+<p class="small text-body-secondary">照片支持 JPG、PNG 或 WebP，最大 5 MB。</p>
 <div class="alert alert-danger" id="avatar-error" role="alert" hidden></div>
 
 {{> formError}}
 
 <div class="card mb-4">
-  <div class="card-header fw-semibold"><i class="fa-solid fa-id-card me-2" aria-hidden="true"></i>Dados</div>
+  <div class="card-header fw-semibold"><i class="fa-solid fa-id-card me-2" aria-hidden="true"></i>资料</div>
   <div class="card-body">
     <form method="post" action="/meus-dados/perfil" class="row g-3" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-md-6">
-        <label class="form-label fw-semibold" for="displayName">Nome</label>
+        <label class="form-label fw-semibold" for="displayName">姓名</label>
         <input class="form-control" id="displayName" name="displayName" value="{{account.displayName}}" autocomplete="name" maxlength="80">
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold" for="login-name">Usuário</label>
+        <label class="form-label fw-semibold" for="login-name">用户名</label>
         <input class="form-control" id="login-name" value="{{account.username}}" disabled>
-        <div class="form-text">O nome de usuário não pode ser alterado.</div>
+        <div class="form-text">用户名不可更改。</div>
       </div>
       <div class="col-12 text-end">
-        <button class="btn btn-success" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Atualizar</button>
+        <button class="btn btn-success" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>更新</button>
       </div>
     </form>
   </div>
@@ -50,41 +50,41 @@
 
 {{#unless user.impersonatedBy}}
 <div class="card mb-4">
-  <div class="card-header fw-semibold"><i class="fa-solid fa-envelope me-2" aria-hidden="true"></i>Trocar e-mail</div>
+  <div class="card-header fw-semibold"><i class="fa-solid fa-envelope me-2" aria-hidden="true"></i>更换邮箱</div>
   <div class="card-body">
-    {{#if account.pendingEmail}}<div class="alert alert-warning" role="status">Aguardando confirmação de <strong class="text-break">{{account.pendingEmail}}</strong>. Abra o link enviado para esse endereço.</div>{{/if}}
+    {{#if account.pendingEmail}}<div class="alert alert-warning" role="status">等待确认 <strong class="text-break">{{account.pendingEmail}}</strong>。请打开发送到该地址的链接。</div>{{/if}}
     <form method="post" action="/meus-dados/email" class="row g-3" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-12">
-        <label class="form-label fw-semibold" for="current-email">E-mail atual</label>
-        <input class="form-control" id="current-email" value="{{#if account.email}}{{account.email}}{{else}}Nenhum e-mail confirmado{{/if}}" disabled>
+        <label class="form-label fw-semibold" for="current-email">当前邮箱</label>
+        <input class="form-control" id="current-email" value="{{#if account.email}}{{account.email}}{{else}}未确认任何邮箱{{/if}}" disabled>
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold required-mark" for="newEmail">Novo e-mail</label>
+        <label class="form-label fw-semibold required-mark" for="newEmail">新邮箱</label>
         <input class="form-control" id="newEmail" name="newEmail" type="email" autocomplete="email" maxlength="254" required>
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold required-mark" for="confirmEmail">Confirmar e-mail</label>
+        <label class="form-label fw-semibold required-mark" for="confirmEmail">确认邮箱</label>
         <input class="form-control" id="confirmEmail" name="confirmEmail" type="email" autocomplete="off" maxlength="254" data-rule-equalto="#newEmail" required>
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold required-mark" for="emailPassword">Senha atual</label>
+        <label class="form-label fw-semibold required-mark" for="emailPassword">当前密码</label>
         <div class="input-group">
           <input class="form-control" id="emailPassword" name="currentPassword" type="password" autocomplete="current-password" required>
-          <button class="btn btn-outline-secondary" type="button" data-password-toggle="emailPassword" aria-label="Mostrar senha" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
+          <button class="btn btn-outline-secondary" type="button" data-password-toggle="emailPassword" aria-label="显示密码" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="col-12 text-end">
-        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-envelope me-1" aria-hidden="true"></i>Alterar e-mail</button>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-envelope me-1" aria-hidden="true"></i>更改邮箱</button>
       </div>
     </form>
   </div>
 </div>
 
 <div class="card mb-4" id="avisos-carro">
-  <div class="card-header fw-semibold"><i class="fa-solid fa-bell me-2" aria-hidden="true"></i>Avisos do carro por e-mail</div>
+  <div class="card-header fw-semibold"><i class="fa-solid fa-bell me-2" aria-hidden="true"></i>车辆邮件提醒</div>
   <div class="card-body">
-    <p class="small text-body-secondary">Avisos dos veículos da sua conta{{#if account.email}}, enviados para <strong class="text-break">{{account.email}}</strong>{{else}}. Sem e-mail confirmado, nada é enviado{{/if}}. Cada aviso sai uma vez por acontecimento (a mesma falha só volta depois de 30 dias; bateria fraca, no máximo a cada 3 dias) e nunca leva a localização.</p>
+    <p class="small text-body-secondary">您账户下车辆的提醒{{#if account.email}}，发送至 <strong class="text-break">{{account.email}}</strong>{{else}}。未确认邮箱时不会发送任何提醒{{/if}}。每个事件只发送一次提醒（同一故障仅在 30 天后再次提醒；蓄电池亏电最多每 3 天提醒一次），且绝不包含位置信息。</p>
     <form method="post" action="/meus-dados/avisos-do-carro" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       {{#each account.vehicleAlerts}}
@@ -93,22 +93,22 @@
         <label class="form-check-label" for="aviso-{{id}}">{{label}}</label>
       </div>
       {{/each}}
-      <button class="btn btn-primary mt-2" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Salvar avisos</button>
+      <button class="btn btn-primary mt-2" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>保存提醒</button>
     </form>
   </div>
 </div>
 
 {{#if account.canSetPrivacyZones}}{{#unless user.impersonatedBy}}
 <div class="card mb-4" id="areas-aviso">
-  <div class="card-header fw-semibold"><i class="fa-solid fa-location-dot me-2" aria-hidden="true"></i>Avisos por local e horário</div>
+  <div class="card-header fw-semibold"><i class="fa-solid fa-location-dot me-2" aria-hidden="true"></i>位置与时段提醒</div>
   <div class="card-body">
-    <p class="small text-body-secondary">Um e-mail quando um veículo da conta sai de uma das áreas abaixo, ou quando anda no horário marcado. Os dois avisos ligam e desligam em "Avisos do carro por e-mail" e nunca levam a localização. Valem só para as viagens depois de salvar. Se o lugar estiver numa zona de privacidade do app, faça a área maior que a zona: o app não manda a posição de dentro dela.</p>
-    <h3 class="h6 mt-3">Áreas</h3>
+    <p class="small text-body-secondary">当账户下某辆车离开下列任一区域，或在设定时段内行驶时发送邮件。这两类提醒在“车辆邮件提醒”中统一开关，且绝不包含位置信息。仅对保存之后的行程生效。如果该地点位于应用的隐私区域内，请将区域设置得比隐私区域更大：应用不会发送隐私区域内的位置。</p>
+    <h3 class="h6 mt-3">区域</h3>
     {{#if account.alertAreas.length}}
     <div class="table-responsive mb-3">
       <table class="table table-sm table-striped table-hover align-middle mb-0">
         <thead class="table-dark">
-          <tr><th scope="col">Nome</th><th scope="col">Centro</th><th scope="col">Raio</th><th scope="col" class="text-end"><span class="visually-hidden">Ações</span></th></tr>
+          <tr><th scope="col">名称</th><th scope="col">中心</th><th scope="col">半径</th><th scope="col" class="text-end"><span class="visually-hidden">操作</span></th></tr>
         </thead>
         <tbody>
           {{#each account.alertAreas}}
@@ -117,9 +117,9 @@
             <td><span class="font-telemetry">{{lat}}, {{lon}}</span></td>
             <td><span class="font-telemetry">{{radiusM}}</span> <small class="text-body-secondary">m</small></td>
             <td class="text-end">
-              <form method="post" action="/meus-dados/areas-de-aviso/{{@index}}/remover" data-confirm="Remover a área &quot;{{name}}&quot;? A saída dela deixa de avisar." data-confirm-label="Remover" data-confirm-tone="warning">
+              <form method="post" action="/meus-dados/areas-de-aviso/{{@index}}/remover" data-confirm="移除区域 &quot;{{name}}&quot;？离开该区域时将不再提醒。" data-confirm-label="移除" data-confirm-tone="warning">
                 <input type="hidden" name="_csrf" value="{{../csrf}}">
-                <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Remover a área {{name}}"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Remover</button>
+                <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="移除区域 {{name}}"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>移除</button>
               </form>
             </td>
           </tr>
@@ -132,15 +132,15 @@
     <form method="post" action="/meus-dados/areas-de-aviso" class="row g-3" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-md-4">
-        <label class="form-label fw-semibold required-mark" for="areaName">Nome</label>
-        <input class="form-control" id="areaName" name="name" maxlength="40" placeholder="Ex.: Cidade" required>
+        <label class="form-label fw-semibold required-mark" for="areaName">名称</label>
+        <input class="form-control" id="areaName" name="name" maxlength="40" placeholder="例如：城市" required>
       </div>
       <div class="col-md-5">
-        <label class="form-label fw-semibold required-mark" for="areaCenter">Centro (latitude, longitude)</label>
+        <label class="form-label fw-semibold required-mark" for="areaCenter">中心（纬度，经度）</label>
         <input class="form-control font-telemetry" id="areaCenter" name="center" inputmode="decimal" autocomplete="off" maxlength="60" placeholder="-10.12345, -20.12345" required>
       </div>
       <div class="col-md-3">
-        <label class="form-label fw-semibold required-mark" for="areaRadius">Raio</label>
+        <label class="form-label fw-semibold required-mark" for="areaRadius">半径</label>
         <select class="form-select" id="areaRadius" name="radiusM" required>
           <option value="200">200 m</option>
           <option value="500">500 m</option>
@@ -153,34 +153,34 @@
         </select>
       </div>
       <div class="col-12 d-flex flex-wrap align-items-center gap-2">
-        <span class="form-text me-auto">Copie as coordenadas de um mapa (no Google Maps, toque e segure no lugar). Até 5 áreas, de 200 m a 50 km.</span>
-        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Adicionar área</button>
+        <span class="form-text me-auto">可从地图复制坐标（在 Google Maps 中长按该地点）。最多 5 个区域，半径 200 m 至 50 km。</span>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>添加区域</button>
       </div>
     </form>
     {{else}}
-    <p class="small text-body-secondary">Limite de 5 áreas. Remova uma para adicionar outra.</p>
+    <p class="small text-body-secondary">区域上限为 5 个。请先移除一个再添加。</p>
     {{/unless}}
-    <h3 class="h6 mt-4">Horário</h3>
-    <p class="small text-body-secondary">Avisa quando um veículo anda nesta faixa de horário (hora de Brasília); pode passar da meia-noite, como das 22:00 às 05:00.{{#if account.alertQuietText}} Agora: das <span class="font-telemetry">{{account.alertQuietText.from}}</span> às <span class="font-telemetry">{{account.alertQuietText.to}}</span>.{{else}} Agora: desligado.{{/if}}</p>
+    <h3 class="h6 mt-4">时段</h3>
+    <p class="small text-body-secondary">当车辆在此时间范围内行驶时提醒（巴西利亚时间）；可跨越午夜，例如 22:00 至 05:00。{{#if account.alertQuietText}}当前：<span class="font-telemetry">{{account.alertQuietText.from}}</span> 至 <span class="font-telemetry">{{account.alertQuietText.to}}</span>。{{else}}当前：已关闭。{{/if}}</p>
     <form method="post" action="/meus-dados/horario-de-aviso" class="row g-3 align-items-end" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-6 col-md-3">
-        <label class="form-label fw-semibold required-mark" for="quietFrom">Das</label>
+        <label class="form-label fw-semibold required-mark" for="quietFrom">从</label>
         <input class="form-control font-telemetry" type="time" id="quietFrom" name="from" value="{{#if account.alertQuietText}}{{account.alertQuietText.from}}{{else}}00:00{{/if}}" required>
       </div>
       <div class="col-6 col-md-3">
-        <label class="form-label fw-semibold required-mark" for="quietTo">Às</label>
+        <label class="form-label fw-semibold required-mark" for="quietTo">至</label>
         <input class="form-control font-telemetry" type="time" id="quietTo" name="to" value="{{#if account.alertQuietText}}{{account.alertQuietText.to}}{{else}}05:00{{/if}}" required>
       </div>
       <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
-        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Salvar horário</button>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>保存时段</button>
       </div>
     </form>
     {{#if account.alertQuietText}}
     <form method="post" action="/meus-dados/horario-de-aviso" class="mt-2">
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <input type="hidden" name="off" value="1">
-      <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="fa-solid fa-bell-slash me-1" aria-hidden="true"></i>Desligar o horário</button>
+      <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="fa-solid fa-bell-slash me-1" aria-hidden="true"></i>关闭时段提醒</button>
     </form>
     {{/if}}
   </div>
@@ -189,14 +189,14 @@
 
 {{#if account.canSetPrivacyZones}}{{#unless user.impersonatedBy}}
 <div class="card mb-4" id="zona-privacidade">
-  <div class="card-header fw-semibold"><i class="fa-solid fa-eye-slash me-2" aria-hidden="true"></i>Zona de privacidade</div>
+  <div class="card-header fw-semibold"><i class="fa-solid fa-eye-slash me-2" aria-hidden="true"></i>隐私区域</div>
   <div class="card-body">
-    <p class="small text-body-secondary">Em volta de lugares como sua casa ou o trabalho, o painel não mostra o percurso: os pontos dentro da zona somem, e a viagem parece começar e terminar na borda. Vale para o mapa das viagens, a posição ao vivo, as exportações e para todos que veem seus veículos. Distância e combustível não mudam. Até 3 zonas, de 100 a 2000 m. O app tem o mesmo ajuste para o que ele envia e exporta.</p>
+    <p class="small text-body-secondary">在住宅或工作地点等场所周围，面板不会显示行驶轨迹：区域内的点会被隐藏，行程看起来从区域边缘开始并结束。适用于行程地图、实时位置、导出数据以及所有可查看您车辆的人。距离和油耗不受影响。最多 3 个区域，半径 100 至 2000 m。应用端有相同设置，用于控制其发送和导出的数据。</p>
     {{#if account.privacyZones.length}}
     <div class="table-responsive mb-3">
       <table class="table table-sm table-striped table-hover align-middle mb-0">
         <thead class="table-dark">
-          <tr><th scope="col">Nome</th><th scope="col">Centro</th><th scope="col">Raio</th><th scope="col" class="text-end"><span class="visually-hidden">Ações</span></th></tr>
+          <tr><th scope="col">名称</th><th scope="col">中心</th><th scope="col">半径</th><th scope="col" class="text-end"><span class="visually-hidden">操作</span></th></tr>
         </thead>
         <tbody>
           {{#each account.privacyZones}}
@@ -205,9 +205,9 @@
             <td><span class="font-telemetry">{{lat}}, {{lon}}</span></td>
             <td><span class="font-telemetry">{{radiusM}}</span> <small class="text-body-secondary">m</small></td>
             <td class="text-end">
-              <form method="post" action="/meus-dados/zona-de-privacidade/{{@index}}/remover" data-confirm="Remover a zona &quot;{{name}}&quot;? O percurso volta a aparecer nesse lugar." data-confirm-label="Remover" data-confirm-tone="warning">
+              <form method="post" action="/meus-dados/zona-de-privacidade/{{@index}}/remover" data-confirm="移除区域 &quot;{{name}}&quot;？该地点的轨迹将重新显示。" data-confirm-label="移除" data-confirm-tone="warning">
                 <input type="hidden" name="_csrf" value="{{../csrf}}">
-                <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Remover a zona {{name}}"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Remover</button>
+                <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="移除区域 {{name}}"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>移除</button>
               </form>
             </td>
           </tr>
@@ -220,15 +220,15 @@
     <form method="post" action="/meus-dados/zona-de-privacidade" class="row g-3" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-md-4">
-        <label class="form-label fw-semibold required-mark" for="zoneName">Nome</label>
-        <input class="form-control" id="zoneName" name="name" maxlength="40" placeholder="Ex.: Casa" required>
+        <label class="form-label fw-semibold required-mark" for="zoneName">名称</label>
+        <input class="form-control" id="zoneName" name="name" maxlength="40" placeholder="例如：家" required>
       </div>
       <div class="col-md-5">
-        <label class="form-label fw-semibold required-mark" for="zoneCenter">Centro (latitude, longitude)</label>
+        <label class="form-label fw-semibold required-mark" for="zoneCenter">中心（纬度，经度）</label>
         <input class="form-control font-telemetry" id="zoneCenter" name="center" inputmode="decimal" autocomplete="off" maxlength="60" placeholder="-10.12345, -20.12345" required>
       </div>
       <div class="col-md-3">
-        <label class="form-label fw-semibold required-mark" for="zoneRadius">Raio</label>
+        <label class="form-label fw-semibold required-mark" for="zoneRadius">半径</label>
         <select class="form-select" id="zoneRadius" name="radiusM" required>
           <option value="100">100 m</option>
           <option value="200">200 m</option>
@@ -239,47 +239,47 @@
         </select>
       </div>
       <div class="col-12 d-flex flex-wrap align-items-center gap-2">
-        <span class="form-text me-auto">Sem digitar: na página de uma viagem, use "Usar o início desta viagem". Ou copie as coordenadas de um mapa (no Google Maps, toque e segure no lugar).</span>
-        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Adicionar zona</button>
+        <span class="form-text me-auto">无需手动输入：在行程页面使用“使用此行程的起点”。也可从地图复制坐标（在 Google Maps 中长按该地点）。</span>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>添加区域</button>
       </div>
     </form>
     {{else}}
-    <p class="small text-body-secondary mb-0">Limite de 3 zonas. Remova uma para adicionar outra.</p>
+    <p class="small text-body-secondary mb-0">隐私区域上限为 3 个。请先移除一个再添加。</p>
     {{/unless}}
   </div>
 </div>
 {{/unless}}{{/if}}
 
 <div class="card mb-4">
-  <div class="card-header fw-semibold"><i class="fa-solid fa-lock me-2" aria-hidden="true"></i>Trocar senha</div>
+  <div class="card-header fw-semibold"><i class="fa-solid fa-lock me-2" aria-hidden="true"></i>修改密码</div>
   <div class="card-body">
     <form method="post" action="/meus-dados/senha" class="row g-3" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-12">
-        <label class="form-label fw-semibold required-mark" for="currentPassword">Senha atual</label>
+        <label class="form-label fw-semibold required-mark" for="currentPassword">当前密码</label>
         <div class="input-group">
           <input class="form-control" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
-          <button class="btn btn-outline-secondary" type="button" data-password-toggle="currentPassword" aria-label="Mostrar senha" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
+          <button class="btn btn-outline-secondary" type="button" data-password-toggle="currentPassword" aria-label="显示密码" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold required-mark" for="newPassword">Nova senha</label>
+        <label class="form-label fw-semibold required-mark" for="newPassword">新密码</label>
         <div class="input-group">
           <input class="form-control" id="newPassword" name="newPassword" type="password" autocomplete="new-password" data-rule-strongpassword="true" data-rule-notusername="#login-name" required>
-          <button class="btn btn-outline-secondary" type="button" data-password-toggle="newPassword" aria-label="Mostrar senha" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
+          <button class="btn btn-outline-secondary" type="button" data-password-toggle="newPassword" aria-label="显示密码" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
         </div>
-        <div class="form-text">Uma frase longa é uma boa opção.</div>
+        <div class="form-text">长句是不错的选择。</div>
         {{> passwordStrength for="newPassword"}}
       </div>
       <div class="col-md-6">
-        <label class="form-label fw-semibold required-mark" for="confirm">Confirmar nova senha</label>
+        <label class="form-label fw-semibold required-mark" for="confirm">确认新密码</label>
         <div class="input-group">
           <input class="form-control" id="confirm" name="confirm" type="password" autocomplete="new-password" data-rule-equalto="#newPassword" required>
-          <button class="btn btn-outline-secondary" type="button" data-password-toggle="confirm" aria-label="Mostrar senha" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
+          <button class="btn btn-outline-secondary" type="button" data-password-toggle="confirm" aria-label="显示密码" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i></button>
         </div>
       </div>
       <div class="col-12 text-end">
-        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-key me-1" aria-hidden="true"></i>Alterar senha</button>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-key me-1" aria-hidden="true"></i>更改密码</button>
       </div>
     </form>
   </div>
@@ -287,78 +287,78 @@
 
 <div class="card mb-4 mfa-card" id="mfa">
   <div class="card-header d-flex justify-content-between align-items-center gap-2">
-    <span class="fw-semibold"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>Verificação em duas etapas (2FA)</span>
-    {{#if account.mfaEnabled}}<span class="badge mfa-badge-on"><i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>Ativa</span>{{else}}<span class="badge text-bg-secondary">Inativa</span>{{/if}}
+    <span class="fw-semibold"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>两步验证（2FA）</span>
+    {{#if account.mfaEnabled}}<span class="badge mfa-badge-on"><i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>已开启</span>{{else}}<span class="badge text-bg-secondary">未开启</span>{{/if}}
   </div>
   <div class="card-body">
     {{#if user.mfaSetupRequired}}
     <div class="alert alert-warning d-flex gap-2" role="alert">
       <i class="fa-solid fa-triangle-exclamation mt-1" aria-hidden="true"></i>
-      <span>Para o seu perfil, a verificação em duas etapas é <strong>obrigatória</strong>. Ative-a abaixo para voltar a usar o painel.</span>
+      <span>您的角色配置要求<strong>必须</strong>启用两步验证。请在下方开启后继续使用面板。</span>
     </div>
     {{/if}}
     {{#if account.mfaEnabled}}
-    <p class="mb-2">Cada login pede, além da senha, o código do seu aplicativo autenticador.</p>
+    <p class="mb-2">每次登录时，除密码外还需输入身份验证器应用中的验证码。</p>
     <p class="small mb-3 {{#if account.recoveryLow}}text-warning-emphasis{{else}}text-body-secondary{{/if}}">
-      <i class="fa-solid fa-key me-1" aria-hidden="true"></i>{{account.recoveryLeft}} códigos de recuperação restantes.{{#if account.recoveryLow}} Use "Trocar o aplicativo autenticador" (pode ser o mesmo celular) para gerar códigos novos.{{/if}}
+      <i class="fa-solid fa-key me-1" aria-hidden="true"></i>剩余 {{account.recoveryLeft}} 个恢复代码。{{#if account.recoveryLow}}请使用“更换身份验证器应用”（可以是同一部手机）生成新的恢复代码。{{/if}}
     </p>
     <button class="btn btn-outline-primary mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#mfa-swap" aria-expanded="{{#if mfaSwapOpen}}true{{else}}false{{/if}}" aria-controls="mfa-swap">
-      <i class="fa-solid fa-mobile-screen-button me-1" aria-hidden="true"></i>Trocar o aplicativo autenticador
+      <i class="fa-solid fa-mobile-screen-button me-1" aria-hidden="true"></i>更换身份验证器应用
     </button>
     <div class="collapse{{#if mfaSwapOpen}} show{{/if}}" id="mfa-swap">
-      <p class="small text-body-secondary mt-1 mb-0">Para usar outro celular sem desligar a verificação. Também gera códigos de recuperação novos.</p>
+      <p class="small text-body-secondary mt-1 mb-0">用于在不关闭验证的情况下换用另一部手机。同时会生成新的恢复代码。</p>
       <form method="post" action="/meus-dados/2fa/trocar" class="row g-3 mt-1 mb-3" data-validate>
         <input type="hidden" name="_csrf" value="{{csrf}}">
         <div class="col-md-6">
-          <label class="form-label fw-semibold required-mark" for="mfaSwapPassword">Senha atual</label>
+          <label class="form-label fw-semibold required-mark" for="mfaSwapPassword">当前密码</label>
           <input class="form-control" id="mfaSwapPassword" name="currentPassword" type="password" autocomplete="current-password" required>
         </div>
         <div class="col-md-6">
-          <label class="form-label fw-semibold required-mark" for="mfaSwapCode">Código do aplicativo atual ou de recuperação</label>
+          <label class="form-label fw-semibold required-mark" for="mfaSwapCode">当前应用验证码或恢复代码</label>
           <input class="form-control" id="mfaSwapCode" name="code" data-otp="recovery" autocomplete="one-time-code" minlength="6" maxlength="16" required>
         </div>
-        <div class="col-12 text-end"><button class="btn btn-primary" type="submit">Continuar<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></button></div>
+        <div class="col-12 text-end"><button class="btn btn-primary" type="submit">继续<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></button></div>
       </form>
     </div>
     {{#if user.mfaRequired}}
-    <p class="small text-body-secondary mb-0"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Obrigatória para o seu perfil: não pode ser desativada.</p>
+    <p class="small text-body-secondary mb-0"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>您的角色配置要求必须启用：无法关闭。</p>
     {{else}}
     <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#mfa-off" aria-expanded="{{#if mfaOpen}}true{{else}}false{{/if}}" aria-controls="mfa-off">
-      <i class="fa-solid fa-shield me-1" aria-hidden="true"></i>Desativar 2FA
+      <i class="fa-solid fa-shield me-1" aria-hidden="true"></i>关闭 2FA
     </button>
     <div class="collapse{{#if mfaOpen}} show{{/if}}" id="mfa-off">
-      <form method="post" action="/meus-dados/2fa/desativar" class="row g-3 mt-1" data-validate data-confirm="Desativar a verificação em duas etapas? Sua conta fica protegida só pela senha." data-confirm-label="Desativar" data-confirm-tone="warning">
+      <form method="post" action="/meus-dados/2fa/desativar" class="row g-3 mt-1" data-validate data-confirm="关闭两步验证？届时您的账户将仅受密码保护。" data-confirm-label="关闭" data-confirm-tone="warning">
         <input type="hidden" name="_csrf" value="{{csrf}}">
         <div class="col-md-6">
-          <label class="form-label fw-semibold required-mark" for="mfaOffPassword">Senha atual</label>
+          <label class="form-label fw-semibold required-mark" for="mfaOffPassword">当前密码</label>
           <input class="form-control" id="mfaOffPassword" name="currentPassword" type="password" autocomplete="current-password" required>
         </div>
         <div class="col-md-6">
-          <label class="form-label fw-semibold required-mark" for="mfaOffCode">Código do aplicativo ou de recuperação</label>
+          <label class="form-label fw-semibold required-mark" for="mfaOffCode">应用验证码或恢复代码</label>
           <input class="form-control" id="mfaOffCode" name="code" data-otp="recovery" autocomplete="one-time-code" minlength="6" maxlength="16" required>
         </div>
-        <div class="col-12 text-end"><button class="btn btn-danger" type="submit">Desativar</button></div>
+        <div class="col-12 text-end"><button class="btn btn-danger" type="submit">关闭</button></div>
       </form>
     </div>
     {{/if}}
     {{else}}
-    <p class="mb-2">Adicione uma camada extra de segurança à sua conta. Depois de ativar, cada login pede também um código gerado pelo aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…). Mesmo que alguém descubra sua senha, não entra sem o celular.</p>
+    <p class="mb-2">为您的账户增加一层额外保护。开启后，每次登录还需输入身份验证器应用（Google Authenticator、Microsoft Authenticator、Authy…）生成的验证码。即使有人得知您的密码，没有手机也无法登录。</p>
     <ol class="mfa-steps small text-body-secondary">
-      <li>Confirme sua senha.</li>
-      <li>Escaneie o QR Code no aplicativo e digite o código de 6 dígitos.</li>
-      <li>Guarde os códigos de recuperação, para o caso de perder o celular.</li>
+      <li>确认您的密码。</li>
+      <li>使用应用扫描 QR Code 并输入 6 位验证码。</li>
+      <li>妥善保存恢复代码，以备手机丢失时使用。</li>
     </ol>
     <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#mfa-on" aria-expanded="{{#if mfaOpen}}true{{else}}false{{/if}}" aria-controls="mfa-on">
-      <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Ativar 2FA
+      <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>开启 2FA
     </button>
     <div class="collapse{{#if mfaOpen}} show{{else if user.mfaSetupRequired}} show{{/if}}" id="mfa-on">
       <form method="post" action="/meus-dados/2fa/iniciar" class="row g-3 mt-1" data-validate>
         <input type="hidden" name="_csrf" value="{{csrf}}">
         <div class="col-md-6">
-          <label class="form-label fw-semibold required-mark" for="mfaPassword">Senha atual</label>
+          <label class="form-label fw-semibold required-mark" for="mfaPassword">当前密码</label>
           <input class="form-control" id="mfaPassword" name="currentPassword" type="password" autocomplete="current-password" required>
         </div>
-        <div class="col-12 text-end"><button class="btn btn-primary" type="submit">Continuar<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></button></div>
+        <div class="col-12 text-end"><button class="btn btn-primary" type="submit">继续<i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></button></div>
       </form>
     </div>
     {{/if}}
@@ -368,29 +368,29 @@
 {{#if passkeys}}
 <div class="card mb-4" id="passkeys">
   <div class="card-header d-flex justify-content-between align-items-center gap-2">
-    <span class="fw-semibold"><i class="fa-solid fa-fingerprint me-2" aria-hidden="true"></i>Passkeys</span>
+    <span class="fw-semibold"><i class="fa-solid fa-fingerprint me-2" aria-hidden="true"></i>通行密钥（Passkey）</span>
     {{#if passkeys.passkeys.length}}<span class="badge mfa-badge-on">{{passkeys.passkeys.length}}</span>{{/if}}
   </div>
   <div class="card-body">
-    <p class="mb-2">Entre no painel com a digital, o rosto ou o PIN do celular ou do computador, sem digitar a senha nem o código. A passkey só funciona no endereço do painel, então uma página falsa não consegue usá-la, e o servidor guarda só a parte pública dela.</p>
-    <p class="small text-body-secondary mb-3"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>A senha{{#if account.mfaEnabled}} e a verificação em duas etapas continuam valendo{{else}} continua valendo{{/if}} para entrar de outro aparelho.</p>
+    <p class="mb-2">使用手机或电脑的指纹、面容或 PIN 登录面板，无需输入密码或验证码。通行密钥（Passkey）仅在面板地址上有效，因此伪造页面无法使用它，服务器也只保存其公钥部分。</p>
+    <p class="small text-body-secondary mb-3"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>密码{{#if account.mfaEnabled}}和两步验证仍可用于{{else}}仍可用于{{/if}}在其他设备上登录。</p>
     {{#if passkeys.passkeys.length}}
     <div class="table-responsive mb-3">
       <table class="table table-sm table-striped table-hover align-middle mb-0">
         <thead class="table-dark">
-          <tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Criada</th><th scope="col">Último uso</th><th scope="col" class="text-end"><span class="visually-hidden">Ações</span></th></tr>
+          <tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">创建时间</th><th scope="col">上次使用</th><th scope="col" class="text-end"><span class="visually-hidden">操作</span></th></tr>
         </thead>
         <tbody>
           {{#each passkeys.passkeys}}
           <tr>
             <td class="fw-semibold">{{name}}</td>
-            <td>{{#if backed_up}}Sincronizada{{else}}Só neste aparelho{{/if}}</td>
+            <td>{{#if backed_up}}已同步{{else}}仅限此设备{{/if}}</td>
             <td>{{date created_at}}</td>
             <td>{{date last_used_at}}</td>
             <td class="text-end">
-              <form method="post" action="/meus-dados/passkeys/{{id}}/remover" data-confirm="Remover a passkey &quot;{{name}}&quot;? Ela deixa de entrar no painel." data-confirm-label="Remover" data-confirm-tone="warning">
+              <form method="post" action="/meus-dados/passkeys/{{id}}/remover" data-confirm="移除通行密钥（Passkey） &quot;{{name}}&quot;？它将无法再用于登录面板。" data-confirm-label="移除" data-confirm-tone="warning">
                 <input type="hidden" name="_csrf" value="{{../csrf}}">
-                <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Remover a passkey {{name}}"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Remover</button>
+                <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="移除通行密钥（Passkey） {{name}}"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>移除</button>
               </form>
             </td>
           </tr>
@@ -405,47 +405,47 @@
         <input type="hidden" name="_csrf" value="{{csrf}}">
         <input type="hidden" name="credential">
         <div class="col-sm-8">
-          <label class="form-label fw-semibold required-mark" for="passkeyName">Nome da passkey</label>
-          <input class="form-control" id="passkeyName" name="name" maxlength="60" placeholder="Ex.: Celular, Notebook" required>
+          <label class="form-label fw-semibold required-mark" for="passkeyName">通行密钥名称</label>
+          <input class="form-control" id="passkeyName" name="name" maxlength="60" placeholder="例如：手机、笔记本" required>
         </div>
         <div class="col-sm-4 text-sm-end">
-          <button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Adicionar passkey</button>
+          <button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>添加通行密钥</button>
         </div>
         <div class="col-12"><div data-passkey-status role="status" hidden></div></div>
       </form>
     </div>
-    <p class="small text-body-secondary mb-0" data-passkey-ui-off>Este navegador não cria passkeys. Use um navegador atual (Chrome, Edge, Safari ou Firefox).</p>
+    <p class="small text-body-secondary mb-0" data-passkey-ui-off>此浏览器无法创建通行密钥（Passkey）。请使用较新的浏览器（Chrome、Edge、Safari 或 Firefox）。</p>
     {{else}}
-    <p class="small text-body-secondary mb-0">Passkeys não estão disponíveis neste servidor: falta o endereço do painel (APP_URL) na configuração.</p>
+    <p class="small text-body-secondary mb-0">此服务器未启用通行密钥（Passkey）：配置中缺少面板地址（APP_URL）。</p>
     {{/if}}
   </div>
 </div>
 {{/if}}
 
 <div class="card mb-4" id="baixar-dados">
-  <div class="card-header fw-semibold"><i class="fa-solid fa-file-arrow-down me-2" aria-hidden="true"></i>Baixar meus dados</div>
+  <div class="card-header fw-semibold"><i class="fa-solid fa-file-arrow-down me-2" aria-hidden="true"></i>下载我的数据</div>
   <div class="card-body">
-    <p>Um arquivo com tudo o que o painel guarda de você: cadastro, veículos, leituras, viagens, abastecimentos, manutenção, saúde do carro, estado do adaptador, avisos enviados, sessões e acessos. Senha, verificação em duas etapas, códigos de recuperação e chaves de acesso ficam de fora.</p>
-    <p class="small text-body-secondary">O arquivo é JSON comprimido (.json.gz): descompacte e abra em qualquer editor de texto ou planilha que leia JSON. Ele vem completo, com as posições inclusive dentro da zona de privacidade: guarde-o em lugar seguro. Até 3 vezes por dia, e cada pedido fica registrado nos acessos.</p>
+    <p>一个包含面板保存的您的全部数据的文件：注册信息、车辆、读数、行程、加油记录、保养、车辆健康、适配器状态、已发送提醒、会话与访问记录。密码、两步验证、恢复代码和访问密钥不包含在内。</p>
+    <p class="small text-body-secondary">该文件为压缩的 JSON（.json.gz）：解压后可用任何能读取 JSON 的文本编辑器或电子表格软件打开。文件内容完整，甚至包含隐私区域内的位置：请妥善保管。每天最多 3 次，每次请求都会记录在访问日志中。</p>
     <form method="post" action="/meus-dados/baixar">
       <input type="hidden" name="_csrf" value="{{csrf}}">
-      <button class="btn btn-primary" type="submit"><i class="fa-solid fa-file-arrow-down me-1" aria-hidden="true"></i>Baixar meus dados</button>
+      <button class="btn btn-primary" type="submit"><i class="fa-solid fa-file-arrow-down me-1" aria-hidden="true"></i>下载我的数据</button>
     </form>
   </div>
 </div>
 
 {{#if (eq account.role "admin")}}
 <div class="card border-danger-subtle mb-4">
-  <div class="card-header fw-semibold text-danger-emphasis"><i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>Apagar conta</div>
+  <div class="card-header fw-semibold text-danger-emphasis"><i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>删除账户</div>
   <div class="card-body">
-    <p class="text-body-secondary">Apaga sua conta, seus dispositivos, os usuários vinculados e toda a telemetria. Não tem como desfazer.</p>
-    <form method="post" action="/meus-dados/excluir" class="row g-3 align-items-end" data-validate data-confirm="Apagar sua conta, dispositivos, usuários vinculados e telemetria? Não tem como desfazer." data-confirm-label="Apagar conta" data-confirm-tone="danger">
+    <p class="text-body-secondary">删除您的账户、设备、关联用户及全部遥测数据。此操作无法撤销。</p>
+    <form method="post" action="/meus-dados/excluir" class="row g-3 align-items-end" data-validate data-confirm="删除您的账户、设备、关联用户及遥测数据？此操作无法撤销。" data-confirm-label="删除账户" data-confirm-tone="danger">
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-md-6">
-        <label class="form-label fw-semibold required-mark" for="deletePassword">Confirme com sua senha</label>
+        <label class="form-label fw-semibold required-mark" for="deletePassword">输入密码确认</label>
         <input class="form-control" id="deletePassword" name="password" type="password" autocomplete="current-password" required>
       </div>
-      <div class="col-md-6 text-end"><button class="btn btn-danger" type="submit">Apagar minha conta</button></div>
+      <div class="col-md-6 text-end"><button class="btn btn-danger" type="submit">删除我的账户</button></div>
     </form>
   </div>
 </div>

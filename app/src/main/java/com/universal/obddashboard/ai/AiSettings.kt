@@ -54,7 +54,7 @@ object AiSettings {
 
     fun save(c: Context, enabled: Boolean, provider: AiProvider, baseUrl: String, model: String) {
         val url = baseUrl.trim().ifEmpty { provider.baseUrl }
-        require(url.startsWith("https://")) { "O endereço precisa começar com https://" }
+        require(url.startsWith("https://")) { "地址必须以 https:// 开头" }
         prefs(c).edit {
             putBoolean(KEY_ENABLED, enabled)
             putString(KEY_PROVIDER, provider.name)
@@ -64,7 +64,7 @@ object AiSettings {
     }
 
     fun addConsent(c: Context, kind: String) {
-        require(kind in CONSENT_KINDS) { "Tipo inválido: $kind" }
+        require(kind in CONSENT_KINDS) { "无效类型：$kind" }
         prefs(c).edit { putStringSet(KEY_CONSENTS, config(c).consents + kind) }
     }
 

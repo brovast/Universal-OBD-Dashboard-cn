@@ -13,11 +13,11 @@ data class DashboardOverride(
 ) {
     /** Motivo para recusar os valores, ou null se estão válidos. */
     fun problem(): String? = when {
-        listOf(rpmMax, rpmRedline, speedMax, speedCorrectionPct).any { !it.isFinite() } -> "Preencha todos os campos."
-        rpmMax !in RPM_MAX_RANGE -> "RPM máximo fora da faixa (1.000 a 20.000)."
-        rpmRedline < RPM_REDLINE_MIN || rpmRedline > rpmMax -> "A faixa vermelha precisa ficar entre 500 RPM e o RPM máximo."
-        speedMax !in SPEED_MAX_RANGE -> "Velocidade máxima fora da faixa (40 a 300 km/h)."
-        speedCorrectionPct !in CORRECTION_RANGE -> "Correção da velocidade fora da faixa (-10% a +15%)."
+        listOf(rpmMax, rpmRedline, speedMax, speedCorrectionPct).any { !it.isFinite() } -> "请填写所有字段。"
+        rpmMax !in RPM_MAX_RANGE -> "最高 RPM 超出范围（1000 至 20000）。"
+        rpmRedline < RPM_REDLINE_MIN || rpmRedline > rpmMax -> "红线区间必须在 500 RPM 至最高 RPM 之间。"
+        speedMax !in SPEED_MAX_RANGE -> "最高车速超出范围（40 至 300 km/h）。"
+        speedCorrectionPct !in CORRECTION_RANGE -> "车速修正超出范围（-10% 至 +15%）。"
         else -> null
     }
 

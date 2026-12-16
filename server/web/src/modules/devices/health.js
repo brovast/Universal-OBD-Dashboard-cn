@@ -47,29 +47,29 @@ export function healthFindings(days, limits = null, rules = HEALTH_RULES) {
     const s = median(lastDays);
     const mean14 = mean(days, 'stftWarmAvg', recentFrom);
     const before = count(days, 'stftWarmAvg', 0, recentFrom) >= MIN_DAYS ? mean(days, 'stftWarmAvg', 0, recentFrom) : null;
-    if (s > limit) add('Mistura', 'warn', `A injeção está acrescentando ${fmt(s)}% de combustível (mediana dos últimos dias; mistura pobre). Vale olhar entrada de ar falso, bicos e filtro de combustível.`);
-    else if (s < -limit) add('Mistura', 'warn', `A injeção está tirando ${fmt(-s)}% de combustível (mediana dos últimos dias; mistura rica). Vale olhar filtro de ar, sonda lambda e pressão de combustível.`);
-    else add('Mistura', 'ok', `Correção de combustível em ${fmt(s)}% (mediana dos últimos dias), dentro do normal (±${fmt(limit, 0)}%).`);
+    if (s > limit) add('混合气', 'warn', `喷射正在增加 ${fmt(s)}% 燃油（最近几天的中位数；混合气偏稀）。建议检查漏气、喷油嘴和燃油滤清器。`);
+    else if (s < -limit) add('混合气', 'warn', `喷射正在减少 ${fmt(-s)}% 燃油（最近几天的中位数；混合气偏浓）。建议检查空气滤清器、氧传感器和燃油压力。`);
+    else add('混合气', 'ok', `燃油修正为 ${fmt(s)}%（最近几天的中位数），在正常范围（±${fmt(limit, 0)}%）内。`);
     if (before != null && Math.abs(mean14 - before) >= 4) {
-      add('Mistura', 'info', `A correção mudou de ${fmt(before)}% para ${fmt(mean14)}% em relação às semanas anteriores. Troca de combustível (etanol × gasolina) também mexe nisso.`);
+      add('混合气', 'info', `与此前几周相比，修正值从 ${fmt(before)}% 变为 ${fmt(mean14)}%。更换燃料（乙醇燃料 × 汽油）也会影响该值。`);
     }
   }
 
   if (enough('voltsOffAvg')) {
     const v = mean(days, 'voltsOffAvg', recentFrom);
     const low = Math.min(...days.slice(recentFrom).map((d) => d.voltsOffMin).filter((x) => x != null));
-    const lowText = Number.isFinite(low) ? ` (mínima ${fmt(low, 2)} V)` : '';
-    if (v < L.restLowV) add('Bateria', 'warn', `Bateria com o motor desligado em ${fmt(v, 2)} V${lowText}: carga baixa. Teste a bateria.`);
-    else if (v < 12.4) add('Bateria', 'ok', `Bateria com o motor desligado em ${fmt(v, 2)} V, um pouco abaixo do ideal (12,4 V ou mais).`);
-    else add('Bateria', 'ok', `Bateria com o motor desligado em ${fmt(v, 2)} V.`);
+    const lowText = Number.isFinite(low) ? `（最低 ${fmt(low, 2)} V）` : '';
+    if (v < L.restLowV) add('蓄电池', 'warn', `发动机熄火时蓄电池电压 ${fmt(v, 2)} V${lowText}：电量偏低。请检测蓄电池。`);
+    else if (v < 12.4) add('蓄电池', 'ok', `发动机熄火时蓄电池电压 ${fmt(v, 2)} V，略低于理想值（12,4 V 或以上）。`);
+    else add('蓄电池', 'ok', `发动机熄火时蓄电池电压 ${fmt(v, 2)} V。`);
   }
 
   if (enough('voltsRunningAvg')) {
     const v = mean(days, 'voltsRunningAvg', recentFrom);
-    if (v < L.chargeLowV) add('Alternador', 'warn', `Com o motor ligado, a tensão fica em ${fmt(v, 2)} V: o alternador pode não estar carregando bem (o normal é 13,5 a 14,7 V).`);
-    else if (v > L.chargeSevereV) add('Alternador', 'bad', `Com o motor ligado, a tensão fica em ${fmt(v, 2)} V, muito acima do normal: verifique o regulador do alternador logo (sobrecarga estraga a bateria).`);
-    else if (v > L.chargeHighV) add('Alternador', 'warn', `Com o motor ligado, a tensão fica em ${fmt(v, 2)} V, acima do normal: verifique o regulador do alternador.`);
-    else add('Alternador', 'ok', `Carga com o motor ligado em ${fmt(v, 2)} V.`);
+    if (v < L.chargeLowV) add('发电机', 'warn', `发动机运转时电压为 ${fmt(v, 2)} V：发电机可能发电不足（正常为 13,5 至 14,7 V）。`);
+    else if (v > L.chargeSevereV) add('发电机', 'bad', `发动机运转时电压为 ${fmt(v, 2)} V，远高于正常值：请尽快检查发电机调节器（过充会损坏蓄电池）。`);
+    else if (v > L.chargeHighV) add('发电机', 'warn', `发动机运转时电压为 ${fmt(v, 2)} V，高于正常值：请检查发电机调节器。`);
+    else add('发电机', 'ok', `发动机运转时充电电压 ${fmt(v, 2)} V。`);
   }
 
   if (enough('coolantWarmAvg')) {
@@ -77,26 +77,26 @@ export function healthFindings(days, limits = null, rules = HEALTH_RULES) {
     const fan2 = limits?.['dash.fan2C'] ?? L.fan2C;
     const t = mean(days, 'coolantWarmAvg', recentFrom);
     const max = Math.max(...days.slice(recentFrom).map((d) => d.coolantMax).filter((x) => x != null));
-    if (max > critical) add('Arrefecimento', 'bad', `O motor chegou a ${fmt(max, 0)} °C, acima da temperatura crítica do perfil (${fmt(critical, 0)} °C). Confira o nível do líquido, a ventoinha e a válvula termostática.`);
-    else if (t > fan2) add('Arrefecimento', 'warn', `Motor aquecido trabalhando em ${fmt(t, 0)} °C em média, acima da 2ª velocidade da ventoinha (${fmt(fan2, 0)} °C).`);
-    else add('Arrefecimento', 'ok', `Motor aquecido em ${fmt(t, 0)} °C em média (máxima ${fmt(max, 0)} °C).`);
+    if (max > critical) add('冷却', 'bad', `发动机温度达到 ${fmt(max, 0)} °C，超过配置档案的临界温度（${fmt(critical, 0)} °C）。请检查冷却液液位、风扇和节温器。`);
+    else if (t > fan2) add('冷却', 'warn', `热机平均工作温度 ${fmt(t, 0)} °C，高于风扇二挡温度（${fmt(fan2, 0)} °C）。`);
+    else add('冷却', 'ok', `热机平均温度 ${fmt(t, 0)} °C（最高 ${fmt(max, 0)} °C）。`);
   }
 
   if (enough('lambdaPostSd')) {
     // Indício à parte: o estado do Escape vem da sonda pós nas viagens (pré-diagnóstico do app), não daqui
     const sd = mean(days, 'lambdaPostSd', recentFrom);
-    if (sd > 0.2) add('Catalisador', 'info', `A sonda depois do catalisador está oscilando (${fmt(sd, 2)} V): pode ser o catalisador perdendo eficiência. Vale conferir junto com o Escape do pré-diagnóstico.`);
-    else add('Catalisador', 'ok', `Sonda depois do catalisador estável (oscilação de ${fmt(sd, 2)} V).`);
+    if (sd > 0.2) add('催化器', 'info', `催化器后氧传感器波动较大（${fmt(sd, 2)} V）：可能是催化器效率下降。建议结合预诊断的排气项一起检查。`);
+    else add('催化器', 'ok', `催化器后氧传感器稳定（波动 ${fmt(sd, 2)} V）。`);
   }
 
-  if (days.slice(recentFrom).some((d) => d.milOn)) add('Injeção', 'bad', 'A luz de injeção acendeu nos últimos dias. Veja a aba Falhas.');
+  if (days.slice(recentFrom).some((d) => d.milOn)) add('喷射', 'bad', '最近几天发动机故障灯亮起。请查看故障标签页。');
   return out;
 }
 
 /** Pré-diagnóstico do app por viagem (health.<subsistema>: 0 normal, 1 atenção, 2 verificar), da última amostra. */
 const APP_HEALTH = [
-  ['central', 'Central (injeção)'], ['cooling', 'Arrefecimento'], ['electric', 'Elétrica'], ['intake', 'Admissão'], ['idle', 'Marcha lenta'],
-  ['mixture', 'Mistura'], ['exhaust', 'Escape'], ['sensors', 'Sensores de temperatura'], ['clutch', 'Embreagem'],
+  ['central', '控制单元（喷射）'], ['cooling', '冷却'], ['electric', '电气'], ['intake', '进气'], ['idle', '怠速'],
+  ['mixture', '混合气'], ['exhaust', '排气'], ['sensors', '温度传感器'], ['clutch', '离合器'],
 ];
 export function appHealth(metrics) {
   const m = metrics || {};
@@ -126,11 +126,11 @@ export function healthCharts(days) {
 const LEVELS = ['NO_DATA', 'LEARNING', 'OK', 'WATCH', 'ALERT'];
 /** Selo de cada estado: o mesmo texto do app; ícone + texto, nunca só cor. */
 const LEVEL_VIEW = {
-  NO_DATA: { label: 'Sem dados', tone: 'muted', icon: 'fa-circle-minus' },
-  LEARNING: { label: 'Aprendendo', tone: 'muted', icon: 'fa-hourglass-half' },
-  OK: { label: 'Normal', tone: 'ok', icon: 'fa-circle-check' },
-  WATCH: { label: 'Atenção', tone: 'warn', icon: 'fa-triangle-exclamation' },
-  ALERT: { label: 'Verificar', tone: 'bad', icon: 'fa-circle-exclamation' },
+  NO_DATA: { label: '无数据', tone: 'muted', icon: 'fa-circle-minus' },
+  LEARNING: { label: '学习中', tone: 'muted', icon: 'fa-hourglass-half' },
+  OK: { label: '正常', tone: 'ok', icon: 'fa-circle-check' },
+  WATCH: { label: '注意', tone: 'warn', icon: 'fa-triangle-exclamation' },
+  ALERT: { label: '需检查', tone: 'bad', icon: 'fa-circle-exclamation' },
 };
 const ESP_BATT = 'esp_batt';
 
@@ -232,8 +232,8 @@ export function decideHealth(trips = [], resets = {}, centralLevel = null, rules
 // Textos iguais aos do app (app-manutencao.js: HL_SUB, HL_CHECK, HL_EMPTY).
 const fmt = (v, d = 0) => (v == null || Number.isNaN(v) ? '--' : nf(v, d));
 export const HEALTH_SUBSYSTEMS = {
-  central: 'Central (injeção)', cooling: 'Arrefecimento', electric: 'Elétrica', intake: 'Admissão', idle: 'Marcha lenta',
-  mixture: 'Mistura', exhaust: 'Escape', sensors: 'Sensores de temperatura', clutch: 'Embreagem',
+  central: '控制单元（喷射）', cooling: '冷却', electric: '电气', intake: '进气', idle: '怠速',
+  mixture: '混合气', exhaust: '排气', sensors: '温度传感器', clutch: '离合器',
 };
 function soc(v) {
   const t = [[11.89, 0], [12.06, 25], [12.24, 50], [12.45, 75], [12.65, 100]];
@@ -244,52 +244,52 @@ function soc(v) {
     const i = t.findIndex((x) => x[0] >= v);
     p = t[i - 1][1] + (v - t[i - 1][0]) / (t[i][0] - t[i - 1][0]) * (t[i][1] - t[i - 1][1]);
   }
-  return ` (carga ≈ ${fmt(p, 0)}%, se a bateria estava parada há horas)`;
+  return `（若蓄电池已静置数小时，电量 ≈ ${fmt(p, 0)}%）`;
 }
 const CHECK_TEXT = {
-  warmup: (v, f) => (f ? `Demorou ${fmt(v, 0)} min para chegar a 80 °C: a válvula termostática pode estar presa aberta (ou o dia estava muito frio).` : `Chegou a 80 °C em ${fmt(v, 0)} min depois da partida a frio.`),
-  road_cool: (v, f) => (f ? 'Esfriou abaixo de 75 °C na estrada com o motor já quente: a válvula termostática pode estar presa aberta.' : 'Manteve a temperatura na estrada.'),
-  overheat: (v, f) => (f ? `Chegou a ${fmt(v, 0)} °C e passou um tempo acima da 2ª velocidade da ventoinha: confira o nível do líquido, a ventoinha e a termostática.` : `Máxima de ${fmt(v, 0)} °C.`),
-  charging: (v, f) => (f ? `${fmt(v, 2)} V acima de 1.500 rpm: ${v < 13.5 ? 'o alternador pode não estar carregando bem' : 'acima do normal, verifique o regulador do alternador'} (o normal é 13,5 a 14,7 V).` : `${fmt(v, 2)} V acima de 1.500 rpm.`),
-  rest_v: (v, f) => (f ? `${fmt(v, 2)} V em repouso, antes da partida: bateria descarregada ou fraca.` : `${fmt(v, 2)} V em repouso${soc(v)}.`),
-  crank_v: (v, f) => (f ? `Caiu a ${fmt(v, 2)} V na partida, abaixo do normal deste carro ou de 9,6 V: bateria perdendo força ou motor de partida puxando demais.` : `${fmt(v, 2)} V na partida.`),
-  crank_s: (v, f) => (f ? `A partida levou ${fmt(v, 1)} s girando (somando as tentativas), mais que o normal: bateria, motor de partida, bomba de combustível ou ignição.` : `Pegou em ${fmt(v, 1)} s.`),
-  idle_vacuum: (v, f) => (f ? `MAP em marcha lenta a ${fmt(v * 100, 0)}% da pressão do ar, acima do normal deste carro: vácuo fraco. Vale olhar entrada de ar falso, mangueiras, cânister e compressão.` : `MAP em marcha lenta a ${fmt(v * 100, 0)}% da pressão do ar.`),
-  map_offset: (v, f) => (f ? `O sensor MAP marca ${fmt(Math.abs(v), 1)} kPa ${v > 0 ? 'acima' : 'abaixo'} da pressão do ar com o motor parado: sensor desregulado ou mangueira obstruída.` : `Sensor MAP a ${fmt(v, 1)} kPa da pressão do ar com o motor parado.`),
-  idle_rpm: (v, f) => (f ? `A rotação oscila ±${fmt(v, 0)} rpm em marcha lenta quente: corpo de borboleta sujo, ar falso ou vela/cabo.` : `Rotação estável em marcha lenta (±${fmt(v, 0)} rpm).`),
-  idle_level: (v, f) => (f ? `Marcha lenta quente em ${fmt(v, 0)} rpm, longe do que o manual do motor pede ou do normal deste carro: corpo de borboleta sujo, pedal do acelerador ou ar falso.` : `Marcha lenta quente em ${fmt(v, 0)} rpm.`),
+  warmup: (v, f) => (f ? `达到 80 °C 用了 ${fmt(v, 0)} min：节温器可能卡在常开位置（或天气很冷）。` : `冷启动后 ${fmt(v, 0)} min 达到 80 °C。`),
+  road_cool: (v, f) => (f ? '热机行驶时冷却液降至 75 °C 以下：节温器可能卡在常开位置。' : '行驶中温度保持正常。'),
+  overheat: (v, f) => (f ? `达到 ${fmt(v, 0)} °C，并在风扇二挡温度以上持续了一段时间：请检查冷却液液位、风扇和节温器。` : `最高 ${fmt(v, 0)} °C。`),
+  charging: (v, f) => (f ? `${fmt(v, 2)} V（1.500 rpm 以上）：${v < 13.5 ? '发电机可能发电不足' : '高于正常值，请检查发电机调节器'}（正常为 13,5 至 14,7 V）。` : `1.500 rpm 以上为 ${fmt(v, 2)} V。`),
+  rest_v: (v, f) => (f ? `启动前静置电压 ${fmt(v, 2)} V：蓄电池亏电或电量不足。` : `静置电压 ${fmt(v, 2)} V${soc(v)}。`),
+  crank_v: (v, f) => (f ? `启动时降至 ${fmt(v, 2)} V，低于本车正常值或 9,6 V：蓄电池性能下降或起动机负荷过大。` : `启动电压 ${fmt(v, 2)} V。`),
+  crank_s: (v, f) => (f ? `启动累计转动 ${fmt(v, 1)} s，超过正常值：检查蓄电池、起动机、燃油泵或点火系统。` : `${fmt(v, 1)} s 启动成功。`),
+  idle_vacuum: (v, f) => (f ? `怠速时 MAP 为大气压的 ${fmt(v * 100, 0)}%，高于本车正常值：真空度不足。建议检查漏气、软管、碳罐和气缸压力。` : `怠速时 MAP 为大气压的 ${fmt(v * 100, 0)}%。`),
+  map_offset: (v, f) => (f ? `发动机熄火时 MAP 传感器读数比大气压${v > 0 ? '高' : '低'} ${fmt(Math.abs(v), 1)} kPa：传感器失准或软管堵塞。` : `发动机熄火时 MAP 传感器与大气压相差 ${fmt(v, 1)} kPa。`),
+  idle_rpm: (v, f) => (f ? `热机怠速转速波动 ±${fmt(v, 0)} rpm：节气门体脏污、漏气或火花塞/高压线问题。` : `怠速转速稳定（±${fmt(v, 0)} rpm）。`),
+  idle_level: (v, f) => (f ? `热机怠速为 ${fmt(v, 0)} rpm，偏离发动机手册要求或本车正常值：节气门体脏污、油门踏板或漏气。` : `热机怠速为 ${fmt(v, 0)} rpm。`),
   stft_idle: (v, f) => (f
-    ? `Em marcha lenta a injeção ${v > 0 ? 'acrescenta' : 'tira'} ${fmt(Math.abs(v), 1)}% de combustível, fora do normal. Se for só na marcha lenta, o mais comum é ar falso (mangueira, junta do coletor, válvula do cânister).`
-    : `Mistura em marcha lenta com correção de ${fmt(v, 1)}%.`),
+    ? `怠速时喷射${v > 0 ? '增加' : '减少'} ${fmt(Math.abs(v), 1)}% 燃油，超出正常范围。若仅在怠速出现，最常见的是漏气（软管、进气歧管垫、碳罐阀）。`
+    : `怠速混合气修正为 ${fmt(v, 1)}%。`),
   stft_cruise: (v, f) => (f
-    ? `Rodando, a injeção ${v > 0 ? 'acrescenta' : 'tira'} ${fmt(Math.abs(v), 1)}% de combustível, fora do normal. Se acontecer também na marcha lenta, aponta combustível ou injeção (bomba, filtro, bicos, pressão) ou um sensor.`
-    : `Mistura rodando com correção de ${fmt(v, 1)}%.`),
+    ? `行驶时喷射${v > 0 ? '增加' : '减少'} ${fmt(Math.abs(v), 1)}% 燃油，超出正常范围。若怠速时也出现，指向燃油或喷射系统（泵、滤清器、喷油嘴、压力）或某个传感器。`
+    : `行驶时混合气修正为 ${fmt(v, 1)}%。`),
   o2_post: (v, f) => (f
-    ? `A sonda depois do catalisador fica em ${fmt(v, 2)} V, baixa demais com o motor quente: costuma ser ar entrando no escapamento antes dela (junta ou furo) ou a própria sonda.`
-    : `Sonda depois do catalisador em ${fmt(v, 2)} V (catalisador trabalhando).`),
+    ? `热机时催化器后氧传感器为 ${fmt(v, 2)} V，偏低：通常是排气在传感器之前漏入空气（垫片或孔洞）或传感器本身问题。`
+    : `催化器后氧传感器为 ${fmt(v, 2)} V（催化器工作正常）。`),
   temp_plaus: (v, f) => (f
-    ? `Logo depois da partida a frio, o ar admitido estava ${fmt(Math.abs(v), 0)} °C ${v > 0 ? 'mais quente' : 'mais frio'} que a água; parados há horas, os dois deveriam estar perto. Um dos sensores pode estar errado (ou o carro ficou ao sol).`
-    : `Sensores de temperatura batendo na partida a frio (diferença de ${fmt(Math.abs(v), 0)} °C).`),
+    ? `冷启动后，进气温度比冷却液温度${v > 0 ? '高' : '低'} ${fmt(Math.abs(v), 0)} °C；静置数小时后两者应接近。可能某个传感器不准（或车辆停在阳光下）。`
+    : `冷启动时温度传感器读数吻合（差值 ${fmt(Math.abs(v), 0)} °C）。`),
   clutch_slip: (v, f) => (f
-    ? `Sob carga, a rotação sobe ${fmt(v, 1)}% acima do que a marcha pede: a embreagem pode estar patinando (disco gasto, platô ou ajuste do cabo).`
-    : `Embreagem segurando sob carga (diferença de ${fmt(v, 1)}%).`),
+    ? `负荷下转速比挡位对应值高 ${fmt(v, 1)}%：离合器可能打滑（摩擦片磨损、压盘或拉线调整）。`
+    : `负荷下离合器未打滑（差值 ${fmt(v, 1)}%）。`),
 };
 const CHECK_EMPTY = {
-  warmup: 'Ainda sem partida a frio.', road_cool: 'Ainda sem trecho de estrada com o motor quente.', overheat: 'Ainda sem motor aquecido.',
-  charging: 'Ainda sem trecho acima de 1.500 rpm.', rest_v: 'Tensão em repouso: precisa do divisor da bateria no ESP32.', crank_v: 'Queda na partida: precisa do divisor da bateria e do firmware 1.7 no ESP32.',
-  crank_s: 'Tempo de partida: precisa do divisor da bateria e do firmware 2.4 no ESP32.',
-  idle_level: 'Ainda sem marcha lenta quente.',
-  idle_vacuum: 'Ainda sem marcha lenta quente (parado, sem A/C).', map_offset: 'Ainda sem leitura com a chave ligada e o motor parado.', idle_rpm: 'Ainda sem marcha lenta quente.',
-  stft_idle: 'Ainda sem marcha lenta quente.', stft_cruise: 'Ainda sem trecho rodando leve com o motor quente.',
-  o2_post: 'Ainda sem 5 min de motor quente (ou o perfil não lê a sonda depois do catalisador).',
-  temp_plaus: 'Ainda sem partida a frio, depois de o carro ficar parado por horas.',
-  clutch_slip: 'Ainda sem aceleração forte numa marcha (ou o perfil não tem as relações das marchas).',
+  warmup: '尚无冷启动数据。', road_cool: '尚无热机行驶路段数据。', overheat: '尚无热机数据。',
+  charging: '尚无 1.500 rpm 以上路段数据。', rest_v: '静置电压：需要 ESP32 上的蓄电池分压电路。', crank_v: '启动压降：需要 ESP32 的蓄电池分压电路和 1.7 固件。',
+  crank_s: '启动时长：需要 ESP32 的蓄电池分压电路和 2.4 固件。',
+  idle_level: '尚无热机怠速数据。',
+  idle_vacuum: '尚无热机怠速数据（静止、未开空调）。', map_offset: '尚无钥匙打开、发动机熄火时的读数。', idle_rpm: '尚无热机怠速数据。',
+  stft_idle: '尚无热机怠速数据。', stft_cruise: '尚无热机轻负荷行驶路段数据。',
+  o2_post: '尚无热机 5 min 后的数据（或配置档案不读取催化器后氧传感器）。',
+  temp_plaus: '尚无车辆静置数小时后的冷启动数据。',
+  clutch_slip: '尚无某挡位下的急加速数据（或配置档案没有挡位传动比）。',
 };
 const CENTRAL_TEXT = {
-  NO_DATA: 'Ainda sem leitura da central.',
-  OK: 'Sem luz de injeção e sem códigos.',
-  WATCH: 'Códigos pendentes (veja a aba Falhas).',
-  ALERT: 'Luz de injeção acesa ou códigos confirmados (veja a aba Falhas).',
+  NO_DATA: '尚无控制单元读数。',
+  OK: '无故障灯，无故障码。',
+  WATCH: '有待处理故障码（请查看故障标签页）。',
+  ALERT: '发动机故障灯亮起或存在已确认故障码（请查看故障标签页）。',
 };
 
 /** Valor de cada checagem com CUSUM, como no app (HL_DRIFT_UNIT): [unidade, casas, multiplicador]. */
@@ -297,18 +297,18 @@ const DRIFT_UNIT = { rest_v: [' V', 2, 1], crank_v: [' V', 2, 1], crank_s: [' s'
 /** Frase da mudança pequena e constante, igual à do app (hlDriftText). */
 export function driftText(id, d) {
   const [unit, digits, mult] = DRIFT_UNIT[id] ?? ['', 2, 1];
-  return ` Mudando aos poucos: o normal deste carro era ${fmt(d.from * mult, digits)}${unit} e as últimas viagens ficam em ${fmt(d.to * mult, digits)}${unit}.`;
+  return ` 正在缓慢变化：本车正常值为 ${fmt(d.from * mult, digits)}${unit}，最近行程为 ${fmt(d.to * mult, digits)}${unit}。`;
 }
 
 /** Linhas de uma checagem, como no app (renderHealth). */
 function checkLine(c, rules) {
-  if (!c.last) return { text: CHECK_EMPTY[c.id] || 'Sem dados.', flag: false };
+  if (!c.last) return { text: CHECK_EMPTY[c.id] || '无数据。', flag: false };
   const rolling = rules.rollingRules[c.id] != null;
   const shownFlag = c.last.flagged || (rolling && c.level === 'WATCH');
   const txt = CHECK_TEXT[c.id] ? CHECK_TEXT[c.id](c.last.value, shownFlag) : String(c.last.value);
-  const rep = c.flaggedRecent ? ` Fora do normal em ${c.flaggedRecent} das últimas ${c.recent} viagens.`
+  const rep = c.flaggedRecent ? ` 最近 ${c.recent} 次行程中有 ${c.flaggedRecent} 次超出正常范围。`
     : c.drift ? driftText(c.id, c.drift)
-      : c.level === 'LEARNING' ? ` Aprendendo o normal deste carro (${rules.baselineTrips} viagens).` : '';
+      : c.level === 'LEARNING' ? ` 正在学习本车正常值（${rules.baselineTrips} 次行程）。` : '';
   return { text: txt + rep, flag: c.level === 'WATCH' || c.level === 'ALERT' };
 }
 
@@ -332,7 +332,7 @@ export function healthState(trips = [], resets = {}, centralValue = null, rules 
       const lines = s.id === 'central' ? [{ text: CENTRAL_TEXT[s.level] ?? CENTRAL_TEXT.NO_DATA, flag: s.level === 'WATCH' || s.level === 'ALERT' }]
         : s.checks.map((c) => checkLine(c, rules));
       if (s.id === 'electric' && esp?.flagged) {
-        lines.push({ text: `A bateria lida pelo ESP32 ficou ${fmt(Math.abs(esp.value), 1)} V ${esp.value < 0 ? 'abaixo' : 'acima'} da rede do carro na última viagem: repouso e partida descartados. Não é defeito do carro; confira a alimentação da placa (fusível, emendas e terra).`, flag: true });
+        lines.push({ text: `上次行程中 ESP32 读取的蓄电池电压比车载电网${esp.value < 0 ? '低' : '高'} ${fmt(Math.abs(esp.value), 1)} V：静置和启动数据已丢弃。这不是车辆故障；请检查板卡供电（保险丝、接头和接地）。`, flag: true });
       }
       return { id: s.id, name: HEALTH_SUBSYSTEMS[s.id] || s.id, level: s.level, ...LEVEL_VIEW[s.level], lines };
     }),
@@ -348,13 +348,13 @@ export function stateSummary(state) {
 // ---------------------------------------------------------------- Desgaste lento
 /** O que olhar em cada desgaste lento (antes, agora). */
 const WEAR_TEXT = {
-  rest_v: (a, b) => `Bateria em repouso (ESP32) caiu de ${fmt(a, 2)} para ${fmt(b, 2)} V. Vale testar a bateria (e a carga do alternador) antes que ela falhe numa partida.`,
-  crank_v: (a, b) => `A queda na partida passou de ${fmt(a, 2)} para ${fmt(b, 2)} V: a bateria está perdendo força aos poucos (ou o motor de partida puxando mais). Vale testar a bateria.`,
-  crank_s: (a, b) => `A partida passou de ${fmt(a, 1)} para ${fmt(b, 1)} s girando: confira bateria, motor de partida, velas e bomba de combustível.`,
-  charging: (a, b) => `A carga do alternador acima de 1.500 rpm foi de ${fmt(a, 2)} para ${fmt(b, 2)} V: vale conferir a correia, o alternador e o regulador.`,
-  idle_vacuum: (a, b) => `O MAP em marcha lenta subiu de ${fmt(a * 100, 0)}% para ${fmt(b * 100, 0)}% da pressão do ar: o vácuo está enfraquecendo aos poucos. Vale olhar mangueiras de vácuo, ar falso e compressão.`,
-  idle_level: (a, b) => `A marcha lenta quente foi de ${fmt(a, 0)} para ${fmt(b, 0)} rpm: corpo de borboleta sujando, ar falso ou pedal do acelerador.`,
-  voltsOff: (a, b) => `A bateria com o motor desligado (pelo OBD) caiu de ${fmt(a, 2)} para ${fmt(b, 2)} V. Vale testar a bateria antes que ela falhe numa partida.`,
+  rest_v: (a, b) => `静置蓄电池电压（ESP32）从 ${fmt(a, 2)} V 降至 ${fmt(b, 2)} V。建议在启动失败前检测蓄电池（及发电机充电）。`,
+  crank_v: (a, b) => `启动电压从 ${fmt(a, 2)} V 降至 ${fmt(b, 2)} V：蓄电池正在逐渐衰减（或起动机负荷增大）。建议检测蓄电池。`,
+  crank_s: (a, b) => `启动转动时间从 ${fmt(a, 1)} s 增加到 ${fmt(b, 1)} s：请检查蓄电池、起动机、火花塞和燃油泵。`,
+  charging: (a, b) => `1.500 rpm 以上的发电机充电电压从 ${fmt(a, 2)} V 变为 ${fmt(b, 2)} V：建议检查皮带、发电机和调节器。`,
+  idle_vacuum: (a, b) => `怠速 MAP 从大气压的 ${fmt(a * 100, 0)}% 升至 ${fmt(b * 100, 0)}%：真空度正在逐渐下降。建议检查真空软管、漏气和气缸压力。`,
+  idle_level: (a, b) => `热机怠速从 ${fmt(a, 0)} rpm 变为 ${fmt(b, 0)} rpm：节气门体脏污、漏气或油门踏板。`,
+  voltsOff: (a, b) => `发动机熄火时蓄电池电压（OBD 读取）从 ${fmt(a, 2)} V 降至 ${fmt(b, 2)} V。建议在启动失败前检测蓄电池。`,
 };
 const dayStr = (ms) => new Date(ms).toISOString().slice(0, 10);
 
@@ -384,7 +384,7 @@ export function wearFindings(wear = [], days = [], resets = {}, now = Date.now()
     const b = period(rows, recentFrom, today, w);
     if (a == null || b == null) return false;
     compared += 1;
-    if (away(rule, b, a)) out.push({ topic: 'Desgaste lento', level: 'warn', text: WEAR_TEXT[key](a, b) });
+    if (away(rule, b, a)) out.push({ topic: '缓慢劣化', level: 'warn', text: WEAR_TEXT[key](a, b) });
     return true;
   };
   const done = new Set();
@@ -400,7 +400,7 @@ export function wearFindings(wear = [], days = [], resets = {}, now = Date.now()
     compare('voltsOff', days.filter((d) => d.day > since && d.voltsOffAvg != null).map((d) => ({ day: d.day, median: d.voltsOffAvg, trips: w.minTrips })), w.voltsOff);
   }
   if (!out.length && compared) {
-    out.push({ topic: 'Desgaste lento', level: 'ok', text: `Nada mudou devagar: os últimos ${w.recentDays} dias batem com os de ${w.oldFromDays} a ${w.oldToDays} dias atrás.` });
+    out.push({ topic: '缓慢劣化', level: 'ok', text: `没有缓慢变化：最近 ${w.recentDays} 天与 ${w.oldFromDays} 至 ${w.oldToDays} 天前基本一致。` });
   }
   return out;
 }

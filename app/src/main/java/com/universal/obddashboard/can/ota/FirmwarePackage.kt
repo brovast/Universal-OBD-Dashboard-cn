@@ -50,16 +50,16 @@ class FirmwarePackage private constructor(
             val m = try {
                 json.decodeFromString<Manifest>(manifestJson)
             } catch (e: Exception) {
-                throw InvalidPackage("Manifesto do firmware ilegível.")
+                throw InvalidPackage("固件清单文件无法读取。")
             }
-            if (!FirmwareVersion.isValid(m.versao)) throw InvalidPackage("Versão do firmware inválida no manifesto.")
+            if (!FirmwareVersion.isValid(m.versao)) throw InvalidPackage("清单中的固件版本无效。")
             val sha = m.sha256.lowercase()
             val sig = m.assinatura.lowercase()
-            if (!HEX64.matches(sha)) throw InvalidPackage("SHA-256 inválido no manifesto.")
-            if (sig.length > MAX_SIGNATURE_HEX || !HEX.matches(sig)) throw InvalidPackage("Assinatura inválida no manifesto.")
-            if (bin.isEmpty() || bin.size > MAX_SIZE) throw InvalidPackage("Imagem do firmware vazia ou grande demais.")
-            if (m.tamanho != bin.size.toLong()) throw InvalidPackage("O tamanho da imagem não confere com o manifesto.")
-            if (sha256Hex(bin) != sha) throw InvalidPackage("O SHA-256 da imagem não confere com o manifesto.")
+            if (!HEX64.matches(sha)) throw InvalidPackage("清单中的 SHA-256 无效。")
+            if (sig.length > MAX_SIGNATURE_HEX || !HEX.matches(sig)) throw InvalidPackage("清单中的签名无效。")
+            if (bin.isEmpty() || bin.size > MAX_SIZE) throw InvalidPackage("固件镜像为空或过大。")
+            if (m.tamanho != bin.size.toLong()) throw InvalidPackage("镜像大小与清单不一致。")
+            if (sha256Hex(bin) != sha) throw InvalidPackage("镜像的 SHA-256 与清单不一致。")
             return FirmwarePackage(m.versao, bin, sha, sig)
         }
 
@@ -82,9 +82,9 @@ class FirmwarePackage private constructor(
             } catch (e: FileNotFoundException) {
                 Loaded(null, null) // build sem o pacote (depuração, PR): não oferece atualização
             } catch (e: InvalidPackage) {
-                Loaded(null, "Pacote do firmware corrompido no app: ${e.message}")
+                Loaded(null, "应用内的固件包已损坏：${e.message}")
             } catch (e: Exception) {
-                Loaded(null, "Pacote do firmware ilegível no app.")
+                Loaded(null, "应用内的固件包无法读取。")
             }
             cached = loaded
             return loaded

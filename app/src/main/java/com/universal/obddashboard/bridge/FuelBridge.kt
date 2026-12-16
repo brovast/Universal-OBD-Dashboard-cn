@@ -183,24 +183,24 @@ class FuelBridge(private val activity: MainActivity) {
     /** Aplica o fator de correção do consumo (Abastecimentos → Calibração); 1 volta ao perfil. */
     @JavascriptInterface
     fun setFuelCorrection(factor: Double): String = try {
-        require(factor in FuelCalibration.MIN_FACTOR..FuelCalibration.MAX_FACTOR) { "Fator fora da faixa" }
+        require(factor in FuelCalibration.MIN_FACTOR..FuelCalibration.MAX_FACTOR) { "系数超出范围" }
         val profileId = activity.currentProfile().id
         AppSettings.setFuelCorrection(activity, factor)
         TelemetryHub.requestFuelOverride(TelemetryHub.FuelOverride(fuelCorrection = factor))
         "ok"
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     /** Correção própria do etanol (Abastecimentos → Calibração do etanol); 0 volta a seguir a da gasolina. */
     @JavascriptInterface
     fun setFuelCorrectionEthanol(factor: Double): String = try {
-        require(factor == 0.0 || factor in FuelCalibration.MIN_FACTOR..FuelCalibration.MAX_FACTOR) { "Fator fora da faixa" }
+        require(factor == 0.0 || factor in FuelCalibration.MIN_FACTOR..FuelCalibration.MAX_FACTOR) { "系数超出范围" }
         AppSettings.setFuelCorrectionEthanol(activity, factor.takeIf { it > 0 })
         TelemetryHub.requestFuelOverride(TelemetryHub.FuelOverride(fuelCorrectionEthanol = factor))
         "ok"
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     /** Salva um abastecimento (JSON do formulário). Tanque cheio recente → tanque e hodômetro do app atualizados. */
@@ -211,7 +211,7 @@ class FuelBridge(private val activity: MainActivity) {
     private fun fuelUpFrom(json: String, id: Long = 0): FuelUpEntity {
         val o = JSONObject(json)
         fun d(k: String) = o.optDouble(k, Double.NaN).takeIf { it.isFinite() }
-        val liters = d("liters")?.takeIf { it > 0 } ?: throw IllegalArgumentException("Informe os litros")
+        val liters = d("liters")?.takeIf { it > 0 } ?: throw IllegalArgumentException("请输入升数")
         val total = d("totalPrice")
         val ppl = d("pricePerLiter") ?: total?.div(liters)
         val type = o.optString("fuelType", FuelLog.GASOLINE).takeIf { it in FuelLog.FUEL_TYPES } ?: FuelLog.GASOLINE
@@ -232,12 +232,12 @@ class FuelBridge(private val activity: MainActivity) {
         try {
             val dao = AppDatabase.get(activity).fuelUpDao()
             val vehicleId = Vehicles.selectedId(activity)
-            if (dao.get(id, vehicleId) == null) throw IllegalArgumentException("Abastecimento não encontrado neste veículo.")
+            if (dao.get(id, vehicleId) == null) throw IllegalArgumentException("此车辆中未找到该加油记录。")
             dao.update(fuelUpFrom(json, id))
             RemoteSync.syncSoon(activity)
             "ok"
         } catch (e: Exception) {
-            e.message ?: "erro"
+            e.message ?: "错误"
         }
     }
 
@@ -251,10 +251,10 @@ class FuelBridge(private val activity: MainActivity) {
             activity.markTripPeriod(AppSettings.MARK_FUEL_UP, f.timestamp)
             applyFillUp(f)?.let { "ok|$it" } ?: "ok"
         } else {
-            "ok|Registro antigo: nível e etanol do tanque não foram alterados"
+            "ok|历史记录：油箱油位和乙醇比例未更改"
         }
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     /** {paired, inSync, sentAt}: estado do envio dos abastecimentos deste veículo ao painel. */
@@ -270,9 +270,9 @@ class FuelBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun sendFuelUpsNow(requestId: String) = activity.answerAsync(requestId) {
         when (RemoteSync.sendFuelUpsNow(activity)) {
-            null -> "Pareie este veículo em Ajustes → Conexões → Telemetria remota e ligue o envio."
-            RemoteSync.FuelSync.OFFLINE -> "Sem conexão com o servidor. A lista sobe no próximo envio."
-            RemoteSync.FuelSync.REFUSED -> "O servidor recusou a lista. Confira se o painel está atualizado."
+            null -> "请在“设置 → 连接 → 远程遥测”中为此车辆配对并开启发送。"
+            RemoteSync.FuelSync.OFFLINE -> "无法连接服务器。列表将在下次发送时上传。"
+            RemoteSync.FuelSync.REFUSED -> "服务器拒绝了列表。请检查面板是否已更新。"
             else -> "ok"
         }
     }
@@ -284,7 +284,7 @@ class FuelBridge(private val activity: MainActivity) {
             RemoteSync.syncSoon(activity)
             "ok"
         } catch (e: Exception) {
-            "Falha ao apagar: ${e.message}"
+            "删除失败：${e.message}"
         }
     }
 
@@ -293,14 +293,14 @@ class FuelBridge(private val activity: MainActivity) {
     fun exportFuelUps(requestId: String) = activity.answerAsync(requestId) {
         try {
             val list = AppDatabase.get(activity).fuelUpDao().all(Vehicles.selectedId(activity))
-            if (list.isEmpty()) throw IllegalStateException("Nenhum abastecimento registrado")
+            if (list.isEmpty()) throw IllegalStateException("尚无加油记录")
             val dir = java.io.File(activity.cacheDir, "exports").apply { mkdirs() }
             val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
             val file = java.io.File(dir, "abastecimentos_$stamp.csv").apply { writeText(FuelLog.toCsv(list)) }
             activity.runOnUiThread { activity.startActivity(TripExportFiles.shareIntent(activity, file, "text/csv")) }
             "ok"
         } catch (e: Exception) {
-            e.message ?: "erro"
+            e.message ?: "错误"
         }
     }
 
@@ -317,7 +317,7 @@ class FuelBridge(private val activity: MainActivity) {
     private suspend fun importFuelUps(csv: String, replace: Boolean): String = try {
         val profileId = runCatching { activity.currentProfile().id }.getOrDefault(AppSettings.selectedProfileId(activity))
         val parsed = FuelLog.fromCsv(csv, profileId)
-        if (parsed.isEmpty()) throw IllegalArgumentException("Nenhum abastecimento no CSV")
+        if (parsed.isEmpty()) throw IllegalArgumentException("CSV 中没有加油记录")
         val db = AppDatabase.get(activity)
         val dao = db.fuelUpDao()
         val vehicleId = Vehicles.selectedId(activity)
@@ -378,7 +378,7 @@ class FuelBridge(private val activity: MainActivity) {
         AppSettings.markFuelLevelManual(activity)
         if (flex) AppSettings.setEthanolPercent(activity, t.ethanolPct)
         TelemetryHub.requestFuelOverride(TelemetryHub.FuelOverride(fuelLevelL = t.levelL, ethanolPercent = t.ethanolPct.takeIf { flex }))
-        return "Tanque: %.1f L".format(Locale("pt", "BR"), t.levelL) +
-            (if (flex) " · etanol %.0f%%".format(t.ethanolPct) else "")
+        return "油箱：%.1f L".format(Locale("pt", "BR"), t.levelL) +
+            (if (flex) " · 乙醇 %.0f%%".format(t.ethanolPct) else "")
     }
 }

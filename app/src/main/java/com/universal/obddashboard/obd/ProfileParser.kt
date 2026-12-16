@@ -226,7 +226,7 @@ data class FuelSettings(
     @SerialName("volumetric_efficiency") val volumetricEfficiency: Double = 0.80,
     /** Expressão que identifica o corte de injeção em desaceleração (consumo = 0), ex.: "rpm > 1500 && map < 28". */
     @SerialName("decel_fuel_cut_condition") val decelFuelCutCondition: String? = null,
-    val gasoline: FuelType = FuelType("Gasolina", 14.7, 745.0),
+    val gasoline: FuelType = FuelType("汽油", 14.7, 745.0),
     val ethanol: FuelType? = null,
     @SerialName("default_ethanol_pct") val defaultEthanolPct: Double = 0.0,
     /** Meio do indicador de economia (L/100 km): abaixo é verde, acima é vermelho. */
@@ -254,7 +254,7 @@ data class FuelSettings(
         if (pct == null || abs(pct - p0) < 0.05) return gasoline
         val (afr, dens) = blendOf(a, e, pct.coerceIn(0.0, 100.0))
         val (afr0, dens0) = blendOf(a, e, p0)
-        return FuelType("Gasolina C (E${"%.0f".format(java.util.Locale.ROOT, pct)})", gasoline.afr + afr - afr0, gasoline.densityGPerL + dens - dens0)
+        return FuelType("汽油 C（E${"%.0f".format(java.util.Locale.ROOT, pct)}）", gasoline.afr + afr - afr0, gasoline.densityGPerL + dens - dens0)
     }
 
     /**
@@ -447,7 +447,7 @@ object ProfileParser {
         val profile = try {
             json.decodeFromString(VehicleProfile.serializer(), text)
         } catch (e: Exception) {
-            throw ProfileException("JSON de perfil inválido: ${e.message}", e)
+            throw ProfileException("配置档案 JSON 无效：${e.message}", e)
         }
         return compile(profile)
     }
@@ -455,7 +455,7 @@ object ProfileParser {
     fun compile(profile: VehicleProfile): LoadedProfile {
         for (init in profile.initCommands) {
             if (!init.replace(" ", "").uppercase().startsWith("AT")) throw ProfileException(
-                "init_commands: '$init' recusado: a inicialização só aceita comandos AT do adaptador"
+                "init_commands：'$init' 被拒绝：初始化只接受适配器的 AT 命令"
             )
         }
         val commands = mutableListOf<CompiledCommand>()
@@ -463,7 +463,7 @@ object ProfileParser {
 
         for ((laneName, pidList) in profile.pids) {
             val lane = profile.lanes[laneName]
-                ?: throw ProfileException("Esteira '$laneName' usada em 'pids' mas não declarada em 'lanes'")
+                ?: throw ProfileException("'pids' 中使用了通道 '$laneName'，但未在 'lanes' 中声明")
             for (pid in pidList) {
                 val ctx = "PID '${pid.id}'"
                 val command = normalizeCommand(pid.command, ctx)
@@ -476,16 +476,16 @@ object ProfileParser {
                     addAll(pid.outputs)
                 }
                 if (decoder != DecoderType.DTC && outputDefs.isEmpty()) {
-                    throw ProfileException("$ctx não define 'formula' nem 'outputs'")
+                    throw ProfileException("$ctx 未定义 'formula' 或 'outputs'")
                 }
                 for (o in outputDefs) {
-                    if (outputs.containsKey(o.id)) throw ProfileException("Saída '${o.id}' duplicada ($ctx)")
+                    if (outputs.containsKey(o.id)) throw ProfileException("输出 '${o.id}' 重复（$ctx）")
                     outputs[o.id] = OutputMeta(o.id, o.name, o.unit, o.decimals, o.min, o.max, laneName, o.hidden, o.discardOutOfRange)
                 }
 
                 val dtcKind = if (decoder == DecoderType.DTC) {
                     pid.dtcKind?.let { parseDtcKind(it, ctx) } ?: DtcKind.fromMode(command)
-                    ?: throw ProfileException("$ctx: informe 'dtc_kind' (confirmed/pending/permanent)")
+                    ?: throw ProfileException("$ctx：请提供 'dtc_kind'（confirmed/pending/permanent）")
                 } else null
 
                 val primary = CommandVariant(
@@ -497,12 +497,12 @@ object ProfileParser {
                 )
 
                 val fallback = pid.fallbackCommand?.let { fbCmd ->
-                    val fbDecoder = parseDecoder(pid.fallbackDecoder ?: pid.decoder, "$ctx (fallback)")
+                    val fbDecoder = parseDecoder(pid.fallbackDecoder ?: pid.decoder, "$ctx（回退）")
                     val fbFormula = pid.fallbackFormula
                         ?: if (fbDecoder == DecoderType.ELM_VOLTAGE) "V" else pid.formula
-                        ?: throw ProfileException("$ctx: 'fallback_formula' obrigatório")
+                        ?: throw ProfileException("$ctx：'fallback_formula' 为必填项")
                     CommandVariant(
-                        command = normalizeCommand(fbCmd, "$ctx (fallback)"),
+                        command = normalizeCommand(fbCmd, "$ctx（回退）"),
                         decoder = fbDecoder,
                         outputs = listOf(CompiledOutput(pid.id, compileFormula(fbFormula, "$ctx/fallback"), fbFormula)),
                         dtcKind = null,
@@ -521,20 +521,20 @@ object ProfileParser {
                     "info" -> AlertLevel.INFO
                     "warning", "warn" -> AlertLevel.WARNING
                     "critical", "danger" -> AlertLevel.CRITICAL
-                    else -> throw ProfileException("Alerta '${rule.id}': nível '${rule.level}' inválido")
+                    else -> throw ProfileException("警报 '${rule.id}'：级别 '${rule.level}' 无效")
                 },
-                condition = compileFormula(rule.condition, "alerta '${rule.id}'"),
+                condition = compileFormula(rule.condition, "警报 '${rule.id}'"),
             )
         }
 
         profile.fuel?.decelFuelCutCondition?.let { compileFormula(it, "fuel.decel_fuel_cut_condition") }
 
         val canSignals = profile.canListen?.signals.orEmpty().map { s ->
-            val ctx = "Sinal CAN '${s.id}'"
+            val ctx = "CAN 信号 '${s.id}'"
             val frameId = s.frame.trim().takeIf { Regex("^[0-9A-Fa-f]{1,8}$").matches(it) }?.toInt(16)
-                ?: throw ProfileException("$ctx: frame deve ser o ID em hexadecimal")
-            if (s.start !in 0..7 || s.length !in 1..8 || s.start + s.length > 8) throw ProfileException("$ctx: start/length fora dos 8 bytes do quadro")
-            if (outputs.containsKey(s.id)) throw ProfileException("Saída '${s.id}' duplicada ($ctx)")
+                ?: throw ProfileException("$ctx：frame 必须是十六进制 ID")
+            if (s.start !in 0..7 || s.length !in 1..8 || s.start + s.length > 8) throw ProfileException("$ctx：start/length 超出帧的 8 个字节")
+            if (outputs.containsKey(s.id)) throw ProfileException("输出 '${s.id}' 重复（$ctx）")
             outputs[s.id] = OutputMeta(s.id, s.name, s.unit, s.decimals, s.min, s.max, CAN_LANE)
             CompiledCanSignal(s, frameId, compileFormula(s.formula, ctx))
         }
@@ -564,7 +564,7 @@ object ProfileParser {
             val text = context.assets.open("$ASSET_DIR/$name").bufferedReader().use { it.readText() }
             if (runCatching { readHeader(text).profileId }.getOrNull() == profileId) return parse(text)
         }
-        throw ProfileException("Perfil '$profileId' não encontrado")
+        throw ProfileException("未找到配置档案 '$profileId'")
     }
 
     fun loadSelected(context: Context): LoadedProfile {
@@ -598,9 +598,9 @@ object ProfileParser {
     private fun normalizeCommand(raw: String, ctx: String): String {
         val cmd = raw.replace(" ", "").uppercase()
         val valid = cmd.startsWith("AT") || (cmd.length % 2 == 0 && cmd.isNotEmpty() && cmd.all { it in HEX })
-        if (!valid) throw ProfileException("$ctx: comando '$raw' inválido (esperado AT... ou hexadecimal)")
+        if (!valid) throw ProfileException("$ctx：命令 '$raw' 无效（应为 AT... 或十六进制）")
         if (!ObdReadOnly.isAllowed(cmd)) throw ProfileException(
-            "$ctx: comando '$raw' recusado: o app só consulta o carro (modos ${ObdReadOnly.ALLOWED_MODES.joinToString(", ")})"
+            "$ctx：命令 '$raw' 被拒绝：应用仅查询车辆（模式 ${ObdReadOnly.ALLOWED_MODES.joinToString(", ")}）"
         )
         return cmd
     }
@@ -609,14 +609,14 @@ object ProfileParser {
         "formula" -> DecoderType.FORMULA
         "dtc" -> DecoderType.DTC
         "elm_voltage", "atrv" -> DecoderType.ELM_VOLTAGE
-        else -> throw ProfileException("$ctx: decoder '$name' desconhecido")
+        else -> throw ProfileException("$ctx：未知 decoder '$name'")
     }
 
     private fun parseDtcKind(name: String, ctx: String) = when (name.lowercase()) {
         "confirmed", "active" -> DtcKind.CONFIRMED
         "pending" -> DtcKind.PENDING
         "permanent" -> DtcKind.PERMANENT
-        else -> throw ProfileException("$ctx: dtc_kind '$name' inválido")
+        else -> throw ProfileException("$ctx：dtc_kind '$name' 无效")
     }
 
     /** Alarmes de sinais que não existem mais no perfil são ignorados. */
@@ -624,14 +624,14 @@ object ProfileParser {
         alarms.mapNotNull { alarm ->
             profile.outputs[alarm.output]?.let { meta ->
                 val rule = alarm.toRule(meta)
-                CompiledAlert(rule, if (alarm.critical) AlertLevel.CRITICAL else AlertLevel.WARNING, compileFormula(rule.condition, "alarme '${rule.id}'"))
+                CompiledAlert(rule, if (alarm.critical) AlertLevel.CRITICAL else AlertLevel.WARNING, compileFormula(rule.condition, "警报 '${rule.id}'"))
             }
         }
 
     private fun compileFormula(source: String, ctx: String): Expr = try {
         FormulaEvaluator.compile(source)
     } catch (e: FormulaException) {
-        throw ProfileException("Fórmula inválida em $ctx: ${e.message}", e)
+        throw ProfileException("$ctx 中的公式无效：${e.message}", e)
     }
 
     private const val HEX = "0123456789ABCDEF"
@@ -789,14 +789,14 @@ object FormulaEvaluator {
                     var j = i + 2
                     while (j < src.length && src[j].isLetterOrDigit()) j++
                     val hex = src.substring(i + 2, j)
-                    out += Tok.Num(hex.toLongOrNull(16)?.toDouble() ?: throw FormulaException("Hex inválido '0x$hex' em \"$src\""))
+                    out += Tok.Num(hex.toLongOrNull(16)?.toDouble() ?: throw FormulaException("无效十六进制 '0x$hex'，位于 \"$src\""))
                     i = j
                 }
                 c.isDigit() || (c == '.' && i + 1 < src.length && src[i + 1].isDigit()) -> {
                     var j = i
                     while (j < src.length && (src[j].isDigit() || src[j] == '.')) j++
                     val text = src.substring(i, j)
-                    out += Tok.Num(text.toDoubleOrNull() ?: throw FormulaException("Número inválido '$text' em \"$src\""))
+                    out += Tok.Num(text.toDoubleOrNull() ?: throw FormulaException("无效数字 '$text'，位于 \"$src\""))
                     i = j
                 }
                 c.isLetter() || c == '_' -> {
@@ -811,7 +811,7 @@ object FormulaEvaluator {
                 c in ONE_CHAR_OPS -> {
                     out += Tok.Op(c.toString()); i++
                 }
-                else -> throw FormulaException("Caractere inesperado '$c' na posição $i em \"$src\"")
+                else -> throw FormulaException("意外字符 '$c'（位置 $i），位于 \"$src\"")
             }
         }
         out += Tok.End
@@ -827,14 +827,14 @@ object FormulaEvaluator {
         private fun nextOp(): String = (tokens[pos++] as Tok.Op).symbol
 
         private fun expect(symbol: String) {
-            if (!isOp(symbol)) throw FormulaException("Esperado '$symbol' em \"$src\"")
+            if (!isOp(symbol)) throw FormulaException("期望 '$symbol'，位于 \"$src\"")
             pos++
         }
 
         fun parseAll(): Expr {
-            if (peek() == Tok.End) throw FormulaException("Fórmula vazia")
+            if (peek() == Tok.End) throw FormulaException("公式为空")
             val e = ternary()
-            if (peek() != Tok.End) throw FormulaException("Símbolo inesperado ${peek()} em \"$src\"")
+            if (peek() != Tok.End) throw FormulaException("意外符号 ${peek()}，位于 \"$src\"")
             return e
         }
 
@@ -882,7 +882,7 @@ object FormulaEvaluator {
                 is Tok.Id -> {
                     if (!isOp("(")) return Expr.Var(t.name)
                     val fn = functions[t.name.lowercase()]
-                        ?: throw FormulaException("Função desconhecida '${t.name}' em \"$src\"")
+                        ?: throw FormulaException("未知函数 '${t.name}'，位于 \"$src\"")
                     pos++
                     val args = mutableListOf<Expr>()
                     if (!isOp(")")) {
@@ -892,17 +892,17 @@ object FormulaEvaluator {
                     }
                     expect(")")
                     if (args.size !in fn.arity) {
-                        throw FormulaException("Função '${t.name}' espera ${fn.arity} argumento(s), recebeu ${args.size}")
+                        throw FormulaException("函数 '${t.name}' 需要 ${fn.arity} 个参数，实际收到 ${args.size} 个")
                     }
                     Expr.Call(fn.impl, args)
                 }
                 is Tok.Op -> {
-                    if (t.symbol != "(") throw FormulaException("Símbolo inesperado '${t.symbol}' em \"$src\"")
+                    if (t.symbol != "(") throw FormulaException("意外符号 '${t.symbol}'，位于 \"$src\"")
                     val e = ternary()
                     expect(")")
                     e
                 }
-                Tok.End -> throw FormulaException("Fim inesperado da fórmula \"$src\"")
+                Tok.End -> throw FormulaException("公式 \"$src\" 意外结束")
             }
         }
     }

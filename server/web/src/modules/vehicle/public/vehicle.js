@@ -92,15 +92,15 @@
     var isNum = function (v) { return typeof v === 'number' && Number.isFinite(v); };
     setText(calEls.gyro, fresh && isNum(d.gyroBiasX)
       ? 'X ' + signed(d.gyroBiasX, 1) + ' · Y ' + signed(d.gyroBiasY || 0, 1) + ' · Z ' + signed(d.gyroBiasZ || 0, 1) + ' °/s'
-      : 'medido parado no começo de cada captura');
-    setText(calEls.phone, fresh && isNum(d.phoneMountDeg) ? num(d.phoneMountDeg, 0) + '° em relação à frente' : 'aprendido andando em reta com GPS');
+      : '每次采集开始时静止测量');
+    setText(calEls.phone, fresh && isNum(d.phoneMountDeg) ? num(d.phoneMountDeg, 0) + '°（相对车头方向）' : '通过 GPS 直线行驶学习');
     var pct = fresh && isNum(d.compassPct) ? d.compassPct : null;
-    setText(calEls.compass, pct == null || pct === 0 ? 'sem leitura' : (d.compassReady === 1 ? 'pronta · ' : 'aprendendo · ') + pct + '% da volta');
+    setText(calEls.compass, pct == null || pct === 0 ? '无读数' : (d.compassReady === 1 ? '就绪 · ' : '学习中 · ') + pct + '% 圈');
     var parts = [];
-    if (fresh && isNum(d.trimPitchDeg)) parts.push('frontal ' + signed(d.trimPitchDeg, 1) + '°');
-    if (fresh && isNum(d.trimRollDeg)) parts.push('lateral ' + signed(d.trimRollDeg, 1) + '°');
-    if (fresh && isNum(d.trimHeadingDeg)) parts.push('rumo ' + signed(d.trimHeadingDeg, 0) + '°');
-    setText(calEls.trim, !fresh ? '--' : parts.length ? parts.join(' · ') : 'nenhum');
+    if (fresh && isNum(d.trimPitchDeg)) parts.push('纵向 ' + signed(d.trimPitchDeg, 1) + '°');
+    if (fresh && isNum(d.trimRollDeg)) parts.push('横向 ' + signed(d.trimRollDeg, 1) + '°');
+    if (fresh && isNum(d.trimHeadingDeg)) parts.push('航向 ' + signed(d.trimHeadingDeg, 0) + '°');
+    setText(calEls.trim, !fresh ? '--' : parts.length ? parts.join(' · ') : '无');
   }
 
   function push() {
@@ -207,15 +207,15 @@
   // Sem leitura recente, o painel avisa em vez de mostrar valor antigo como se fosse atual.
   function tick() {
     if (isFresh()) {
-      setStatus('Ao vivo', 'text-bg-success');
+      setStatus('实时', 'text-bg-success');
     } else {
       push();
       if (!lastTs) {
-        setStatus('Sem dados', 'text-bg-secondary');
+        setStatus('无数据', 'text-bg-secondary');
       } else {
         var seconds = Math.round((Date.now() - lastTs) / 1000);
-        var text = seconds < 3600 ? 'Sem dados há ' + Math.max(1, Math.round(seconds / 60)) + ' min' : 'Sem dados há ' + Math.round(seconds / 3600) + ' h';
-        setStatus(seconds < 60 ? 'Sem dados há ' + seconds + ' s' : text, 'text-bg-warning');
+        var text = seconds < 3600 ? '无数据已 ' + Math.max(1, Math.round(seconds / 60)) + ' 分钟' : '无数据已 ' + Math.round(seconds / 3600) + ' 小时';
+        setStatus(seconds < 60 ? '无数据已 ' + seconds + ' 秒' : text, 'text-bg-warning');
       }
     }
   }
@@ -248,7 +248,7 @@
     var timeText = document.getElementById('replay-time');
     var speedBtns = Array.prototype.slice.call(document.querySelectorAll('[data-replay-speed]'));
     replay = { ready: false, t: 0, t0: 0, t1: 0, km: 0, speed: 1, playing: false, frames: [] };
-    setStatus('Carregando viagem…', 'text-bg-secondary');
+    setStatus('正在加载行程…', 'text-bg-secondary');
 
     function clock(ms) {
       return new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -323,9 +323,9 @@
       icon.className = 'fa-solid ' + (on ? 'fa-pause' : 'fa-play');
       icon.setAttribute('aria-hidden', 'true');
       playBtn.replaceChildren(icon);
-      playBtn.title = on ? 'Pausar' : 'Reproduzir';
+      playBtn.title = on ? '暂停' : '播放';
       playBtn.setAttribute('aria-label', playBtn.title);
-      setStatus((on ? 'Simulação ' : 'Pausado ') + replay.speed + '×', on ? 'text-bg-info' : 'text-bg-secondary');
+      setStatus((on ? '模拟 ' : '已暂停 ') + replay.speed + '×', on ? 'text-bg-info' : 'text-bg-secondary');
     }
     var last = 0;
     function step() {
@@ -371,7 +371,7 @@
         setInterval(step, TICK_MS);
       })
       .catch(function () {
-        setStatus('Viagem não encontrada', 'text-bg-warning');
+        setStatus('未找到行程', 'text-bg-warning');
         timeText.textContent = '--:--';
       });
 

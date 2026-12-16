@@ -73,28 +73,28 @@ class BleSerialManager(private val context: Context) : ObdLink {
     suspend fun connect(address: String) = withContext(Dispatchers.IO) {
         close()
         closing = false
-        if (!hasConnectPermission()) throw IOException("Sem permissão de Bluetooth")
-        val bt = adapter ?: throw IOException("Este celular não tem Bluetooth")
-        if (!bt.isEnabled) throw IOException("Bluetooth do celular desligado")
+        if (!hasConnectPermission()) throw IOException("无蓝牙权限")
+        val bt = adapter ?: throw IOException("此手机不支持蓝牙")
+        if (!bt.isEnabled) throw IOException("手机蓝牙已关闭")
         val device = try {
             bt.getRemoteDevice(address)
         } catch (e: IllegalArgumentException) {
-            throw IOException("Endereço BLE inválido: $address")
+            throw IOException("BLE 地址无效：$address")
         }
         val up = CompletableDeferred<Unit>()
         connected = up
         val g = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
-            ?: throw IOException("O Android não abriu a conexão BLE")
+            ?: throw IOException("Android 未能建立 BLE 连接")
         gatt = g
         try {
             withTimeout(CONNECT_TIMEOUT_MS) { up.await() }
 
             val found = gattOp(DISCOVER_TIMEOUT_MS) { g.discoverServices() }
-            if (found != BluetoothGatt.GATT_SUCCESS) throw IOException("Falhou a leitura dos serviços do adaptador BLE ($found)")
+            if (found != BluetoothGatt.GATT_SUCCESS) throw IOException("读取 BLE 适配器服务失败（$found）")
             val services = g.services.orEmpty()
             val pick = BleUartPicker.pick(
                 services.map { s -> BleUartPicker.Service(s.uuid, s.characteristics.map { BleUartPicker.Characteristic(it.uuid, it.properties) }) },
-            ) ?: throw IOException("Este aparelho BLE não tem porta serial de adaptador OBD")
+            ) ?: throw IOException("此 BLE 设备没有 OBD 适配器串口")
             val service = services.first { it.uuid == pick.service }
             val nc = service.getCharacteristic(pick.notify.uuid)
             val wc = service.getCharacteristic(pick.write.uuid)
@@ -102,12 +102,12 @@ class BleSerialManager(private val context: Context) : ObdLink {
             // MTU maior: respostas de várias linhas e o monitoramento chegam em menos notificações. Sem resposta, fica 23.
             gattOpOrNull(MTU_TIMEOUT_MS) { g.requestMtu(MTU_WANTED) }
 
-            if (!g.setCharacteristicNotification(nc, true)) throw IOException("O adaptador BLE recusou as notificações")
+            if (!g.setCharacteristicNotification(nc, true)) throw IOException("BLE 适配器拒绝了通知")
             nc.getDescriptor(CCCD)?.let { d ->
                 val value = if (pick.notify.properties and BleUartPicker.PROP_NOTIFY != 0) BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                 else BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
                 val st = gattOp(OP_TIMEOUT_MS) { writeDescriptor(g, d, value) }
-                if (st != BluetoothGatt.GATT_SUCCESS) throw IOException("O adaptador BLE recusou as notificações ($st)")
+                if (st != BluetoothGatt.GATT_SUCCESS) throw IOException("BLE 适配器拒绝了通知（$st）")
             }
 
             notifyUuid = nc.uuid
@@ -118,30 +118,30 @@ class BleSerialManager(private val context: Context) : ObdLink {
             Log.i(TAG, "BLE pronto: serviço ${pick.label}, $payload bytes por escrita")
         } catch (e: TimeoutCancellationException) {
             close()
-            throw IOException("O adaptador BLE $address não respondeu")
+            throw IOException("BLE 适配器 $address 未响应")
         } catch (e: IOException) {
             close()
             throw e
         } catch (e: SecurityException) {
             close()
-            throw IOException("Sem permissão de Bluetooth")
+            throw IOException("无蓝牙权限")
         }
     }
 
     override suspend fun sendRaw(command: String, timeoutMs: Long): String {
-        if (!ready) throw IOException("Bluetooth desconectado")
+        if (!ready) throw IOException("蓝牙已断开")
         return session.sendRaw(command, timeoutMs)
     }
 
     override suspend fun monitor(command: String, durationMs: Long, onLine: (String) -> Unit) {
-        if (!ready) throw IOException("Bluetooth desconectado")
+        if (!ready) throw IOException("蓝牙已断开")
         session.monitor(command, durationMs, onLine)
     }
 
     /** Escreve em pedaços de [payload] bytes, cada um esperando o Android confirmar o anterior. */
     private suspend fun writeBytes(data: ByteArray) {
-        val g = gatt ?: throw IOException("Bluetooth desconectado")
-        val c = writeChar ?: throw IOException("Bluetooth desconectado")
+        val g = gatt ?: throw IOException("蓝牙已断开")
+        val c = writeChar ?: throw IOException("蓝牙已断开")
         var off = 0
         while (off < data.size) {
             val end = minOf(data.size, off + payload)
@@ -149,9 +149,9 @@ class BleSerialManager(private val context: Context) : ObdLink {
             val st = try {
                 gattOp(OP_TIMEOUT_MS) { writeCharacteristic(g, c, chunk, writeType) }
             } catch (e: TimeoutCancellationException) {
-                throw IOException("O adaptador BLE não aceitou a escrita")
+                throw IOException("BLE 适配器未接受写入")
             }
-            if (st != BluetoothGatt.GATT_SUCCESS) throw IOException("Falha de escrita BLE ($st)")
+            if (st != BluetoothGatt.GATT_SUCCESS) throw IOException("BLE 写入失败（$st）")
             off = end
         }
     }
@@ -161,7 +161,7 @@ class BleSerialManager(private val context: Context) : ObdLink {
         val d = CompletableDeferred<Int>()
         op = d
         try {
-            if (!start()) throw IOException("O Android recusou a operação BLE")
+            if (!start()) throw IOException("Android 拒绝了 BLE 操作")
             withTimeout(timeoutMs) { d.await() }
         } finally {
             if (op === d) op = null
@@ -202,7 +202,7 @@ class BleSerialManager(private val context: Context) : ObdLink {
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 connected?.complete(Unit)
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED || status != BluetoothGatt.GATT_SUCCESS) {
-                onLinkLost(g, "Adaptador BLE desconectado (status $status)")
+                onLinkLost(g, "BLE 适配器已断开（状态 $status）")
             }
         }
 
@@ -260,7 +260,7 @@ class BleSerialManager(private val context: Context) : ObdLink {
         writeChar = null
         notifyUuid = null
         payload = DEFAULT_PAYLOAD
-        val e = IOException("Conexão encerrada")
+        val e = IOException("连接已断开")
         connected?.completeExceptionally(e)
         connected = null
         op?.completeExceptionally(e)

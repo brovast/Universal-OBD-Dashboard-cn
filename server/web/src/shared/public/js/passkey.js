@@ -90,7 +90,7 @@
       if (busy || !form.reportValidity()) return;
       busy = true;
       if (button) button.disabled = true;
-      say('Siga as instruções do aparelho (digital, rosto ou PIN)…');
+      say('请按设备提示操作（指纹、面容或 PIN）…');
 
       var body = new URLSearchParams();
       ['_csrf', 'formToken'].forEach(function (name) {
@@ -98,10 +98,10 @@
         if (input) body.set(name, input.value);
       });
       fetch(form.dataset.passkeyOptions, { method: 'POST', body: body, credentials: 'same-origin', headers: { Accept: 'application/json' } })
-        .then(function (res) { return res.json().catch(function () { return { error: 'O painel não respondeu. Tente de novo.' }; }); })
+        .then(function (res) { return res.json().catch(function () { return { error: '面板未响应。请重试。' }; }); })
         .then(function (data) {
           if (data.reauth) { window.location.assign(data.reauth); return null; }
-          if (!data.options) throw new Error(data.error || 'Não deu para começar. Tente de novo.');
+          if (!data.options) throw new Error(data.error || '无法开始。请重试。');
           return mode === 'create'
             ? navigator.credentials.create({ publicKey: creationOptions(data.options) })
             : navigator.credentials.get({ publicKey: requestOptions(data.options) });
@@ -109,17 +109,17 @@
         .then(function (cred) {
           if (!cred) return;
           field.value = JSON.stringify(credentialJSON(cred));
-          say('Conferindo…');
+          say('正在验证…');
           form.submit();
         })
         .catch(function (err) {
           busy = false;
           if (button) button.disabled = false;
           var name = err && err.name;
-          if (name === 'NotAllowedError' || name === 'AbortError') say('Cancelado ou o tempo acabou. Tente de novo quando quiser.', 'error');
-          else if (name === 'InvalidStateError') say('Este aparelho já tem uma passkey desta conta.', 'error');
-          else if (name === 'SecurityError') say('Passkeys só funcionam no endereço oficial do painel, com HTTPS.', 'error');
-          else say((err && err.message) || 'Não deu certo. Tente de novo.', 'error');
+          if (name === 'NotAllowedError' || name === 'AbortError') say('已取消或超时。请随时重试。', 'error');
+          else if (name === 'InvalidStateError') say('此设备已有该账户的通行密钥（Passkey）。', 'error');
+          else if (name === 'SecurityError') say('通行密钥（Passkey）仅在面板的官方地址并通过 HTTPS 时可用。', 'error');
+          else say((err && err.message) || '操作未成功。请重试。', 'error');
         });
     });
   }

@@ -1,8 +1,8 @@
-{{#> pageHeader title="Sessões ativas" icon="fa-shield-halved" subtitle="Dispositivos com sua conta conectada no momento"}}
+{{#> pageHeader title="活跃会话" icon="fa-shield-halved" subtitle="当前已登录您账户的设备"}}
   {{#if hasOthers}}
-  <form method="post" action="/meus-dados/sessoes/encerrar-outras" data-confirm="Encerrar todas as outras sessões?" data-confirm-label="Encerrar" data-confirm-tone="warning">
+  <form method="post" action="/meus-dados/sessoes/encerrar-outras" data-confirm="结束所有其他会话？" data-confirm-label="结束" data-confirm-tone="warning">
     <input type="hidden" name="_csrf" value="{{csrf}}">
-    <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>Encerrar as outras</button>
+    <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i>结束其他会话</button>
   </form>
   {{/if}}
 {{/pageHeader}}
@@ -14,20 +14,20 @@
     <div class="session-body">
       <div class="session-title">
         <span class="fw-semibold" title="{{user_agent}}">{{device.label}}</span>
-        {{#if current}}<span class="badge session-badge-current"><i class="fa-solid fa-circle me-1" aria-hidden="true"></i>Sessão atual</span>{{/if}}
-        {{#if support}}<span class="badge text-bg-warning">Suporte</span>{{/if}}
+        {{#if current}}<span class="badge session-badge-current"><i class="fa-solid fa-circle me-1" aria-hidden="true"></i>当前会话</span>{{/if}}
+        {{#if support}}<span class="badge text-bg-warning">支持模式</span>{{/if}}
       </div>
       <ul class="session-meta">
         <li title="IP"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span class="visually-hidden">IP: </span>{{ip}}</li>
-        <li><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>Login {{date created_at}}</li>
-        <li><i class="fa-regular fa-clock" aria-hidden="true"></i>Ativo {{activeAgo}}</li>
-        <li><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>Expira {{date expires_at}}</li>
+        <li><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>登录于 {{date created_at}}</li>
+        <li><i class="fa-regular fa-clock" aria-hidden="true"></i>最后活跃 {{activeAgo}}</li>
+        <li><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>到期于 {{date expires_at}}</li>
       </ul>
     </div>
     {{#unless current}}
-    <form method="post" action="/meus-dados/sessoes/{{id}}/encerrar" class="session-action" data-confirm="Encerrar esta sessão?" data-confirm-label="Encerrar" data-confirm-tone="warning">
+    <form method="post" action="/meus-dados/sessoes/{{id}}/encerrar" class="session-action" data-confirm="结束此会话？" data-confirm-label="结束" data-confirm-tone="warning">
       <input type="hidden" name="_csrf" value="{{../csrf}}">
-      <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Encerrar a sessão {{device.label}}"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Encerrar</button>
+      <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="结束会话 {{device.label}}"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>结束</button>
     </form>
     {{/unless}}
   </li>

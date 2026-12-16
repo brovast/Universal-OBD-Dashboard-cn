@@ -60,7 +60,7 @@ export function createHandlebars() {
     const letters = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts;
     return letters.map((p) => [...p][0]).join('').toUpperCase() || '?';
   });
-  hbs.registerHelper('roleLabel', (role) => ({ superadmin: 'Super Admin', admin: 'Admin', user: 'Usuário', mechanic: 'Mecânico' }[role] ?? ''));
+  hbs.registerHelper('roleLabel', (role) => ({ superadmin: 'Super Admin', admin: 'Admin', user: '用户', mechanic: '维修工' }[role] ?? ''));
   // Atendimento (user) e oficina (mechanic) só visualizam.
   hbs.registerHelper('canManage', (user) => Boolean(user) && !['user', 'mechanic'].includes(user.role));
   hbs.registerHelper('date', (value) => (value ? dateFormat.format(new Date(value)) : '—'));
@@ -73,7 +73,7 @@ export function createHandlebars() {
   hbs.registerHelper('brl', (value) => (typeof value === 'number'
     ? value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '—'));
   hbs.registerHelper('fuelName', (type) => ({
-    gasoline: 'Gasolina', gasoline_premium: 'Gasolina aditivada', ethanol: 'Etanol', mix: 'Mistura',
+    gasoline: '汽油', gasoline_premium: '含添加剂汽油', ethanol: '乙醇燃料', mix: '混合燃料',
   }[type] ?? '—'));
   return hbs;
 }
@@ -334,7 +334,7 @@ export async function buildApp({ config, logger, pwned = null }) {
 
   function renderError(reply, status, code) {
     return reply.code(status).view('shared/views/error.hbs', {
-      title: 'Erro', status, message: message(code), user: reply.request.user, csrf: reply.request.csrf, activePage: activePageOf(reply.request.url),
+      title: '错误', status, message: message(code), user: reply.request.user, csrf: reply.request.csrf, activePage: activePageOf(reply.request.url),
     });
   }
 
@@ -428,8 +428,8 @@ export async function buildApp({ config, logger, pwned = null }) {
   const MANIFEST = JSON.stringify({
     name: 'Telemetria OBD',
     short_name: 'Telemetria',
-    description: 'Telemetria do seu veículo, em tempo real',
-    lang: 'pt-BR',
+    description: '您的车辆实时遥测',
+    lang: 'zh-CN',
     start_url: '/painel',
     scope: '/',
     display: 'standalone',

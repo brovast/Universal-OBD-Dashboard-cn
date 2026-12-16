@@ -87,11 +87,11 @@ data class CaptureScript(
         fun load(context: Context, profileId: String): CaptureScript {
             fun read(name: String) = runCatching { context.assets.open("capture-scripts/$name.json").bufferedReader().use { it.readText() } }.getOrNull()
             val own = profileId.takeIf { ID.matches(it) && it != GENERIC }?.let(::read)
-            return parse(own ?: read(GENERIC) ?: throw ScriptException("Roteiro genérico ausente"))
+            return parse(own ?: read(GENERIC) ?: throw ScriptException("缺少通用采集向导"))
         }
 
         fun parse(text: String): CaptureScript {
-            val s = runCatching { json.decodeFromString(serializer(), text) }.getOrElse { throw ScriptException("Roteiro ilegível: ${it.message}") }
+            val s = runCatching { json.decodeFromString(serializer(), text) }.getOrElse { throw ScriptException("采集向导无法读取：${it.message}") }
             validate(s)
             return s
         }
@@ -100,53 +100,53 @@ data class CaptureScript(
 
         private fun validate(s: CaptureScript) {
             fun text(v: String?, what: String) {
-                if (v != null && (v.isBlank() || v.length > MAX_TEXT)) throw ScriptException("$what: texto vazio ou longo demais")
+                if (v != null && (v.isBlank() || v.length > MAX_TEXT)) throw ScriptException("$what：文本为空或过长")
             }
-            if (s.schemaVersion != 1) throw ScriptException("schema_version ${s.schemaVersion} não suportado")
-            text(s.title, "título")
-            if (s.groups.isEmpty()) throw ScriptException("roteiro sem grupos")
+            if (s.schemaVersion != 1) throw ScriptException("不支持 schema_version ${s.schemaVersion}")
+            text(s.title, "标题")
+            if (s.groups.isEmpty()) throw ScriptException("采集向导没有分组")
             val ids = HashSet<String>()
             s.groups.forEach { g ->
-                if (!ID.matches(g.id) || !ids.add("g:" + g.id)) throw ScriptException("grupo '${g.id}': id inválido ou repetido")
-                if (g.place !in setOf("stopped", "moving")) throw ScriptException("grupo '${g.id}': place deve ser stopped ou moving")
-                text(g.title, "grupo '${g.id}'"); text(g.note, "grupo '${g.id}'")
-                if (g.place == "moving" && g.steps.any { !it.passenger }) throw ScriptException("grupo '${g.id}': em movimento só há passos do passageiro")
-                if (g.place == "stopped" && g.steps.any { it.passenger }) throw ScriptException("grupo '${g.id}': passo do passageiro só num grupo em movimento")
+                if (!ID.matches(g.id) || !ids.add("g:" + g.id)) throw ScriptException("分组 '${g.id}'：ID 无效或重复")
+                if (g.place !in setOf("stopped", "moving")) throw ScriptException("分组 '${g.id}'：place 必须是 stopped 或 moving")
+                text(g.title, "分组 '${g.id}'"); text(g.note, "分组 '${g.id}'")
+                if (g.place == "moving" && g.steps.any { !it.passenger }) throw ScriptException("分组 '${g.id}'：行驶中只能包含乘客步骤")
+                if (g.place == "stopped" && g.steps.any { it.passenger }) throw ScriptException("分组 '${g.id}'：乘客步骤只能位于行驶中的分组")
                 g.steps.forEach { st ->
-                    val ctx = "passo '${st.id}'"
-                    if (!ID.matches(st.id) || !ids.add(st.id)) throw ScriptException("$ctx: id inválido ou repetido")
+                    val ctx = "步骤 '${st.id}'"
+                    if (!ID.matches(st.id) || !ids.add(st.id)) throw ScriptException("$ctx：ID 无效或重复")
                     listOf(st.title, st.before, st.after).forEach { text(it, ctx) }
-                    if (st.engine !in setOf("on", "off", "any")) throw ScriptException("$ctx: engine deve ser on, off ou any")
+                    if (st.engine !in setOf("on", "off", "any")) throw ScriptException("$ctx：engine 必须是 on、off 或 any")
                     val kinds = listOfNotNull(st.pattern, st.phases, st.events, st.zones, st.measure)
-                    if (kinds.size != 1) throw ScriptException("$ctx: use exatamente um de pattern, phases, events, zones ou measure")
-                    if (st.measure != null && st.measure != "battery") throw ScriptException("$ctx: measure só aceita battery")
+                    if (kinds.size != 1) throw ScriptException("$ctx：pattern、phases、events、zones、measure 中必须且只能使用一个")
+                    if (st.measure != null && st.measure != "battery") throw ScriptException("$ctx：measure 仅接受 battery")
                     st.pattern?.let { p ->
                         text(p.on, ctx); text(p.off, ctx)
-                        if (p.onS !in 1..600 || p.offS !in 1..600 || p.repeat !in 1..10) throw ScriptException("$ctx: tempos ou repetições fora da faixa")
+                        if (p.onS !in 1..600 || p.offS !in 1..600 || p.repeat !in 1..10) throw ScriptException("$ctx：时间或重复次数超出范围")
                     }
                     st.phases?.let { ph ->
-                        if (ph.isEmpty() || ph.size > 30) throw ScriptException("$ctx: de 1 a 30 fases")
-                        ph.forEach { text(it.say, ctx); if (it.s !in 1..600) throw ScriptException("$ctx: fase com duração fora da faixa") }
+                        if (ph.isEmpty() || ph.size > 30) throw ScriptException("$ctx：阶段数量必须为 1 至 30 个")
+                        ph.forEach { text(it.say, ctx); if (it.s !in 1..600) throw ScriptException("$ctx：阶段时长超出范围") }
                     }
                     st.events?.let { ev ->
-                        if (ev.isEmpty() || ev.size > 8) throw ScriptException("$ctx: de 1 a 8 eventos")
+                        if (ev.isEmpty() || ev.size > 8) throw ScriptException("$ctx：事件数量必须为 1 至 8 个")
                         ev.forEach { text(it, ctx) }
-                        if (st.maxS == null || st.maxS !in 10..3600) throw ScriptException("$ctx: eventos precisam de max_s entre 10 e 3600")
+                        if (st.maxS == null || st.maxS !in 10..3600) throw ScriptException("$ctx：events 的 max_s 必须在 10 至 3600 之间")
                     }
                     st.zones?.let { zs ->
-                        if (zs.isEmpty() || zs.size > 4) throw ScriptException("$ctx: de 1 a 4 grupos")
-                        if (zs.sumOf { it.options.size } > 10) throw ScriptException("$ctx: no máximo 10 botões")
+                        if (zs.isEmpty() || zs.size > 4) throw ScriptException("$ctx：分组数量必须为 1 至 4 个")
+                        if (zs.sumOf { it.options.size } > 10) throw ScriptException("$ctx：最多 10 个按钮")
                         zs.forEach { z ->
                             text(z.label, ctx)
-                            if (z.color !in setOf("red", "green", "neutral")) throw ScriptException("$ctx: cor deve ser red, green ou neutral")
-                            if (z.options.isEmpty()) throw ScriptException("$ctx: grupo sem botões")
+                            if (z.color !in setOf("red", "green", "neutral")) throw ScriptException("$ctx：颜色必须是 red、green 或 neutral")
+                            if (z.options.isEmpty()) throw ScriptException("$ctx：分组没有按钮")
                             z.options.forEach { text(it, ctx) }
                         }
-                        if (st.maxS == null || st.maxS !in 10..3600) throw ScriptException("$ctx: grupos precisam de max_s entre 10 e 3600")
+                        if (st.maxS == null || st.maxS !in 10..3600) throw ScriptException("$ctx：分组的 max_s 必须在 10 至 3600 之间")
                     }
                     st.choices?.let { c ->
                         text(c.label, ctx)
-                        if (c.options.isEmpty() || c.options.size > 8) throw ScriptException("$ctx: de 1 a 8 opções")
+                        if (c.options.isEmpty() || c.options.size > 8) throw ScriptException("$ctx：选项数量必须为 1 至 8 个")
                         c.options.forEach { text(it, ctx) }
                     }
                 }

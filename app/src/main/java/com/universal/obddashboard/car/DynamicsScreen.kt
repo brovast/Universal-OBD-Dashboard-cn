@@ -52,7 +52,7 @@ class DynamicsScreen(carContext: CarContext) : Screen(carContext) {
 
         val drive = d.driveState?.let { listOf("P", "D", "R").getOrNull(it) }
         val gearItem = tile(
-            "Câmbio",
+            "挡位",
             (drive ?: "--") + (speed?.let { " • ${fmt(it, 0)} km/h" } ?: ""),
             R.drawable.ic_gear,
             if (drive == "R") CarColor.YELLOW else CarColor.DEFAULT,
@@ -61,29 +61,29 @@ class DynamicsScreen(carContext: CarContext) : Screen(carContext) {
         val roll = d.rollDeg
         val tiltText = buildString {
             append(d.pitchDeg?.let { (if (it >= 0.05) "+" else "") + fmt(it, 1) + "°" } ?: "--")
-            roll?.let { append(" • lateral ${fmt(abs(it), 1)}°" + if (abs(it) < 0.5) "" else if (it > 0) " D" else " E") }
+            roll?.let { append(" • 侧倾 ${fmt(abs(it), 1)}°" + if (abs(it) < 0.5) "" else if (it > 0) " D" else " E") }
         }
-        val tiltItem = tile("Inclinação", if (d.imuStage == null) "sem sensor" else tiltText, R.drawable.ic_tilt, CarColor.DEFAULT)
+        val tiltItem = tile("倾斜角", if (d.imuStage == null) "无传感器" else tiltText, R.drawable.ic_tilt, CarColor.DEFAULT)
 
         val headingItem = tile(
-            "Rumo",
-            d.headingDeg?.let { "${Compass.cardinal(it)} ${fmt(it, 0)}° • " + when (d.headingSource) { Compass.SOURCE_MAG -> "bússola"; Compass.SOURCE_PHONE -> "celular"; Compass.SOURCE_BOTH -> "bússolas"; else -> "GPS" } } ?: "--",
+            "航向",
+            d.headingDeg?.let { "${Compass.cardinal(it)} ${fmt(it, 0)}° • " + when (d.headingSource) { Compass.SOURCE_MAG -> "指南针"; Compass.SOURCE_PHONE -> "手机"; Compass.SOURCE_BOTH -> "指南针 + 手机"; else -> "GPS" } } ?: "--",
             R.drawable.ic_compass,
             CarColor.DEFAULT,
         )
 
         val gText = if (d.lateralG == null || d.accelG == null) "--" else
-            "lat ${fmt(abs(d.lateralG), 2)} • long ${(if (d.accelG >= 0.005) "+" else "") + fmt(d.accelG, 2)} g"
-        val gItem = tile("Força G", gText, R.drawable.ic_gforce, if (d.accelG != null && d.accelG < -0.4) CarColor.YELLOW else CarColor.DEFAULT)
+            "横向 ${fmt(abs(d.lateralG), 2)} • 纵向 ${(if (d.accelG >= 0.005) "+" else "") + fmt(d.accelG, 2)} g"
+        val gItem = tile("G 值", gText, R.drawable.ic_gforce, if (d.accelG != null && d.accelG < -0.4) CarColor.YELLOW else CarColor.DEFAULT)
 
         val yaw = d.yawDps
         val turnText = when {
             yaw == null -> "--"
-            abs(yaw) < 2 || (speed ?: 0.0) < 3 -> "Reta • ${fmt(abs(yaw), 1)}°/s"
-            yaw > 0 -> "Esquerda • ${fmt(abs(yaw), 1)}°/s"
-            else -> "Direita • ${fmt(abs(yaw), 1)}°/s"
+            abs(yaw) < 2 || (speed ?: 0.0) < 3 -> "直线 • ${fmt(abs(yaw), 1)}°/s"
+            yaw > 0 -> "左转 • ${fmt(abs(yaw), 1)}°/s"
+            else -> "右转 • ${fmt(abs(yaw), 1)}°/s"
         }
-        val turnItem = tile("Curva", turnText, R.drawable.ic_turn, CarColor.DEFAULT)
+        val turnItem = tile("转弯", turnText, R.drawable.ic_turn, CarColor.DEFAULT)
 
         val hpa = s.value(Slcan.CABIN_PRESSURE, now)
         val altText = buildString {
@@ -91,11 +91,11 @@ class DynamicsScreen(carContext: CarContext) : Screen(carContext) {
             when (d.altitudeTrend) { 1 -> append(" ↑"); -1 -> append(" ↓") }
             hpa?.let { append(" • ${fmt(it, 0)} hPa") }
         }
-        val altItem = tile("Altitude", altText, R.drawable.ic_altitude, CarColor.DEFAULT)
+        val altItem = tile("海拔", altText, R.drawable.ic_altitude, CarColor.DEFAULT)
 
         @Suppress("DEPRECATION") // setTitle/setHeaderAction mantêm compatibilidade com hosts Car API 1
         return GridTemplate.Builder()
-            .setTitle("Dinâmica")
+            .setTitle("动态")
             .setHeaderAction(Action.BACK)
             .setSingleList(
                 ItemList.Builder().addItem(gearItem).addItem(tiltItem).addItem(headingItem)

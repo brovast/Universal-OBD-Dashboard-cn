@@ -2,7 +2,7 @@
   "$schema": "../../../../../docs/perfil.schema.json",
   "schema_version": 1,
   "profile_id": "generic_obd2",
-  "vehicle_name": "Veículo OBD-II Genérico",
+  "vehicle_name": "通用 OBD-II 车辆",
   "ecu_model": "SAE J1979",
   "engine": "",
   "protocol": "AUTO",
@@ -29,38 +29,38 @@
 
   "pids": {
     "high_frequency": [
-      { "id": "rpm", "name": "Rotação do Motor", "command": "010C", "formula": "((A*256)+B)/4", "bytes": 2, "unit": "RPM", "min": 0, "max": 8000 },
-      { "id": "speed", "name": "Velocidade", "command": "010D", "formula": "A", "bytes": 1, "unit": "km/h", "min": 0, "max": 255 },
-      { "id": "throttle", "name": "Posição da Borboleta", "command": "0111", "formula": "(A*100)/255", "bytes": 1, "unit": "%", "decimals": 1 },
-      { "id": "map", "name": "Pressão do Coletor (MAP)", "command": "010B", "formula": "A", "bytes": 1, "unit": "kPa" },
-      { "id": "maf", "name": "Fluxo de Ar (MAF)", "command": "0110", "formula": "((A*256)+B)/100", "bytes": 2, "unit": "g/s", "decimals": 2 }
+      { "id": "rpm", "name": "发动机转速", "command": "010C", "formula": "((A*256)+B)/4", "bytes": 2, "unit": "RPM", "min": 0, "max": 8000 },
+      { "id": "speed", "name": "车速", "command": "010D", "formula": "A", "bytes": 1, "unit": "km/h", "min": 0, "max": 255 },
+      { "id": "throttle", "name": "节气门位置", "command": "0111", "formula": "(A*100)/255", "bytes": 1, "unit": "%", "decimals": 1 },
+      { "id": "map", "name": "进气歧管压力（MAP）", "command": "010B", "formula": "A", "bytes": 1, "unit": "kPa" },
+      { "id": "maf", "name": "空气流量（MAF）", "command": "0110", "formula": "((A*256)+B)/100", "bytes": 2, "unit": "g/s", "decimals": 2 }
     ],
     "medium_frequency": [
-      { "id": "coolant_temp", "name": "Temperatura do Arrefecimento", "command": "0105", "formula": "A-40", "bytes": 1, "unit": "°C" },
-      { "id": "intake_temp", "name": "Temperatura do Ar Admitido", "command": "010F", "formula": "A-40", "bytes": 1, "unit": "°C" },
+      { "id": "coolant_temp", "name": "冷却液温度", "command": "0105", "formula": "A-40", "bytes": 1, "unit": "°C" },
+      { "id": "intake_temp", "name": "进气温度", "command": "010F", "formula": "A-40", "bytes": 1, "unit": "°C" },
       {
-        "id": "battery_volts", "name": "Tensão do Módulo", "command": "0142", "formula": "((A*256)+B)/1000", "bytes": 2,
+        "id": "battery_volts", "name": "模块电压", "command": "0142", "formula": "((A*256)+B)/1000", "bytes": 2,
         "unit": "V", "decimals": 1, "fallback_command": "ATRV", "fallback_decoder": "elm_voltage"
       },
-      { "id": "timing_advance", "name": "Avanço de Ignição", "command": "010E", "formula": "(A/2)-64", "bytes": 1, "unit": "°", "decimals": 1 },
-      { "id": "engine_load", "name": "Carga do Motor", "command": "0104", "formula": "(A*100)/255", "bytes": 1, "unit": "%" },
-      { "id": "stft_b1", "name": "STFT Banco 1", "command": "0106", "formula": "(A*100/128)-100", "bytes": 1, "unit": "%", "decimals": 1 },
-      { "id": "ltft_b1", "name": "LTFT Banco 1", "command": "0107", "formula": "(A*100/128)-100", "bytes": 1, "unit": "%", "decimals": 1 },
-      { "id": "fuel_level_pct", "name": "Nível de Combustível", "command": "012F", "formula": "(A*100)/255", "bytes": 1, "unit": "%" }
+      { "id": "timing_advance", "name": "点火提前角", "command": "010E", "formula": "(A/2)-64", "bytes": 1, "unit": "°", "decimals": 1 },
+      { "id": "engine_load", "name": "发动机负荷", "command": "0104", "formula": "(A*100)/255", "bytes": 1, "unit": "%" },
+      { "id": "stft_b1", "name": "STFT 第 1 排", "command": "0106", "formula": "(A*100/128)-100", "bytes": 1, "unit": "%", "decimals": 1 },
+      { "id": "ltft_b1", "name": "LTFT 第 1 排", "command": "0107", "formula": "(A*100/128)-100", "bytes": 1, "unit": "%", "decimals": 1 },
+      { "id": "fuel_level_pct", "name": "燃油液位", "command": "012F", "formula": "(A*100)/255", "bytes": 1, "unit": "%" }
     ],
     "diagnostics": [
       {
-        "id": "mil_status", "name": "Status MIL", "command": "0101", "bytes": 4,
+        "id": "mil_status", "name": "MIL 状态", "command": "0101", "bytes": 4,
         "outputs": [
-          { "id": "mil_on", "name": "Luz de Injeção (MIL)", "formula": "(A >> 7) & 1" },
-          { "id": "dtc_count", "name": "DTCs Armazenados", "formula": "A & 127" },
-          { "id": "readiness_b", "name": "Prontidão (byte B)", "formula": "B", "hidden": true },
-          { "id": "readiness_c", "name": "Prontidão (byte C)", "formula": "C", "hidden": true },
-          { "id": "readiness_d", "name": "Prontidão (byte D)", "formula": "D", "hidden": true }
+          { "id": "mil_on", "name": "发动机故障灯（MIL）", "formula": "(A >> 7) & 1" },
+          { "id": "dtc_count", "name": "已存储 DTC", "formula": "A & 127" },
+          { "id": "readiness_b", "name": "就绪状态（字节 B）", "formula": "B", "hidden": true },
+          { "id": "readiness_c", "name": "就绪状态（字节 C）", "formula": "C", "hidden": true },
+          { "id": "readiness_d", "name": "就绪状态（字节 D）", "formula": "D", "hidden": true }
         ]
       },
-      { "id": "active_dtc", "name": "DTCs Confirmados", "command": "03", "decoder": "dtc", "dtc_kind": "confirmed" },
-      { "id": "pending_dtc", "name": "DTCs Pendentes", "command": "07", "decoder": "dtc", "dtc_kind": "pending" }
+      { "id": "active_dtc", "name": "已确认 DTC", "command": "03", "decoder": "dtc", "dtc_kind": "confirmed" },
+      { "id": "pending_dtc", "name": "待定 DTC", "command": "07", "decoder": "dtc", "dtc_kind": "pending" }
     ]
   },
 
@@ -72,14 +72,14 @@
     "displacement_l": 1.6,
     "volumetric_efficiency": 0.85,
     "decel_fuel_cut_condition": "rpm > 1500 && throttle < 2",
-    "gasoline": { "name": "Gasolina", "afr": 14.7, "density_g_per_l": 745 }
+    "gasoline": { "name": "汽油", "afr": 14.7, "density_g_per_l": 745 }
   },
 
   "telemetry_log_interval_ms": 2000,
 
   "alerts": [
-    { "id": "coolant_critical", "level": "critical", "condition": "coolant_temp > 110", "message": "Superaquecimento: {coolant_temp} °C", "sustain_ms": 3000 },
-    { "id": "charging_low", "level": "warning", "condition": "battery_volts < 12.5 && rpm > 700", "message": "Tensão baixa com motor ligado: {battery_volts} V", "sustain_ms": 10000 },
-    { "id": "mil_on", "level": "critical", "condition": "mil_on == 1", "message": "Luz de injeção acesa ({dtc_count} falhas)" }
+    { "id": "coolant_critical", "level": "critical", "condition": "coolant_temp > 110", "message": "发动机过热：{coolant_temp} °C", "sustain_ms": 3000 },
+    { "id": "charging_low", "level": "warning", "condition": "battery_volts < 12.5 && rpm > 700", "message": "发动机运转时电压过低：{battery_volts} V", "sustain_ms": 10000 },
+    { "id": "mil_on", "level": "critical", "condition": "mil_on == 1", "message": "发动机故障灯点亮（{dtc_count} 个故障）" }
   ]
 }

@@ -28,7 +28,7 @@
   }
 
   // Rótulo de cada nível da área; os estados do Brasil ficam no quarto nível (abaixo da região)
-  var ROTULOS = ['Continente', 'País', 'Região', 'Estado / UF'];
+  var ROTULOS = ['大洲', '国家', '地区', '州 / UF'];
 
   function areaEscolhida() {
     var selects = niveis.querySelectorAll('select');
@@ -44,12 +44,12 @@
     var rotulo = document.createElement('label');
     rotulo.className = 'form-label';
     rotulo.htmlFor = 'mapas-nivel-' + profundidade;
-    rotulo.textContent = ROTULOS[profundidade] || 'Sub-região';
+    rotulo.textContent = ROTULOS[profundidade] || '子区域';
     var s = document.createElement('select');
     s.className = 'form-select';
     s.id = 'mapas-nivel-' + profundidade;
     // No primeiro nível é preciso escolher; abaixo, "Todos" fica com a área inteira do nível de cima
-    s.appendChild(opcao('', profundidade === 0 ? 'Escolha…' : 'Todos'));
+    s.appendChild(opcao('', profundidade === 0 ? '请选择…' : '全部'));
     lista.forEach(function (a) { s.appendChild(opcao(a.id, a.nome)); });
     s.addEventListener('change', function () {
       var campos = Array.prototype.slice.call(niveis.querySelectorAll('.mapas-nivel'));
@@ -68,29 +68,29 @@
     if (!d || d.area !== campoArea.value) return;
     var grande = d.area === 'planeta' || (d.bytesPbf && d.bytesPbf > 3 * GB);
     if (tipo.value === 'encaixe') {
-      if (!d.pbfTxt) infoTamanho.textContent = 'Não foi possível saber o tamanho desta área agora.';
+      if (!d.pbfTxt) infoTamanho.textContent = '暂时无法获知此区域的大小。';
       else if (d.recorte && d.estimado) {
-        var medido = /^\d{4}-\d{2}-\d{2}$/.test(d.medidoEm || '') ? ' (parte do estado na região medida em ' + d.medidoEm.split('-').reverse().join('/') + ')' : '';
-        infoTamanho.textContent = 'Download: ' + d.pbfTxt + ' (a região inteira; o estado, cerca de ' + d.estadoTxt + ', é recortado em seguida). Depois de pronto: cerca de ' + d.discoTxt + ' em disco e ' + d.memoriaTxt + ' de memória' + medido + '.';
+        var medido = /^\d{4}-\d{2}-\d{2}$/.test(d.medidoEm || '') ? '（州的部分区域，测量于 ' + d.medidoEm.split('-').reverse().join('/') + '）' : '';
+        infoTamanho.textContent = '下载：' + d.pbfTxt + '（整个地区；随后裁剪出州，约 ' + d.estadoTxt + '）。完成后：磁盘约 ' + d.discoTxt + '，内存约 ' + d.memoriaTxt + medido + '。';
       } else if (d.recorte) {
-        infoTamanho.textContent = 'Download: ' + d.pbfTxt + ' (a região inteira; o estado é recortado em seguida). Depois de pronto, no máximo cerca de ' + d.discoTxt + ' em disco e ' + d.memoriaTxt + ' de memória (o da região).';
+        infoTamanho.textContent = '下载：' + d.pbfTxt + '（整个地区；随后裁剪出州）。完成后最多占用磁盘约 ' + d.discoTxt + '，内存约 ' + d.memoriaTxt + '（地区数据）。';
       } else {
-        infoTamanho.textContent = 'Download: ' + d.pbfTxt + '. Depois de pronto: cerca de ' + d.discoTxt + ' em disco e ' + d.memoriaTxt + ' de memória.';
+        infoTamanho.textContent = '下载：' + d.pbfTxt + '。完成后：磁盘约 ' + d.discoTxt + '，内存约 ' + d.memoriaTxt + '。';
       }
     } else if (d.baseCalculando) {
-      infoTamanho.textContent = 'Calculando o tamanho do mapa base desta área (em país ou continente leva até um minuto)…';
+      infoTamanho.textContent = '正在计算此区域基础地图的大小（国家或大洲最多需要一分钟）…';
     } else if (d.baseTxt) {
-      infoTamanho.textContent = 'Mapa base: cerca de ' + d.baseTxt + ' em disco' + (d.recorte ? ', recortado pelo contorno do estado.' : ', recortado no retângulo da área.');
+      infoTamanho.textContent = '基础地图：磁盘约 ' + d.baseTxt + (d.recorte ? '，按州界裁剪。' : '，按区域矩形裁剪。');
     } else {
       infoTamanho.textContent = d.area === 'planeta'
-        ? 'Mapa base do planeta inteiro: mais de 100 GB em disco.'
-        : 'Não foi possível calcular o tamanho do mapa base agora; um estado costuma ocupar de dezenas a centenas de MB.';
+        ? '全球基础地图：磁盘占用超过 100 GB。'
+        : '暂时无法计算基础地图的大小；一个州通常占用数十到数百 MB。';
     }
     if (grande) {
       alerta.hidden = false;
       alerta.textContent = d.area === 'planeta'
-        ? 'Planeta inteiro: centenas de GB de disco e, no encaixe, de memória, e muitas horas de processamento. O ideal é baixar só as regiões onde os carros rodam.'
-        : 'Área grande: confira o espaço em disco e a memória do servidor antes de baixar. Se possível, escolha uma região menor.';
+        ? '整个地球：需要数百 GB 磁盘，道路匹配还需数百 GB 内存，并耗时数小时。建议只下载车辆行驶所在的区域。'
+        : '区域较大：下载前请检查服务器的磁盘空间和内存。如有可能，请选择较小的区域。';
     }
   }
 
@@ -116,8 +116,8 @@
     mostrarTamanho();
     if (!area) return;
     var a = porId[area];
-    form.dataset.confirm = 'Baixar ' + (tipo.value === 'base' ? 'o mapa base' : 'o encaixe nas ruas') + ' de "' + (a ? a.nome : area) + '"? Pode levar de minutos a horas, conforme o tamanho. O mapa atual segue funcionando até o novo ficar pronto.';
-    infoTamanho.textContent = 'Consultando o tamanho…';
+    form.dataset.confirm = '下载“' + (a ? a.nome : area) + '”的' + (tipo.value === 'base' ? '基础地图' : '道路匹配') + '？根据大小可能需要数分钟到数小时。在新地图完成之前，当前地图仍可继续使用。';
+    infoTamanho.textContent = '正在查询大小…';
     consultar(area, 0);
   }
 
@@ -135,7 +135,7 @@
         nivel('', 0);
       })
       .catch(function () {
-        document.getElementById('mapas-carregando').textContent = 'Não foi possível carregar o catálogo de áreas agora. Tente recarregar a página.';
+        document.getElementById('mapas-carregando').textContent = '暂时无法加载区域目录。请尝试重新加载页面。';
       });
   }
 
@@ -148,7 +148,7 @@
   var preenchimento = document.getElementById('mapas-trabalho-barra-fill');
   var erro = document.getElementById('mapas-trabalho-erro');
   var registro = document.getElementById('mapas-trabalho-registro');
-  var andando = !cartao.hidden && badge.textContent.trim() === 'Em andamento';
+  var andando = !cartao.hidden && badge.textContent.trim() === '进行中';
 
   function atualizar() {
     fetch('/admin/mapas/estado.json', { credentials: 'same-origin' })
@@ -166,7 +166,7 @@
           preenchimento.style.width = pct + '%';
         }
         if (t.fim) {
-          badge.textContent = t.erro ? 'Falhou' : 'Concluído';
+          badge.textContent = t.erro ? '失败' : '已完成';
           erro.hidden = !t.erro;
           erro.textContent = t.erro || '';
           window.setTimeout(function () { window.location.reload(); }, 1500);

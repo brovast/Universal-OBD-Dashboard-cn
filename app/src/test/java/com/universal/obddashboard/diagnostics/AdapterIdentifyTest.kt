@@ -30,7 +30,7 @@ class AdapterIdentifyTest {
         val r = AdapterIdentify(fake, null, { lines += it }).run()
         assertEquals(Verdict.CLONE, r.verdict)
         assertEquals("v1.5", r.version)
-        assertTrue(r.reasons.any { it.contains("nunca foi lançada") })
+        assertTrue(r.reasons.any { it.contains("从未发布过") })
         assertTrue(r.reasons.any { it.contains("ATCSM") })
         // Só comandos internos do adaptador: AT... e STI (identificação de chip STN). Nada de modos OBD (01, 03, 09...).
         assertTrue(fake.sent.toString(), fake.sent.all { it.startsWith("AT") || it == "STI" })

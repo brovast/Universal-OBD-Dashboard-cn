@@ -730,8 +730,8 @@ class Compass(calibration: Calibration? = null) {
             (bearingAccuracyDeg?.toDouble()?.takeIf { it > 0 && it.isFinite() }
                 ?: (SIGMA_BASE_DEG + SIGMA_SPEED_DEG_KMH / maxOf(speedKmh, 1.0))).coerceAtLeast(SIGMA_MIN_DEG)
 
-        /** Pontos cardeais e colaterais em português (N, NE, L, SE, S, SO, O, NO). */
-        fun cardinal(deg: Double): String = listOf("N", "NE", "L", "SE", "S", "SO", "O", "NO")[Math.floorMod(Math.round(norm(deg) / 45.0).toInt(), 8)]
+        /** Pontos cardeais e colaterais em chinês (北、东北、东、东南、南、西南、西、西北). */
+        fun cardinal(deg: Double): String = listOf("北", "东北", "东", "东南", "南", "西南", "西", "西北")[Math.floorMod(Math.round(norm(deg) / 45.0).toInt(), 8)]
 
         fun norm(d: Double): Double { val r = d % 360.0; return if (r < 0) r + 360.0 else r }
         /** Diferença de ângulos entre −180 e 180. */

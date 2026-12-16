@@ -53,8 +53,8 @@ object ConsoleSession {
     fun start(context: Context, baud: CanListener.Baud?, mode: Mode = Mode.LISTEN): String? {
         val app = context.applicationContext
         synchronized(lock) {
-            if (isActive) return "O console já está escutando"
-            if (ObdForegroundService.isRunning) return "Encerre a captura antes de usar o console: o adaptador só atende um de cada vez"
+            if (isActive) return "总线控制台已在监听"
+            if (ObdForegroundService.isRunning) return "使用总线控制台前请先结束采集：适配器一次只能服务一个连接"
             isActive = true
             lines.clear()
         }
@@ -86,14 +86,14 @@ object ConsoleSession {
         var recorder: DiagnosticRecorder? = null
         try {
             if (!serial.hasConnectPermission()) {
-                out("! Sem permissão de Bluetooth")
+                out("! 无蓝牙权限")
                 return
             }
             val defaults = runCatching { ProfileParser.loadSelected(context).profile.adapter.deviceNames }.getOrDefault(emptyList())
             val names = AppSettings.adapterNames(context, defaults)
             val choice = ObdAdapters.choose(serial, names)
             if (choice is ObdAdapters.Choice.NotPaired) {
-                out("! Adaptador não pareado (${names.joinToString()})")
+                out("! 适配器未配对（${names.joinToString()}）")
                 return
             }
             val address = when (choice) {
@@ -114,7 +114,7 @@ object ConsoleSession {
                 put("adapter", address)
                 put("transport", if (choice is ObdAdapters.Choice.Ble) "ble" else "classic")
             }
-            out("# Conectando a ${ObdAdapters.displayName(names)}…")
+            out("# 正在连接 ${ObdAdapters.displayName(names)}…")
             val link: ObdLink = when (choice) {
                 is ObdAdapters.Choice.Ble -> ble.also { it.connect(choice.address) }
                 is ObdAdapters.Choice.Classic -> serial.also { it.connect(choice.device) }
@@ -122,21 +122,21 @@ object ConsoleSession {
             }
             if (link === ble) rec.event("adapter_ble") { put("service", ble.serviceLabel ?: ""); put("payload", ble.payloadBytes) }
             if (mode == Mode.IDENTIFY) {
-                out("# Conectado. Só comandos internos do adaptador: nada é enviado ao carro.")
+                out("# 已连接。仅限适配器内部命令：不会向车辆发送任何内容。")
                 AdapterIdentify(link, rec, ::out).run()
             } else {
-                out("# Conectado. Modo somente escuta: nada é enviado ao carro.")
+                out("# 已连接。仅监听模式：不会向车辆发送任何内容。")
                 CanListener(link, rec, ::out).run(baud)
             }
-            out("# Fim. Gravado em ${rec.file.name}")
+            out("# 结束。已保存至 ${rec.file.name}")
         } catch (e: CancellationException) {
-            out("# Interrompido")
+            out("# 已中断")
             recorder?.event("can_listen") { put("phase", "cancelled") }
             throw e
         } catch (e: CanListener.NotSilentException) {
             out("! ${e.message}")
         } catch (e: Exception) {
-            out("! Falha: ${e.message ?: e}")
+            out("! 失败：${e.message ?: e}")
             recorder?.error("console", e)
         } finally {
             serial.close()

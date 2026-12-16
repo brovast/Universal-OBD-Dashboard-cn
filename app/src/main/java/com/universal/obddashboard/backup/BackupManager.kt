@@ -70,13 +70,13 @@ object BackupManager {
      * @throws BackupArchive.BackupException
      */
     suspend fun restore(context: Context, uri: Uri): Restored {
-        if (ObdForegroundService.isRunning) throw BackupArchive.BackupException("Encerre a captura antes de restaurar um backup")
-        if (ConsoleSession.isActive) throw BackupArchive.BackupException("Feche o console antes de restaurar um backup")
+        if (ObdForegroundService.isRunning) throw BackupArchive.BackupException("恢复备份前请先结束采集")
+        if (ConsoleSession.isActive) throw BackupArchive.BackupException("恢复备份前请先关闭总线控制台")
         val work = File(context.cacheDir, "restore").apply { deleteRecursively(); mkdirs() }
         try {
             val zip = File(work, "backup.zip")
             context.contentResolver.openInputStream(uri)?.use { input -> zip.outputStream().use { input.copyTo(it) } }
-                ?: throw BackupArchive.BackupException("Não foi possível abrir o arquivo")
+                    ?: throw BackupArchive.BackupException("无法打开文件")
             val contents = BackupArchive.read(zip, File(work, "x"), AppDatabase.VERSION)
 
             AppDatabase.closeForRestore()
@@ -111,12 +111,12 @@ object BackupManager {
             val fuelUps = db.fuelUpDao().count()
             val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("pt", "BR")).format(Date(contents.manifest.createdAt))
             val todo = buildList {
-                if ((ai["enabled"] as? BackupArchive.PrefValue.B)?.v == true && !AiSettings.hasKey(context)) add("cole a chave da IA em Ajustes → Dados e backup → Assistente IA")
-                if (remote.keys.any { it.startsWith("base_url@") } && RemoteSettings.token(context) == null) add("pareie com o painel (no painel: Dispositivos → novo código)")
+                if ((ai["enabled"] as? BackupArchive.PrefValue.B)?.v == true && !AiSettings.hasKey(context)) add("请在“设置 → 数据与备份 → AI 助手”中填写 AI 密钥")
+                if (remote.keys.any { it.startsWith("base_url@") } && RemoteSettings.token(context) == null) add("请与面板配对（面板中：设备 → 新配对码）")
             }
-            val pending = if (todo.isEmpty()) "" else " Falta: " + todo.joinToString("; ") + "."
+            val pending = if (todo.isEmpty()) "" else " 尚缺：" + todo.joinToString("；") + "。"
             return Restored(
-                "Backup de $date (app ${contents.manifest.appVersion}) restaurado: $trips viagens, $fuelUps abastecimentos.$pending",
+                "已恢复 $date 的备份（应用 ${contents.manifest.appVersion}）：$trips 个行程、$fuelUps 条加油记录。$pending",
                 contents.extras[BackupArchive.WEB_SETTINGS]?.let { BackupArchive.sanitizeWebSettings(it) },
             )
         } finally {

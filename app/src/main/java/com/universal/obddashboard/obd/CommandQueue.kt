@@ -144,7 +144,7 @@ class CommandQueue(
             val response = try {
                 serial.sendRaw(cmd, if (isReset) adapter.resetTimeoutMs else adapter.atTimeoutMs)
             } catch (e: ElmTimeoutException) {
-                if (isReset) "" else throw IOException("Adaptador não respondeu a $cmd", e)
+                if (isReset) "" else throw IOException("适配器未响应 $cmd", e)
             }
             if (cmd == "ATZ" || cmd == "ATI") {
                 response.lines().map { it.trim() }.lastOrNull { it.contains("ELM", ignoreCase = true) }
@@ -169,7 +169,7 @@ class CommandQueue(
             currentCoroutineContext().ensureActive()
             val now = clock()
             if (now - lastEcuResponseAt > power.ecuSilenceTimeoutS * 1000) {
-                throw EcuSilentException("ECU sem resposta há ${power.ecuSilenceTimeoutS}s")
+                throw EcuSilentException("ECU 已 ${power.ecuSilenceTimeoutS} 秒无响应")
             }
 
             val oneShot = oneShots.poll()
@@ -243,7 +243,7 @@ class CommandQueue(
             serial.sendRaw(wire, timeout)
         } catch (e: ElmTimeoutException) {
             if (++consecutiveTimeouts >= adapter.maxConsecutiveTimeouts) {
-                throw IOException("Adaptador ELM327 parou de responder ($consecutiveTimeouts timeouts seguidos)")
+                throw IOException("ELM327 适配器停止响应（连续 $consecutiveTimeouts 次超时）")
             }
             return
         }
@@ -321,11 +321,11 @@ class CommandQueue(
         val first = try {
             ElmResponseParser.parse(serial.sendRaw("0100", adapter.searchTimeoutMs))
         } catch (e: ElmTimeoutException) {
-            throw EcuNotRespondingException("ECU não respondeu a 0100 (ignição desligada?)")
+            throw EcuNotRespondingException("ECU 未响应 0100（点火开关关闭？）")
         }
         if (first !is ElmResult.Messages) {
             val detail = (first as? ElmResult.Error)?.raw?.trim() ?: "NO DATA"
-            throw EcuNotRespondingException("ECU não respondeu a 0100: $detail")
+            throw EcuNotRespondingException("ECU 未响应 0100：$detail")
         }
         if (!adapter.querySupportedPids) return null
 

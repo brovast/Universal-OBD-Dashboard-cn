@@ -18,15 +18,15 @@ if (card) {
   // Cor do traço: velocidade (padrão), consumo instantâneo, rotação ou temperatura do motor. Cada faixa:
   // [limite, cor, classe da legenda, texto]. Sem leitura do valor escolhido, cinza.
   const COLOR_SCALES = {
-    speed: [[30, '#198754', 'route-slow', 'até 30 km/h'], [60, '#0d6efd', 'route-mid', 'até 60'], [90, '#fd7e14', 'route-fast', 'até 90'], [Infinity, '#dc3545', 'route-top', 'acima de 90']],
-    kmpl: [[8, '#dc3545', 'route-top', 'abaixo de 8 km/l'], [12, '#fd7e14', 'route-fast', '8 a 12'], [16, '#0d6efd', 'route-mid', '12 a 16'], [Infinity, '#198754', 'route-slow', 'acima de 16']],
-    rpm: [[2000, '#198754', 'route-slow', 'até 2.000 rpm'], [3000, '#0d6efd', 'route-mid', 'até 3.000'], [4000, '#fd7e14', 'route-fast', 'até 4.000'], [Infinity, '#dc3545', 'route-top', 'acima de 4.000']],
-    coolant: [[70, '#0dcaf0', 'route-cold', 'abaixo de 70 °C'], [95, '#198754', 'route-slow', '70 a 95'], [105, '#fd7e14', 'route-fast', '95 a 105'], [Infinity, '#dc3545', 'route-top', 'acima de 105']],
+    speed: [[30, '#198754', 'route-slow', '≤ 30 km/h'], [60, '#0d6efd', 'route-mid', '≤ 60'], [90, '#fd7e14', 'route-fast', '≤ 90'], [Infinity, '#dc3545', 'route-top', '> 90']],
+    kmpl: [[8, '#dc3545', 'route-top', '< 8 km/l'], [12, '#fd7e14', 'route-fast', '8–12'], [16, '#0d6efd', 'route-mid', '12–16'], [Infinity, '#198754', 'route-slow', '> 16']],
+    rpm: [[2000, '#198754', 'route-slow', '≤ 2.000 rpm'], [3000, '#0d6efd', 'route-mid', '≤ 3.000'], [4000, '#fd7e14', 'route-fast', '≤ 4.000'], [Infinity, '#dc3545', 'route-top', '> 4.000']],
+    coolant: [[70, '#0dcaf0', 'route-cold', '< 70 °C'], [95, '#198754', 'route-slow', '70–95'], [105, '#fd7e14', 'route-fast', '95–105'], [Infinity, '#dc3545', 'route-top', '> 105']],
   };
   const NO_VALUE = '#adb5bd';
   // Eventos de direção (1 frenagem, 2 aceleração, 3 curva, 4 impacto): as mesmas cores da lista da página
   const EVENT_COLORS = { 1: '#dc3545', 2: '#fd7e14', 3: '#6f42c1', 4: '#d63384' };
-  const EVENT_LABELS = { 1: 'Frenagem brusca', 2: 'Aceleração brusca', 3: 'Curva brusca', 4: 'Impacto' };
+  const EVENT_LABELS = { 1: '急刹车', 2: '急加速', 3: '急转弯', 4: '碰撞' };
   const colorSelect = document.getElementById('route-color');
   const legend = document.getElementById('route-legend');
   const eventsLegend = document.getElementById('route-events-legend');
@@ -139,7 +139,7 @@ if (card) {
     if (colorMode !== 'speed') {
       const dot = document.createElement('span');
       dot.className = 'route-dot route-none';
-      parts.push(dot, document.createTextNode('sem leitura'));
+      parts.push(dot, document.createTextNode('无读数'));
     }
     legend.replaceChildren(...parts);
   }
@@ -224,7 +224,7 @@ if (card) {
         const hit = map.getLayer('route-events') ? map.queryRenderedFeatures(e.point, { layers: ['route-events'] })[0] : null;
         if (hit && cursorText) {
           const { type, g, kmh } = hit.properties;
-          cursorText.textContent = `${EVENT_LABELS[type] || 'Evento'}: ${nf(Number(g), 2)} g${Number.isFinite(Number(kmh)) && kmh !== null ? ` a ${nf(Number(kmh))} km/h` : ''}`;
+          cursorText.textContent = `${EVENT_LABELS[type] || '事件'}：${nf(Number(g), 2)} g${Number.isFinite(Number(kmh)) && kmh !== null ? `，${nf(Number(kmh))} km/h` : ''}`;
         }
       });
       map.getCanvas().addEventListener('mouseleave', () => { if (cursorFrom === 'map') hideCursor(); });
@@ -249,7 +249,7 @@ if (card) {
       data = await response.json();
     } catch {
       if (loading) loading.hidden = true;
-      say('Não foi possível carregar o percurso.');
+      say('无法加载轨迹。');
       return;
     }
     if (loading) loading.hidden = true;
@@ -258,10 +258,10 @@ if (card) {
     if (eventsLegend) eventsLegend.hidden = !eventsData.features.length;
     if (!fixedTrip) {
       const selected = tripSelect.value;
-      tripSelect.replaceChildren(new Option('Todas as viagens do período', ''));
+      tripSelect.replaceChildren(new Option('所选时段的全部行程', ''));
       data.trips.forEach((t) => {
         const start = new Date(t.start).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-        tripSelect.add(new Option(`Viagem ${t.id} · ${start}`, String(t.id)));
+        tripSelect.add(new Option(`行程 ${t.id} · ${start}`, String(t.id)));
       });
       tripSelect.value = selected;
     }
@@ -278,7 +278,7 @@ if (card) {
         return;
       }
       pendingTrip = null;
-      say('Esta viagem não tem posições de GPS no servidor.');
+      say('服务器上没有此行程的 GPS 位置。');
     }
     if (!data.points.length) {
       points = [];
@@ -292,17 +292,17 @@ if (card) {
       }
       box.hidden = true;
       drawProfile();
-      say('Sem localização neste período. Para registrar o percurso, ligue "Incluir localização GPS" em Ajustes → Conexões → Telemetria remota, no app.');
+      say('该时段没有位置数据。要记录轨迹，请在应用的 设置 → 连接 → 远程遥测 中开启“包含 GPS 位置”。');
       return;
     }
-    if (!(snapOn && data.snapStatus === 'unavailable')) say(hasMap ? '' : 'O mapa de ruas ainda não foi instalado neste servidor. O traçado aparece sem as ruas.');
+    if (!(snapOn && data.snapStatus === 'unavailable')) say(hasMap ? '' : '本服务器尚未安装街道地图。轨迹将不显示街道。');
     box.hidden = false;
     await ensureMap();
     map.resize();
     snapButton.hidden = !data.snapAvailable;
     snapped = data.snapStatus === 'ok' ? data.snapped : null;
     snappedUntil = snapped && snapped.length ? Math.max(...snapped.map((l) => new Date(l.t).getTime())) : 0;
-    if (snapOn && data.snapStatus === 'unavailable') say('O ajuste às ruas está indisponível agora; mostrando o traço do GPS.');
+    if (snapOn && data.snapStatus === 'unavailable') say('道路贴合当前不可用，正在显示 GPS 原始轨迹。');
     // Posições ao vivo mais novas que as gravadas (ainda vindo nos lotes do app) continuam no traço.
     const serverLast = new Date(data.points[data.points.length - 1].t).getTime();
     const liveTail = isLive() ? points.filter((p) => new Date(p.t).getTime() > serverLast) : [];
@@ -316,7 +316,7 @@ if (card) {
     // Recarga do mesmo período (botão das ruas, buraco de sinal, re-encaixe ao vivo) não mexe na câmera.
     if (!keepView) map.fitBounds(bounds, { padding: 40, maxZoom: 16, animate: shownOnce });
     shownOnce = true;
-    summary.textContent = `${data.total.toLocaleString('pt-BR')} posições`;
+    summary.textContent = `${data.total.toLocaleString('pt-BR')} 个位置`;
     // O carro aparece na ponta se a última posição é recente; parado (cinza) até chegar leitura ao vivo.
     const last = points[points.length - 1];
     if (isLive() && Date.now() - new Date(last.t).getTime() < RECENT_MS) placeCar(last, false);
@@ -366,8 +366,8 @@ if (card) {
   function profileSets() {
     const xy = (key) => points.map((p) => ({ x: new Date(p.t).getTime(), y: Number.isFinite(p[key]) ? p[key] : null }));
     return [
-      { label: 'Velocidade (km/h)', key: 'speed', data: xy('speed'), yAxisID: 'y', borderColor: seriesColor(2), backgroundColor: seriesColor(2), spanGaps: points.gapMs },
-      { label: 'Rotação (rpm)', key: 'rpm', data: xy('rpm'), yAxisID: 'y2', borderColor: seriesColor(1), backgroundColor: seriesColor(1), spanGaps: points.gapMs },
+      { label: '车速（km/h）', key: 'speed', data: xy('speed'), yAxisID: 'y', borderColor: seriesColor(2), backgroundColor: seriesColor(2), spanGaps: points.gapMs },
+      { label: '转速（rpm）', key: 'rpm', data: xy('rpm'), yAxisID: 'y2', borderColor: seriesColor(1), backgroundColor: seriesColor(1), spanGaps: points.gapMs },
     ];
   }
 
@@ -402,10 +402,10 @@ if (card) {
           tooltip: {
             callbacks: {
               title: (items) => (items.length ? clock(items[0].parsed.x) : ''),
-              label: (item) => (item.dataset.key === 'speed' ? `Velocidade: ${nf(item.parsed.y)} km/h` : `Rotação: ${nf(item.parsed.y)} rpm`),
+              label: (item) => (item.dataset.key === 'speed' ? `车速：${nf(item.parsed.y)} km/h` : `转速：${nf(item.parsed.y)} rpm`),
               footer: (items) => {
                 const p = items.length ? points[items[0].dataIndex] : null;
-                return p && Number.isFinite(p.kmpl) ? `Consumo: ${nf(p.kmpl, 1)} km/l` : '';
+                return p && Number.isFinite(p.kmpl) ? `油耗：${nf(p.kmpl, 1)} km/l` : '';
               },
             },
           },
@@ -585,8 +585,8 @@ if (card) {
     const at = new Date(liveLastAt);
     liveBadge.dataset.state = stale ? 'stale' : 'live';
     liveText.textContent = stale
-      ? `Sem sinal desde ${at.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
-      : `Ao vivo · ${at.toLocaleTimeString('pt-BR')}`;
+      ? `自 ${at.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} 起无信号`
+      : `实时 · ${at.toLocaleTimeString('pt-BR')}`;
   }
   setInterval(liveTick, 1000);
 
@@ -616,7 +616,7 @@ if (card) {
     if (!points.length) {
       points = [p];
       points.gapMs = 60000;
-      say(hasMap ? '' : 'O mapa de ruas ainda não foi instalado neste servidor. O traçado aparece sem as ruas.');
+      say(hasMap ? '' : '本服务器尚未安装街道地图。轨迹将不显示街道。');
       box.hidden = false;
       await ensureMap();
       map.resize();

@@ -1,20 +1,20 @@
 <section class="projeto-hero mb-3">
-  <h1 class="h2 mb-2">Perfis de carro</h1>
-  <p class="lead mb-0">Tudo o que muda de um carro para outro fica num perfil JSON: o que pedir à central, como converter as respostas, os sinais da rede CAN, as luzes e os alertas. Estes são os perfis que vêm com o app, no formato oficial e conferidos a cada mudança.</p>
+  <h1 class="h2 mb-2">车辆配置档案</h1>
+  <p class="lead mb-0">不同车型之间的差异全部记录在 JSON 配置档案中：向控制单元请求什么、如何转换响应，以及 CAN 网络信号、指示灯和警报。以下是应用内置的配置档案，均采用官方格式，并在每次变更时校验。</p>
 </section>
 
-<ul class="notas-stats mb-3" aria-label="Resumo">
-  <li><b class="font-telemetry">{{perfis.length}}</b><span>perfis no app</span></li>
-  <li><b class="font-telemetry">{{totalPids}}</b><span>PIDs somados</span></li>
-  <li><b class="font-telemetry">{{comCan}}</b><span>com a rede CAN mapeada</span></li>
+<ul class="notas-stats mb-3" aria-label="概览">
+  <li><b class="font-telemetry">{{perfis.length}}</b><span>应用内配置档案</span></li>
+  <li><b class="font-telemetry">{{totalPids}}</b><span>PID 总数</span></li>
+  <li><b class="font-telemetry">{{comCan}}</b><span>已映射 CAN 网络</span></li>
 </ul>
 
 <section class="card mb-3">
-  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-car me-2" aria-hidden="true"></i>Galeria</h2></div>
+  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-car me-2" aria-hidden="true"></i>档案库</h2></div>
   <div class="card-body">
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover align-top mb-0 perfis-tabela">
-        <thead class="table-dark"><tr><th scope="col">Carro</th><th scope="col">Ano</th><th scope="col">Central</th><th scope="col">Protocolo</th><th scope="col">PIDs</th><th scope="col">Rede CAN</th><th scope="col">Luzes</th><th scope="col">Perfil</th></tr></thead>
+        <thead class="table-dark"><tr><th scope="col">车型</th><th scope="col">年份</th><th scope="col">控制单元</th><th scope="col">协议</th><th scope="col">PID</th><th scope="col">CAN 网络</th><th scope="col">指示灯</th><th scope="col">配置档案</th></tr></thead>
         <tbody>
           {{#each perfis}}
           <tr id="perfil-{{id}}">
@@ -22,20 +22,20 @@
               <span class="fw-semibold">{{carro}}</span>
               {{#if motor}}<br><span class="small text-body-secondary">{{motor}}</span>{{/if}}
               <br><code class="small">{{id}}</code>
-              {{#if pastaUrl}}<br><a class="small" href="{{pastaUrl}}">Página do carro</a>{{/if}}
+              {{#if pastaUrl}}<br><a class="small" href="{{pastaUrl}}">车辆页面</a>{{/if}}
             </td>
-            <td>{{#if ano}}<span class="font-telemetry">{{ano}}</span>{{else}}<span class="text-body-secondary">Qualquer</span>{{/if}}</td>
-            <td>{{#if central}}{{central}}{{else}}<span class="text-body-secondary">Não informada</span>{{/if}}</td>
+            <td>{{#if ano}}<span class="font-telemetry">{{ano}}</span>{{else}}<span class="text-body-secondary">任意</span>{{/if}}</td>
+            <td>{{#if central}}{{central}}{{else}}<span class="text-body-secondary">未提供</span>{{/if}}</td>
             <td>{{protocolo.nome}}{{#if protocolo.comando}}<br><code class="small">{{protocolo.comando}}</code>{{/if}}</td>
-            <td><span class="font-telemetry">{{pids}}</span><br><span class="small text-body-secondary"><span class="font-telemetry">{{saidas}}</span> leituras</span></td>
+            <td><span class="font-telemetry">{{pids}}</span><br><span class="small text-body-secondary"><span class="font-telemetry">{{saidas}}</span> 项读数</span></td>
             <td class="text-nowrap">
               {{#if can}}
-              <span class="badge text-bg-success"><span class="font-telemetry">{{can.confirmados}}</span> confirmados</span>
-              {{#if can.provaveis}}<br><span class="badge text-bg-warning mt-1"><span class="font-telemetry">{{can.provaveis}}</span> prováveis</span>{{/if}}
+              <span class="badge text-bg-success"><span class="font-telemetry">{{can.confirmados}}</span> 已确认</span>
+              {{#if can.provaveis}}<br><span class="badge text-bg-warning mt-1"><span class="font-telemetry">{{can.provaveis}}</span> 可能</span>{{/if}}
               {{#if can.kbps}}<br><span class="small text-body-secondary"><span class="font-telemetry">{{can.kbps}}</span> <small>kbit/s</small></span>{{/if}}
-              {{#if mapaCanUrl}}<br><a class="small" href="{{mapaCanUrl}}">Mapa da rede</a>{{/if}}
+              {{#if mapaCanUrl}}<br><a class="small" href="{{mapaCanUrl}}">网络图</a>{{/if}}
               {{else}}
-              <span class="text-body-secondary">Sem escuta</span>
+              <span class="text-body-secondary">无监听</span>
               {{/if}}
             </td>
             <td>
@@ -49,31 +49,31 @@
         </tbody>
       </table>
     </div>
-    <p class="small text-body-secondary mt-2 mb-0">No perfil só entram os sinais da rede CAN confirmados no carro; os prováveis (vistos, falta a prova) ficam no mapa da rede até a conferência. A fonte de cada luz: OBD (consulta à central pelo ELM327), CAN (escuta do painel pelo ESP32) ou cálculo do app.</p>
+    <p class="small text-body-secondary mt-2 mb-0">配置档案仅包含在实车上确认的 CAN 网络信号；可能项（已观察到，尚缺证据）在核实前保留在网络图中。各指示灯来源：OBD（通过 ELM327 查询控制单元）、CAN（通过 ESP32 监听仪表网络）或应用计算。</p>
   </div>
 </section>
 
 <div class="row row-cols-1 row-cols-lg-2 g-3 mb-3">
   <div class="col d-flex">
     <section class="card w-100">
-      <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-file-code me-2" aria-hidden="true"></i>Formato oficial</h2></div>
+      <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-file-code me-2" aria-hidden="true"></i>官方格式</h2></div>
       <div class="card-body">
-        <p>O formato do perfil é um JSON Schema (draft 2020-12): cada campo, o tipo, a faixa e os valores aceitos. Com a primeira linha <code>"$schema"</code> apontando para ele, o editor completa e confere o perfil enquanto você escreve.</p>
-        <p class="mb-3">Todo perfil do repositório é conferido contra o schema a cada mudança, e o pedido de alteração não passa se algum sair do formato. O schema recusa comandos fora dos modos de consulta (o modo 04, que apaga as falhas, inclusive), como o app.</p>
+        <p>配置档案的格式是一个 JSON Schema（draft 2020-12）：定义每个字段、类型、范围和可接受的值。首行 <code>"$schema"</code> 指向它后，编辑器会在编写时自动补全并校验配置档案。</p>
+        <p class="mb-3">仓库中的每个配置档案在每次变更时都会按 schema 校验，任何不符合格式的变更请求都无法通过。与应用一致，schema 拒绝查询模式之外的命令（包括清除故障码的模式 04）。</p>
         <div class="d-flex flex-wrap gap-2">
           <a class="btn btn-sm btn-outline-primary" href="/modules/projeto/perfis/perfil.schema.json" download="perfil.schema.json"><i class="fa-solid fa-download me-1" aria-hidden="true"></i>Schema</a>
-          <a class="btn btn-sm btn-outline-secondary" href="{{guiaUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>Como criar o perfil</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{guiaUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>如何创建配置档案</a>
         </div>
       </div>
     </section>
   </div>
   <div class="col d-flex">
     <section class="card w-100">
-      <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-hand-holding-heart me-2" aria-hidden="true"></i>Contribuir com um perfil</h2></div>
+      <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-hand-holding-heart me-2" aria-hidden="true"></i>贡献配置档案</h2></div>
       <div class="card-body">
-        <p>Fez o perfil do seu carro? Mande pelo formulário: carro, ano, motor, central, protocolo, o JSON e o que você conferiu no carro.</p>
-        <p class="mb-3"><i class="fa-solid fa-triangle-exclamation me-1 text-warning" aria-hidden="true"></i>O formulário é público: não cole VIN (chassi), placa, hodômetro nem localização.</p>
-        <a class="btn btn-sm btn-primary" href="{{formUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>Enviar um perfil</a>
+        <p>做好了你的车型配置档案？请通过表单提交：车型、年份、发动机、控制单元、协议、JSON 文件以及你在实车上核实的内容。</p>
+        <p class="mb-3"><i class="fa-solid fa-triangle-exclamation me-1 text-warning" aria-hidden="true"></i>表单是公开的：请勿填写 VIN（车架号）、车牌、里程表读数或位置信息。</p>
+        <a class="btn btn-sm btn-primary" href="{{formUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>提交配置档案</a>
       </div>
     </section>
   </div>

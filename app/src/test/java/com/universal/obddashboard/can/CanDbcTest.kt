@@ -44,15 +44,15 @@ class CanDbcTest {
         assertEquals(" SG_ can_oil_light : 15|1@1+ (1,0) [0|1] \"\" Vector__XXX", sg("can_oil_light"))
         // Rotação: A*32 + 16 com o motor girando, 0 parado; o comentário avisa.
         assertEquals(" SG_ can_rpm : 48|8@1+ (32,16) [0|8000] \"RPM\" Vector__XXX", sg("can_rpm"))
-        assertTrue(dbc.lines().single { it.startsWith("CM_ SG_ 641 can_rpm ") }.contains("Com o valor bruto 0, o perfil dá 0"))
+        assertTrue(dbc.lines().single { it.startsWith("CM_ SG_ 641 can_rpm ") }.contains("原始值为 0 时，配置档案给出 0"))
     }
 
     @Test fun commentsCarryStatusAndFormula() {
         val reserve = dbc.lines().single { it.startsWith("CM_ SG_ 896 can_fuel_reserve ") }
-        assertTrue(reserve, reserve.contains("Situação: confirmado"))
-        assertTrue(reserve, reserve.contains("Fórmula do perfil: (A >> 1) & 1"))
+        assertTrue(reserve, reserve.contains("状态：已确认"))
+        assertTrue(reserve, reserve.contains("配置档案公式：(A >> 1) & 1"))
         val speed = dbc.lines().single { it.startsWith("CM_ SG_ 672 can_speed ") }
-        assertTrue(speed, speed.contains("Situação: confirmado"))
+        assertTrue(speed, speed.contains("状态：已确认"))
         assertTrue(speed.endsWith("\";"))
     }
 
@@ -76,7 +76,7 @@ class CanDbcTest {
         val dbc = CanDbc.generate("p", "Carro", listOf(s))
         assertTrue(dbc, dbc.contains("BO_ ${0x18DAF110L or 0x80000000L} ID_18DAF110: 8 Vector__XXX"))
         assertTrue(dbc, dbc.contains(" SG_ torque : 23|16@0- (0.1,0) [-3276.8|3276.7] \"Nm\" Vector__XXX"))
-        assertTrue("sem situação no perfil", dbc.contains("Situação: não informada no perfil"))
+        assertTrue("sem situação no perfil", dbc.contains("状态：配置档案中未说明"))
     }
 
     @Test fun fileName() = assertEquals("fiat_uno_vivace_7gf.dbc", CanDbc.fileName("fiat_uno_vivace_7gf"))

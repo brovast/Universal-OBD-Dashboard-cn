@@ -29,7 +29,7 @@ class ObdReadOnlyTest {
         val bad = asset("generic_obd2.json").replaceFirst("\"command\": \"03\"", "\"command\": \"04\"")
         assertTrue("o perfil de teste precisa ter o modo 03", bad.contains("\"command\": \"04\""))
         val e = assertThrows(ProfileException::class.java) { ProfileParser.parse(bad) }
-        assertTrue(e.message, e.message!!.contains("só consulta"))
+        assertTrue(e.message, e.message!!.contains("仅查询车辆"))
     }
 
     @Test

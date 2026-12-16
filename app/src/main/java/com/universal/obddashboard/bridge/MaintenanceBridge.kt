@@ -93,9 +93,9 @@ class MaintenanceBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun shareHealth(text: String) = activity.runOnUiThread {
         val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(android.content.Intent.EXTRA_SUBJECT, "Saúde do carro")
+            .putExtra(android.content.Intent.EXTRA_SUBJECT, "车辆健康")
             .putExtra(android.content.Intent.EXTRA_TEXT, text)
-        activity.startActivity(android.content.Intent.createChooser(send, "Enviar resumo"))
+        activity.startActivity(android.content.Intent.createChooser(send, "发送摘要"))
     }
 
     /** Recomeça o pré-diagnóstico deste veículo (por exemplo, depois de um conserto). */
@@ -110,7 +110,7 @@ class MaintenanceBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun clearHealthPart(subsystem: String): String {
         val h = AppSettings.health(activity, vehicle())
-        if (!h.clearSubsystem(subsystem)) return "Essa parte não pode ser zerada."
+        if (!h.clearSubsystem(subsystem)) return "该部分无法清零。"
         AppSettings.setHealth(activity, vehicle(), h)
         return "ok"
     }
@@ -192,9 +192,9 @@ class MaintenanceBridge(private val activity: MainActivity) {
     private fun nextDue(o: JSONObject, lastKm: Double?): Pair<Pair<Double?, Long?>?, String?> {
         val km = o.optDoubleOrNull("nextKm")?.takeIf { it > 0 }
         val at = o.optLongOrNull("nextAt")?.takeIf { it > MIN_DATE_MS }
-        if (km == null && at == null) return null to "Informe a próxima troca: o km (ou daqui a quantos km) ou uma data."
-        if (km != null && km > 3_000_000) return null to "Km da próxima troca grande demais."
-        if (km != null && lastKm != null && km <= lastKm) return null to "O km da próxima troca precisa ser maior que o da última vez."
+        if (km == null && at == null) return null to "请输入下次更换信息：里程（或距下次更换的公里数）或日期。"
+        if (km != null && km > 3_000_000) return null to "下次更换里程过大。"
+        if (km != null && lastKm != null && km <= lastKm) return null to "下次更换里程必须大于上次的里程。"
         return (km to at) to null
     }
 
@@ -213,12 +213,12 @@ class MaintenanceBridge(private val activity: MainActivity) {
     fun saveMaintenanceItem(requestId: String, json: String) = activity.answerAsync(requestId) {
         val o = JSONObject(json)
         if (o.optString("kind") == MaintenanceItemEntity.KIND_DOCUMENT) return@answerAsync saveDocument(o)
-        val name = o.optTextOrNull("name") ?: return@answerAsync err("Escolha o item ou dê um nome.")
+        val name = o.optTextOrNull("name") ?: return@answerAsync err("请选择项目或输入名称。")
         val notes = o.optTextOrNull("notes")
         val dao = db().maintenanceDao()
         val id = o.optLongOrNull("id")
         if (id != null) {
-            val cur = dao.item(id, vehicle())?.takeIf { !it.isDocument } ?: return@answerAsync err("Item não encontrado.")
+            val cur = dao.item(id, vehicle())?.takeIf { !it.isDocument } ?: return@answerAsync err("未找到项目。")
             val last = dao.records(vehicle()).filter { it.itemId == id }
             val lastKm = last.firstOrNull { it.odometerKm != null }?.odometerKm
             val (due, e) = nextDue(o, lastKm)
@@ -230,7 +230,7 @@ class MaintenanceBridge(private val activity: MainActivity) {
                 wear = wear, oilViscosity = visc, oilApiMin = apiMin))
         } else {
             val lastAt = o.optLongOrNull("lastAt") ?: System.currentTimeMillis()
-            if (lastAt > System.currentTimeMillis() + 60_000) return@answerAsync err("A data da última vez não pode ser no futuro (só a da próxima troca pode).")
+            if (lastAt > System.currentTimeMillis() + 60_000) return@answerAsync err("上次日期不能在未来（只有下次更换日期可以）。")
             val lastKm = o.optDoubleOrNull("lastKm")?.takeIf { it >= 0 }
             val (due, e) = nextDue(o, lastKm)
             if (due == null) return@answerAsync err(e!!)
@@ -252,13 +252,13 @@ class MaintenanceBridge(private val activity: MainActivity) {
      * hodômetro; não cria registro (a primeira renovação anotada vira o histórico).
      */
     private suspend fun saveDocument(o: JSONObject): String {
-        val name = o.optTextOrNull("name") ?: return err("Escolha o documento ou dê um nome.")
-        val at = o.optLongOrNull("nextAt")?.takeIf { it > MIN_DATE_MS } ?: return err("Informe a data de vencimento.")
+        val name = o.optTextOrNull("name") ?: return err("请选择文档或输入名称。")
+        val at = o.optLongOrNull("nextAt")?.takeIf { it > MIN_DATE_MS } ?: return err("请输入到期日期。")
         val months = o.optLongOrNull("months")?.toInt()?.takeIf { it in 1..240 }
         val dao = db().maintenanceDao()
         val id = o.optLongOrNull("id")
         if (id != null) {
-            val cur = dao.item(id, vehicle())?.takeIf { it.isDocument } ?: return err("Documento não encontrado.")
+            val cur = dao.item(id, vehicle())?.takeIf { it.isDocument } ?: return err("未找到文档。")
             dao.updateItem(cur.copy(name = name, notes = o.optTextOrNull("notes"), nextAt = at, intervalMonths = months))
         } else {
             dao.insertItem(MaintenanceItemEntity(vehicleId = vehicle(), name = name, intervalMonths = months, notes = o.optTextOrNull("notes"),
@@ -271,9 +271,9 @@ class MaintenanceBridge(private val activity: MainActivity) {
     /** Documento renovado: {itemId, timestamp, cost?, notes?, nextAt (novo vencimento)}. Vira um registro, sem km. */
     private suspend fun renewDocument(item: MaintenanceItemEntity, o: JSONObject): String {
         val at = o.optLongOrNull("timestamp") ?: System.currentTimeMillis()
-        if (at > System.currentTimeMillis() + 60_000) return err("A data da renovação não pode ser no futuro (só a do novo vencimento pode).")
-        val next = o.optLongOrNull("nextAt")?.takeIf { it > MIN_DATE_MS } ?: return err("Informe o novo vencimento.")
-        if (next <= at) return err("O novo vencimento precisa ser depois da renovação.")
+        if (at > System.currentTimeMillis() + 60_000) return err("续期日期不能在未来（只有新到期日期可以）。")
+        val next = o.optLongOrNull("nextAt")?.takeIf { it > MIN_DATE_MS } ?: return err("请输入新的到期日期。")
+        if (next <= at) return err("新到期日期必须晚于续期日期。")
         val dao = db().maintenanceDao()
         dao.insertRecord(MaintenanceRecordEntity(itemId = item.id, vehicleId = vehicle(), timestamp = at,
             cost = o.optDoubleOrNull("cost")?.takeIf { it >= 0 }, notes = o.optTextOrNull("notes")))
@@ -298,12 +298,12 @@ class MaintenanceBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun addMaintenanceRecord(requestId: String, json: String) = activity.answerAsync(requestId) {
         val o = JSONObject(json)
-        val itemId = o.optLongOrNull("itemId") ?: return@answerAsync err("Item não informado.")
+        val itemId = o.optLongOrNull("itemId") ?: return@answerAsync err("未提供项目。")
         val dao = db().maintenanceDao()
-        val item = dao.item(itemId, vehicle()) ?: return@answerAsync err("Item não encontrado.")
+        val item = dao.item(itemId, vehicle()) ?: return@answerAsync err("未找到项目。")
         if (item.isDocument) return@answerAsync renewDocument(item, o)
         val at = o.optLongOrNull("timestamp") ?: System.currentTimeMillis()
-        if (at > System.currentTimeMillis() + 60_000) return@answerAsync err("A data do serviço não pode ser no futuro (só a da próxima troca pode).")
+        if (at > System.currentTimeMillis() + 60_000) return@answerAsync err("保养日期不能在未来（只有下次更换日期可以）。")
         val km = o.optDoubleOrNull("odometerKm")?.takeIf { it >= 0 }
         val (due, e) = nextDue(o, km)
         if (due == null) return@answerAsync err(e!!)

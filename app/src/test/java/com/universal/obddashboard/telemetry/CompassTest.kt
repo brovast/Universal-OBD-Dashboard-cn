@@ -334,12 +334,12 @@ class CompassTest {
         assertNull(c.tunnel(90.0))
     }
 
-    @Test fun cardinalPointsInPortuguese() {
-        assertEquals("N", Compass.cardinal(359.0))
-        assertEquals("NE", Compass.cardinal(45.0))
-        assertEquals("L", Compass.cardinal(92.0))
-        assertEquals("SO", Compass.cardinal(225.0))
-        assertEquals("O", Compass.cardinal(268.0))
+    @Test fun cardinalPointsInChinese() {
+        assertEquals("北", Compass.cardinal(359.0))
+        assertEquals("东北", Compass.cardinal(45.0))
+        assertEquals("东", Compass.cardinal(92.0))
+        assertEquals("西南", Compass.cardinal(225.0))
+        assertEquals("西", Compass.cardinal(268.0))
         assertTrue(abs(Compass.wrap(350.0 - 10.0) + 20.0) < 1e-9)
     }
 }

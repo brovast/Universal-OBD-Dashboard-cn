@@ -80,7 +80,7 @@ export default function securityRoutes(app, {
     let accepted = await consumeTotp(challenge.id, challenge.totp_secret, code);
     let recoveryLeft = null;
     if (!accepted) {
-      recoveryLeft = await useRecoveryCode(challenge, code, request.clientIp, 'entrar no painel');
+      recoveryLeft = await useRecoveryCode(challenge, code, request.clientIp, '登录管理面板');
       accepted = recoveryLeft !== null;
     }
     if (!accepted) {
@@ -132,7 +132,7 @@ export default function securityRoutes(app, {
       const code = String(request.body.code ?? '').trim();
       let ok = code.length >= 6 && (await consumeTotp(whoId, rows[0].totp_secret, code));
       if (!ok && code.length >= 6) {
-        ok = (await useRecoveryCode({ id: whoId, username: who }, code, request.clientIp, 'confirmar a senha')) !== null;
+        ok = (await useRecoveryCode({ id: whoId, username: who }, code, request.clientIp, '确认密码')) !== null;
       }
       if (!ok) throw await recusa();
     }
@@ -178,7 +178,7 @@ export default function securityRoutes(app, {
     const { rows } = await pool.query('SELECT totp_secret, totp_enabled_at FROM users WHERE id = $1', [user.id]);
     if (!rows[0].totp_enabled_at || !rows[0].totp_secret) throw fail(400, 'mfa_not_enabled');
     let accepted = await consumeTotp(user.id, rows[0].totp_secret, request.body.code);
-    if (!accepted) accepted = (await useRecoveryCode(user, request.body.code, request.clientIp, 'trocar o aplicativo autenticador')) !== null;
+    if (!accepted) accepted = (await useRecoveryCode(user, request.body.code, request.clientIp, '更换身份验证器应用')) !== null;
     if (!accepted) throw fail(400, 'mfa_code_invalid');
     await pool.query('UPDATE users SET totp_pending = $2 WHERE id = $1', [user.id, sealSecret(generateSecret(), config.totpKey)]);
     return { ok: true };
@@ -247,7 +247,7 @@ export default function securityRoutes(app, {
     const { rows } = await pool.query('SELECT totp_secret FROM users WHERE id = $1', [user.id]);
     if (!rows[0].totp_secret) throw fail(400, 'mfa_expired');
     let accepted = await consumeTotp(user.id, rows[0].totp_secret, request.body.code);
-    if (!accepted) accepted = (await useRecoveryCode(user, request.body.code, request.clientIp, 'desativar a verificação')) !== null;
+    if (!accepted) accepted = (await useRecoveryCode(user, request.body.code, request.clientIp, '关闭两步验证')) !== null;
     if (!accepted) throw fail(400, 'mfa_code_invalid');
     await pool.query(
       'UPDATE users SET totp_secret = NULL, totp_pending = NULL, totp_enabled_at = NULL, totp_last_step = NULL WHERE id = $1',
@@ -330,13 +330,13 @@ export default function securityRoutes(app, {
       );
       await client.query(
         'INSERT INTO mail_outbox (recipient, subject, body) VALUES ($1, $2, $3)',
-        [email, 'Redefinir senha', [
-          `Foi pedida a redefinição de senha da conta "${user.username}" na Telemetria OBD.`,
+        [email, '重置密码', [
+          `已请求重置 Telemetria OBD 账户“${user.username}”的密码。`,
           '',
-          `Para criar uma nova senha, abra este link em até ${RESET_HOURS} hora:`,
+          `如需设置新密码，请在 ${RESET_HOURS} 小时内打开此链接：`,
           `${config.appUrl}/redefinir-senha?token=${token}`,
           '',
-          'Se não foi você, ignore esta mensagem. Sua senha continua a mesma.',
+          '如果这不是您本人操作，请忽略此邮件。您的密码保持不变。',
         ].join('\n')],
       );
       await audit(client, { actor: user.username, action: 'redefinicao_pedida', target: user.username, ip: request.clientIp });
@@ -387,7 +387,7 @@ export default function securityRoutes(app, {
       await client.query('DELETE FROM login_throttle WHERE user_id = $1', [user.id]);
       await client.query(
         'INSERT INTO mail_outbox (recipient, subject, body) VALUES ($1, $2, $3)',
-        [user.email, 'Sua senha foi alterada', `A senha da conta "${user.username}" na Telemetria OBD foi alterada.\n\nSe não foi você, fale com o administrador.`],
+        [user.email, '您的密码已更改', `Telemetria OBD 的账户“${user.username}”的密码已被更改。\n\n如果这不是您本人操作，请联系管理员。`],
       );
       await audit(client, { actor: user.username, action: 'senha_redefinida', target: user.username, ip: request.clientIp });
       await client.query('COMMIT');

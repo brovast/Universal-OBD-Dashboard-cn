@@ -53,9 +53,9 @@ class BluetoothOtaLink(
         job = scope.launch(Dispatchers.IO) {
             try {
                 serial.listenLines(null) { lines.trySend(it) }
-                closedBy = IOException("Conexão encerrada")
+                closedBy = IOException("连接已断开")
             } catch (e: CancellationException) {
-                closedBy = IOException("Conexão encerrada")
+                closedBy = IOException("连接已断开")
                 throw e
             } catch (e: IOException) {
                 closedBy = e
@@ -67,7 +67,7 @@ class BluetoothOtaLink(
 
     override suspend fun nextLine(timeoutMs: Long): String? {
         val r = withTimeoutOrNull(timeoutMs.coerceAtLeast(1)) { lines.receiveCatching() } ?: return null
-        val line = r.getOrNull() ?: throw (closedBy ?: IOException("Conexão encerrada"))
+        val line = r.getOrNull() ?: throw (closedBy ?: IOException("连接已断开"))
         recorder?.event("esp32") {
             put("l", line)
             if (line.startsWith(OTA_PREFIX)) put("tx", imageBytes)
@@ -84,7 +84,7 @@ class BluetoothOtaLink(
     }
 
     override suspend fun send(data: ByteArray) {
-        if (!otaAccepted) throw IOException("O ESP32 desta conexão não disse que aceita a atualização")
+        if (!otaAccepted) throw IOException("此连接的 ESP32 未表示接受更新")
         val request = requestText(data)
         if (request != null) recorder?.event("esp32_tx") { put("kind", "ota_pedido"); put("l", request) }
         serial.writeFirmwareBytes(data)

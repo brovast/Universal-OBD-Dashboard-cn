@@ -18,10 +18,10 @@ class AdapterIdentify(
 ) {
 
     enum class Verdict(val label: String) {
-        CLONE("Clone de ELM327"),
-        STN("Chip STN (OBDLink ou compatível), não é ELM327"),
-        PROBABLY_GENUINE("Nenhum sinal de clone (não dá para provar que é legítimo)"),
-        UNKNOWN("Não foi possível identificar"),
+        CLONE("ELM327 克隆版"),
+        STN("STN 芯片（OBDLink 或兼容产品），并非 ELM327"),
+        PROBABLY_GENUINE("未发现克隆迹象（无法证明为正品）"),
+        UNKNOWN("无法识别"),
     }
 
     data class Result(val version: String?, val verdict: Verdict, val reasons: List<String>)
@@ -32,7 +32,7 @@ class AdapterIdentify(
         for ((cmd, timeout) in COMMANDS) answers[cmd] = command(cmd, timeout)
         command("ATZ", RESET_TIMEOUT_MS) // devolve o adaptador ao padrão
         val r = judge(answers)
-        out("# Resultado: ${r.verdict.label}${r.version?.let { " — diz ser $it" } ?: ""}")
+        out("# 结果：${r.verdict.label}${r.version?.let { " — 自称 $it" } ?: ""}")
         r.reasons.forEach { out("  • $it") }
         recorder?.event("adapter_id") {
             put("version", r.version)
@@ -51,7 +51,7 @@ class AdapterIdentify(
             clean(cmd, rx).also { lines -> lines.lines().forEach { out("  $it") } }
         } catch (e: ElmTimeoutException) {
             recorder?.event("elm") { put("cmd", cmd); put("err", "timeout"); put("ms", elapsedMs() - start) }
-            out("  (sem resposta)")
+            out("  （无响应）")
             null
         }
     }
@@ -88,20 +88,20 @@ class AdapterIdentify(
         fun judge(answers: Map<String, String?>): Result {
             val sti = answers["STI"]
             if (!unsupported(sti) && sti!!.contains("STN", ignoreCase = true)) {
-                return Result(sti.lines().first(), Verdict.STN, listOf("Responde a STI com \"${sti.lines().first()}\""))
+                return Result(sti.lines().first(), Verdict.STN, listOf("STI 响应为 \"${sti.lines().first()}\""))
             }
             val id = listOfNotNull(answers["ATI"], answers["ATZ"]).firstNotNullOfOrNull { VERSION.find(it) }
             val version = id?.groupValues?.get(1)?.lowercase()
-            if (version == null) return Result(null, Verdict.UNKNOWN, listOf("Não respondeu com \"ELM327 vX.Y\" a ATI/ATZ"))
+            if (version == null) return Result(null, Verdict.UNKNOWN, listOf("对 ATI/ATZ 未返回 \"ELM327 vX.Y\""))
             val reasons = mutableListOf<String>()
-            if (version !in GENUINE_VERSIONS) reasons += "A versão v$version nunca foi lançada pela Elm Electronics"
+            if (version !in GENUINE_VERSIONS) reasons += "Elm Electronics 从未发布过 v$version 版本"
             if (atLeast(version, 1, 4)) {
-                if (unsupported(answers["ATCSM1"])) reasons += "Diz ser v$version mas não conhece ATCSM (modo silencioso), presente desde a v1.4"
-                if (unsupported(answers["ATPPS"])) reasons += "Diz ser v$version mas não lista os parâmetros programáveis (ATPPS)"
+                if (unsupported(answers["ATCSM1"])) reasons += "自称 v$version，但不支持自 v1.4 起提供的 ATCSM（静默模式）"
+                if (unsupported(answers["ATPPS"])) reasons += "自称 v$version，但不返回可编程参数列表（ATPPS）"
             }
             val at1 = answers["AT@1"]
             if (!unsupported(at1) && !at1!!.contains("OBDII to RS232 Interpreter", ignoreCase = true)) {
-                reasons += "Descrição AT@1 diferente da original: \"${at1.lines().first()}\""
+                reasons += "AT@1 描述与原始值不同：\"${at1.lines().first()}\""
             }
             return Result("v$version", if (reasons.isEmpty()) Verdict.PROBABLY_GENUINE else Verdict.CLONE, reasons)
         }

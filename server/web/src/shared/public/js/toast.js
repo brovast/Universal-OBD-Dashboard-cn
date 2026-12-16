@@ -27,7 +27,7 @@
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn-close app-toast-close';
-    close.setAttribute('aria-label', 'Fechar');
+    close.setAttribute('aria-label', '关闭');
     var bar = document.createElement('span');
     bar.className = 'app-toast-bar';
     toast.append(icon, body, close, bar);

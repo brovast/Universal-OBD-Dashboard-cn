@@ -1,29 +1,29 @@
 <div class="row justify-content-center">
   <div class="col-md-8 col-lg-6">
-    <h1 class="page-title mb-2"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>{{#if replacing}}Trocar o aplicativo autenticador{{else}}Ativar verificação em duas etapas{{/if}}</h1>
-    {{#if replacing}}<p class="text-body-secondary">Escaneie no aplicativo do celular novo. O aplicativo atual continua valendo até você confirmar o código abaixo; depois disso, ele e os códigos de recuperação antigos deixam de valer.</p>{{/if}}
-    <ol class="mfa-progress mb-3" aria-label="Etapas">
-      <li class="done">Senha</li>
-      <li class="current" aria-current="step">QR Code e código</li>
-      <li>Códigos de recuperação</li>
+    <h1 class="page-title mb-2"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>{{#if replacing}}更换身份验证器应用{{else}}开启两步验证{{/if}}</h1>
+    {{#if replacing}}<p class="text-body-secondary">请在新的手机上使用应用扫描。在您确认下方验证码之前，当前应用仍然有效；确认后，它和旧的恢复代码都将失效。</p>{{/if}}
+    <ol class="mfa-progress mb-3" aria-label="步骤">
+      <li class="done">密码</li>
+      <li class="current" aria-current="step">QR Code 与验证码</li>
+      <li>恢复代码</li>
     </ol>
     {{> formError}}
     <div class="card mb-3">
       <div class="card-body text-center">
-        <p>Escaneie no aplicativo autenticador, como Google Authenticator, Microsoft Authenticator ou Authy.</p>
-        <img class="mfa-qr mb-3" src="{{qr}}" alt="QR Code para o aplicativo autenticador" width="220" height="220">
-        <p class="small text-body-secondary mb-1">Ou digite esta chave:</p>
+        <p>请使用身份验证器应用扫描，例如 Google Authenticator、Microsoft Authenticator 或 Authy。</p>
+        <img class="mfa-qr mb-3" src="{{qr}}" alt="身份验证器应用的 QR Code" width="220" height="220">
+        <p class="small text-body-secondary mb-1">或输入以下密钥：</p>
         <code class="user-select-all text-break">{{secret}}</code>
       </div>
     </div>
     <form method="post" action="/meus-dados/2fa/ativar" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="mb-3">
-        <label class="form-label fw-semibold required-mark" for="code">Código de 6 dígitos</label>
+        <label class="form-label fw-semibold required-mark" for="code">6 位验证码</label>
         <input class="form-control" id="code" name="code" data-otp inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required autofocus>
       </div>
-      <button class="btn btn-primary" type="submit">{{#if replacing}}Confirmar a troca{{else}}Ativar{{/if}}</button>
-      <a class="btn btn-outline-secondary" href="/meus-dados">Cancelar</a>
+      <button class="btn btn-primary" type="submit">{{#if replacing}}确认更换{{else}}开启{{/if}}</button>
+      <a class="btn btn-outline-secondary" href="/meus-dados">取消</a>
     </form>
   </div>
 </div>

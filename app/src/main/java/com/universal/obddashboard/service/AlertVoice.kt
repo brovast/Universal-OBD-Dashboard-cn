@@ -64,7 +64,7 @@ object AlertVoice {
             main.post {
                 val engine = tts ?: return@post
                 if (status != TextToSpeech.SUCCESS) { engine.shutdown(); tts = null; pending.clear(); return@post }
-                engine.language = Locale.forLanguageTag("pt-BR")
+                engine.language = Locale.forLanguageTag("zh-CN")
                 engine.setAudioAttributes(attributes)
                 engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}

@@ -1,28 +1,28 @@
 <section class="projeto-hero mb-3">
-  <h1 class="h2 mb-2">Notas do projeto</h1>
-  <p class="lead mb-0">Como tudo funciona, a situação atual no carro, o que está feito, o que falta, as avaliações técnicas e as decisões. Atualizada a cada versão, para acompanhar a evolução.</p>
+  <h1 class="h2 mb-2">项目动态</h1>
+  <p class="lead mb-0">介绍整体工作原理、车辆当前状态、已完成与待办事项、技术评估和各项决策。随每个版本更新，以便跟进进展。</p>
 </section>
 
-<ul class="notas-stats mb-3" aria-label="Resumo">
-  <li><b>{{stats.lastVersion}}</b><span>versão atual ({{stats.last}})</span></li>
-  <li><b>{{stats.versions}}</b><span>versões publicadas</span></li>
-  <li><b>{{stats.items}}</b><span>mudanças registradas</span></li>
-  <li><b>{{stats.first}}</b><span>primeira versão</span></li>
+<ul class="notas-stats mb-3" aria-label="概览">
+  <li><b>{{stats.lastVersion}}</b><span>当前版本（{{stats.last}}）</span></li>
+  <li><b>{{stats.versions}}</b><span>已发布版本</span></li>
+  <li><b>{{stats.items}}</b><span>已记录变更</span></li>
+  <li><b>{{stats.first}}</b><span>首个版本</span></li>
 </ul>
 
-<nav class="notas-nav mb-3" aria-label="Seções das notas">
+<nav class="notas-nav mb-3" aria-label="章节导航">
   <ul class="nav nav-pills flex-wrap gap-1 small">
-    <li class="nav-item"><a class="nav-link" href="#fluxo"><i class="fa-solid fa-diagram-project me-1" aria-hidden="true"></i>Como funciona</a></li>
-    <li class="nav-item"><a class="nav-link" href="#situacao"><i class="fa-solid fa-car me-1" aria-hidden="true"></i>Situação atual</a></li>
-    <li class="nav-item"><a class="nav-link" href="#pendente"><i class="fa-solid fa-list-check me-1" aria-hidden="true"></i>Pendente</a></li>
-    <li class="nav-item"><a class="nav-link" href="#prediagnostico"><i class="fa-solid fa-stethoscope me-1" aria-hidden="true"></i>Pré-diagnóstico</a></li>
-    <li class="nav-item"><a class="nav-link" href="#decisoes"><i class="fa-solid fa-scale-balanced me-1" aria-hidden="true"></i>Decisões</a></li>
-    <li class="nav-item"><a class="nav-link" href="#linha-do-tempo"><i class="fa-solid fa-timeline me-1" aria-hidden="true"></i>Linha do tempo</a></li>
+    <li class="nav-item"><a class="nav-link" href="#fluxo"><i class="fa-solid fa-diagram-project me-1" aria-hidden="true"></i>工作原理</a></li>
+    <li class="nav-item"><a class="nav-link" href="#situacao"><i class="fa-solid fa-car me-1" aria-hidden="true"></i>当前状态</a></li>
+    <li class="nav-item"><a class="nav-link" href="#pendente"><i class="fa-solid fa-list-check me-1" aria-hidden="true"></i>待办</a></li>
+    <li class="nav-item"><a class="nav-link" href="#prediagnostico"><i class="fa-solid fa-stethoscope me-1" aria-hidden="true"></i>预诊断</a></li>
+    <li class="nav-item"><a class="nav-link" href="#decisoes"><i class="fa-solid fa-scale-balanced me-1" aria-hidden="true"></i>决策</a></li>
+    <li class="nav-item"><a class="nav-link" href="#linha-do-tempo"><i class="fa-solid fa-timeline me-1" aria-hidden="true"></i>时间线</a></li>
   </ul>
 </nav>
 
 <section id="fluxo" class="notas-section card mb-4">
-  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-diagram-project me-2" aria-hidden="true"></i>Como funciona</h2></div>
+  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-diagram-project me-2" aria-hidden="true"></i>工作原理</h2></div>
   <div class="card-body">
     <div class="notas-fluxo mb-3"><img src="/modules/notas/fluxo.svg" alt="Fluxo: o carro fala com o ELM327 pela linha K e com o ESP32 pela rede CAN (só escuta); os dois mandam por Bluetooth ao app, que grava e envia ao servidor; o painel mostra ao vivo e o histórico." width="960" height="600"></div>
     <p class="mb-2"><a href="/modules/notas/fluxo.svg" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square me-1" aria-hidden="true"></i>Abrir o fluxo em tamanho cheio</a></p>
@@ -53,7 +53,7 @@
 </section>
 
 <section id="situacao" class="notas-section card mb-4">
-  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-car me-2" aria-hidden="true"></i>Situação atual no carro</h2></div>
+  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-car me-2" aria-hidden="true"></i>车辆当前状态</h2></div>
   <div class="card-body">
     <ul class="notas-list mb-0">
       <li><span class="badge text-bg-success">instalado</span><span>ESP32 fixo no carro, ligado direto na tomada OBD com fusível; 5 V no ESP32 e modo descanso funcionando. O carro fica no máximo dois dias parado, e nas paradas longas o módulo é desconectado.</span></li>
@@ -71,7 +71,7 @@
 </section>
 
 <section id="pendente" class="notas-section card mb-4">
-  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-list-check me-2" aria-hidden="true"></i>Pendente</h2></div>
+  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-list-check me-2" aria-hidden="true"></i>待办</h2></div>
   <div class="card-body">
     <h3 class="h6 fw-semibold">No carro e na bancada</h3>
     <ul class="notas-list mb-4">
@@ -177,7 +177,7 @@
 
 <section id="prediagnostico" class="notas-section card mb-4">
   <div class="card-header d-flex justify-content-between align-items-center gap-2">
-    <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-stethoscope me-2" aria-hidden="true"></i>Pré-diagnóstico preventivo</h2>
+    <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-stethoscope me-2" aria-hidden="true"></i>预防性预诊断</h2>
     <span class="badge text-bg-primary">fase 1 em teste</span>
   </div>
   <div class="card-body">
@@ -252,7 +252,7 @@
 </section>
 
 <section id="decisoes" class="notas-section card mb-4">
-  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-scale-balanced me-2" aria-hidden="true"></i>Decisões</h2></div>
+  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-scale-balanced me-2" aria-hidden="true"></i>决策</h2></div>
   <div class="card-body">
     <ul class="mb-0">
       <li><b>Carro só consultado:</b> nunca apagar falhas nem mandar comando; escuta CAN só com a transmissão travada no hardware.</li>
@@ -307,15 +307,15 @@
 
 <section id="linha-do-tempo" class="notas-section card mb-4">
   <div class="card-header d-flex justify-content-between align-items-center gap-2">
-    <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-timeline me-2" aria-hidden="true"></i>Linha do tempo</h2>
-    <span class="small text-body-secondary">{{stats.versions}} versões, de {{stats.first}} a {{stats.last}}</span>
+    <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-timeline me-2" aria-hidden="true"></i>时间线</h2>
+    <span class="small text-body-secondary">{{stats.versions}} 个版本，从 {{stats.first}} 到 {{stats.last}}</span>
   </div>
   <div class="card-body">
-    <p class="small text-body-secondary">Tirada do CHANGELOG do repositório: cada versão com o que entrou, mudou ou foi corrigido. A mais nova primeiro.</p>
+    <p class="small text-body-secondary">取自仓库的 CHANGELOG：每个版本的新增、变更与修复内容。最新版本在前。</p>
     <div class="notas-timeline">
       {{#each timeline}}
       <details class="notas-version"{{#if open}} open{{/if}}>
-        <summary><b>{{#if when}}v{{version}}{{else}}Próxima versão{{/if}}</b>{{#if when}} <span class="text-body-secondary">· {{when}}</span>{{/if}} <span class="badge text-bg-light border">{{count}}</span></summary>
+        <summary><b>{{#if when}}v{{version}}{{else}}下一版本{{/if}}</b>{{#if when}} <span class="text-body-secondary">· {{when}}</span>{{/if}} <span class="badge text-bg-light border">{{count}}</span></summary>
         {{#each sections}}
         <h3 class="h6 mt-2 mb-1"><span class="badge {{badge}}">{{title}}</span></h3>
         <ul class="notas-changes">

@@ -1,16 +1,16 @@
-{{#if isSuper}}{{#> pageHeader title="Configurações" icon="fa-gear" subtitle="Usuários, cadastro público e auditoria do painel"}}{{/pageHeader}}{{else}}{{#> pageHeader title="Usuários" icon="fa-users" subtitle="Pessoas que acessam os dados da sua conta"}}{{/pageHeader}}{{/if}}
+{{#if isSuper}}{{#> pageHeader title="配置" icon="fa-gear" subtitle="用户、公开注册与面板审计"}}{{/pageHeader}}{{else}}{{#> pageHeader title="用户" icon="fa-users" subtitle="可访问您账户数据的人员"}}{{/pageHeader}}{{/if}}
 
 <ul class="admin-stats">
-  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span><span><b>{{stats.users}}</b><small>usuários</small></span></li>
-  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-user-check"></i></span><span><b>{{stats.active}}</b><small>ativos</small></span></li>
-  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span><span><b>{{stats.mfa}}</b><small>com 2FA</small></span></li>
-  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-mobile-screen"></i></span><span><b>{{stats.devices}}</b><small>dispositivos pareados</small></span></li>
-  {{#if isSuper}}<li class="{{#if stats.refused}}is-alert{{/if}}"><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-ban"></i></span><span><b>{{stats.refused}}</b><small>acessos recusados (24 h)</small></span></li>{{/if}}
+  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span><span><b>{{stats.users}}</b><small>用户</small></span></li>
+  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-user-check"></i></span><span><b>{{stats.active}}</b><small>活跃</small></span></li>
+  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span><span><b>{{stats.mfa}}</b><small>已启用 2FA</small></span></li>
+  <li><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-mobile-screen"></i></span><span><b>{{stats.devices}}</b><small>已配对设备</small></span></li>
+  {{#if isSuper}}<li class="{{#if stats.refused}}is-alert{{/if}}"><span class="admin-stat-icon" aria-hidden="true"><i class="fa-solid fa-ban"></i></span><span><b>{{stats.refused}}</b><small>被拒绝的访问（24 小时）</small></span></li>{{/if}}
 </ul>
 {{> formError}}
 {{#if created}}
 <div class="alert alert-success" role="alert">
-  Usuário <strong>{{created.username}}</strong> criado. Senha temporária, mostrada só agora:
+  用户 <strong>{{created.username}}</strong> 已创建。临时密码仅本次显示：
   <code class="user-select-all text-break">{{created.password}}</code>
 </div>
 {{/if}}
@@ -20,26 +20,26 @@
   <div class="col-md-5">
     <div class="card h-100">
       <div class="card-header d-flex justify-content-between align-items-center gap-2">
-        <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Cadastro público</h2>
-        {{#if signupOpen}}<span class="badge text-bg-warning">Aberto</span>{{else}}<span class="badge text-bg-secondary">Fechado</span>{{/if}}
+        <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>公开注册</h2>
+        {{#if signupOpen}}<span class="badge text-bg-warning">已开启</span>{{else}}<span class="badge text-bg-secondary">已关闭</span>{{/if}}
       </div>
       <div class="card-body">
-        <p class="text-body-secondary">{{#if signupOpen}}Qualquer pessoa com o endereço do painel pode criar uma conta de Admin.{{else}}Só você cria contas. Abra apenas quando quiser receber cadastros pelo site.{{/if}}</p>
-        <form method="post" action="/admin/cadastro" {{#unless signupOpen}}data-confirm="Abrir o cadastro público? Qualquer pessoa poderá criar uma conta." data-confirm-label="Abrir cadastro" data-confirm-tone="warning"{{/unless}}>
+        <p class="text-body-secondary">{{#if signupOpen}}任何知道面板地址的人都可以创建 Admin 账户。{{else}}只有您可以创建账户。仅在希望通过网站接收注册时才开启。{{/if}}</p>
+        <form method="post" action="/admin/cadastro" {{#unless signupOpen}}data-confirm="开启公开注册？任何人都可以创建账户。" data-confirm-label="开启注册" data-confirm-tone="warning"{{/unless}}>
           <input type="hidden" name="_csrf" value="{{csrf}}">
           <input type="hidden" name="open" value="{{#if signupOpen}}false{{else}}true{{/if}}">
-          <button class="btn btn-outline-primary" type="submit"><i class="fa-solid {{#if signupOpen}}fa-lock{{else}}fa-lock-open{{/if}} me-1" aria-hidden="true"></i>{{#if signupOpen}}Fechar cadastro{{else}}Abrir cadastro{{/if}}</button>
+          <button class="btn btn-outline-primary" type="submit"><i class="fa-solid {{#if signupOpen}}fa-lock{{else}}fa-lock-open{{/if}} me-1" aria-hidden="true"></i>{{#if signupOpen}}关闭注册{{else}}开启注册{{/if}}</button>
         </form>
         <hr>
         <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-          <h3 class="h6 fw-semibold mb-0"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>2FA dos donos de conta</h3>
-          {{#if mfaRequiredAdmins}}<span class="badge text-bg-success">Obrigatória</span>{{else}}<span class="badge text-bg-secondary">Opcional</span>{{/if}}
+          <h3 class="h6 fw-semibold mb-0"><i class="fa-solid fa-shield-halved me-2" aria-hidden="true"></i>账户所有者的 2FA</h3>
+          {{#if mfaRequiredAdmins}}<span class="badge text-bg-success">强制</span>{{else}}<span class="badge text-bg-secondary">可选</span>{{/if}}
         </div>
-        <p class="text-body-secondary">{{#if mfaRequiredAdmins}}Todo Admin (dono de conta) precisa ativar a verificação em duas etapas antes de usar o painel e não consegue desativá-la.{{else}}Para o Super Admin a verificação em duas etapas é sempre obrigatória. Os donos de conta (Admin) escolhem se ativam.{{/if}}</p>
-        <form method="post" action="/admin/2fa-donos" {{#unless mfaRequiredAdmins}}data-confirm="Exigir a verificação em duas etapas de todos os donos de conta? Quem ainda não ativou só volta a usar o painel depois de configurar o aplicativo autenticador." data-confirm-label="Exigir 2FA" data-confirm-tone="warning"{{/unless}}>
+        <p class="text-body-secondary">{{#if mfaRequiredAdmins}}所有 Admin（账户所有者）在使用面板前都必须开启两步验证，且无法关闭。{{else}}Super Admin 始终必须启用两步验证。账户所有者（Admin）可自行选择是否开启。{{/if}}</p>
+        <form method="post" action="/admin/2fa-donos" {{#unless mfaRequiredAdmins}}data-confirm="要求所有账户所有者启用两步验证？尚未开启的用户须先配置身份验证器应用，之后才能继续使用面板。" data-confirm-label="强制 2FA" data-confirm-tone="warning"{{/unless}}>
           <input type="hidden" name="_csrf" value="{{csrf}}">
           <input type="hidden" name="required" value="{{#if mfaRequiredAdmins}}false{{else}}true{{/if}}">
-          <button class="btn btn-outline-primary" type="submit"><i class="fa-solid {{#if mfaRequiredAdmins}}fa-shield{{else}}fa-shield-halved{{/if}} me-1" aria-hidden="true"></i>{{#if mfaRequiredAdmins}}Tornar opcional{{else}}Exigir dos donos de conta{{/if}}</button>
+          <button class="btn btn-outline-primary" type="submit"><i class="fa-solid {{#if mfaRequiredAdmins}}fa-shield{{else}}fa-shield-halved{{/if}} me-1" aria-hidden="true"></i>{{#if mfaRequiredAdmins}}改为可选{{else}}要求账户所有者启用{{/if}}</button>
         </form>
       </div>
     </div>
@@ -47,65 +47,65 @@
   {{/if}}
   <div class="{{#if isSuper}}col-md-7{{else}}col-12{{/if}}">
     <div class="card h-100">
-      <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>Novo usuário</h2></div>
+      <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-user-plus me-2" aria-hidden="true"></i>新建用户</h2></div>
       <div class="card-body">
-        {{#unless isSuper}}<p class="small text-body-secondary">Atendimento vê todos os dados da conta. Mecânico vê só os veículos que você marcar, <b>sem a localização</b>, e pode ter prazo. Ninguém dos dois altera nada.</p>{{/unless}}
+        {{#unless isSuper}}<p class="small text-body-secondary">客服可查看账户的全部数据。维修工只能查看您勾选的车辆，<b>不含位置信息</b>，并可设置期限。两者均不能修改任何内容。</p>{{/unless}}
         <form method="post" action="/admin/usuarios" class="row g-2" data-validate>
           <input type="hidden" name="_csrf" value="{{csrf}}">
           <div class="{{#if isSuper}}col-sm-6{{else}}col-sm-9{{/if}}">
-            <label class="form-label small fw-semibold required-mark" for="new-username">Usuário</label>
+            <label class="form-label small fw-semibold required-mark" for="new-username">用户名</label>
             <input class="form-control" id="new-username" name="username" autocomplete="off" maxlength="32" data-rule-username="true" required>
           </div>
           {{#if isSuper}}
           <div class="col-sm-6">
-            <label class="form-label small fw-semibold" for="new-role">Perfil</label>
+            <label class="form-label small fw-semibold" for="new-role">角色</label>
             <select class="form-select" id="new-role" name="role">
-              <option value="user">Usuário (atendimento)</option>
-              <option value="admin">Admin (dono de conta)</option>
+              <option value="user">用户（客服）</option>
+              <option value="admin">Admin（账户所有者）</option>
               <option value="superadmin">Super Admin</option>
             </select>
           </div>
           <div class="col-12" id="new-account-box">
-            <label class="form-label small fw-semibold required-mark" for="new-account">Conta vinculada</label>
+            <label class="form-label small fw-semibold required-mark" for="new-account">关联账户</label>
             <select class="form-select" id="new-account" name="accountId" required>
-              <option value="">Selecione a conta</option>
+              <option value="">选择账户</option>
               {{#each accounts}}<option value="{{id}}">{{username}}</option>{{/each}}
             </select>
-            {{#unless accounts.length}}<div class="form-text">Crie primeiro um usuário Admin: a conta é dele.</div>{{/unless}}
+            {{#unless accounts.length}}<div class="form-text">请先创建一个 Admin 用户：账户归其所有。</div>{{/unless}}
           </div>
           {{else}}
           <div class="col-sm-12">
-            <label class="form-label small fw-semibold" for="new-role">Perfil</label>
+            <label class="form-label small fw-semibold" for="new-role">角色</label>
             <select class="form-select" id="new-role" name="role">
-              <option value="user">Usuário (atendimento)</option>
-              <option value="mechanic">Mecânico (oficina)</option>
+              <option value="user">用户（客服）</option>
+              <option value="mechanic">维修工（维修厂）</option>
             </select>
           </div>
           <div class="col-12" id="new-mechanic-box" hidden>
             <fieldset class="border rounded p-2 mb-2">
-              <legend class="form-label small fw-semibold float-none w-auto px-1 mb-0">Veículos que ele pode ver</legend>
+              <legend class="form-label small fw-semibold float-none w-auto px-1 mb-0">其可查看的车辆</legend>
               {{#each ownDevices}}
               <div class="form-check form-check-inline">
                 <input class="form-check-input" type="checkbox" name="deviceIds" value="{{id}}" id="new-dev-{{id}}">
                 <label class="form-check-label" for="new-dev-{{id}}">{{name}}</label>
               </div>
               {{else}}
-              <p class="small text-body-secondary mb-0">Nenhum veículo pareado ainda.</p>
+              <p class="small text-body-secondary mb-0">尚未配对任何车辆。</p>
               {{/each}}
             </fieldset>
-            <label class="form-label small fw-semibold" for="new-days">Prazo</label>
+            <label class="form-label small fw-semibold" for="new-days">期限</label>
             <select class="form-select" id="new-days" name="accessDays">
-              <option value="">Sem prazo</option>
-              <option value="7">7 dias</option>
-              <option value="15">15 dias</option>
-              <option value="30" selected>30 dias</option>
-              <option value="90">90 dias</option>
-              <option value="365">1 ano</option>
+              <option value="">无期限</option>
+              <option value="7">7 天</option>
+              <option value="15">15 天</option>
+              <option value="30" selected>30 天</option>
+              <option value="90">90 天</option>
+              <option value="365">1 年</option>
             </select>
           </div>
           {{/if}}
           <div class="{{#if isSuper}}col-12 text-end{{else}}col-sm-3 d-flex align-items-end{{/if}}">
-            <button class="btn btn-primary {{#unless isSuper}}w-100{{/unless}}" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Criar</button>
+            <button class="btn btn-primary {{#unless isSuper}}w-100{{/unless}}" type="submit"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>创建</button>
           </div>
         </form>
       </div>
@@ -113,39 +113,39 @@
   </div>
 </div>
 
-<h2 class="h5 mb-3"><i class="fa-solid fa-users me-2 text-body-secondary" aria-hidden="true"></i>Usuários</h2>
+<h2 class="h5 mb-3"><i class="fa-solid fa-users me-2 text-body-secondary" aria-hidden="true"></i>用户</h2>
 {{#> dataTable}}
-    <thead class="table-dark"><tr><th>Usuário</th><th>E-mail</th><th>Perfil</th><th>Conta</th><th>Situação</th><th>Dispositivos</th><th>Criado em</th><th scope="col" class="text-center">Ação</th></tr></thead>
+    <thead class="table-dark"><tr><th>用户名</th><th>邮箱</th><th>角色</th><th>账户</th><th>状态</th><th>设备</th><th>创建时间</th><th scope="col" class="text-center">操作</th></tr></thead>
     <tbody>
       {{#each users}}
       <tr>
-        <td data-label="Usuário" class="text-break">{{username}}</td>
-        <td data-label="E-mail" class="text-break">{{email}}</td>
-        <td data-label="Perfil"><span class="badge role-badge role-{{role}}">{{roleLabel role}}</span></td>
-        <td data-label="Conta">{{account}}</td>
-        <td data-label="Situação">
-          {{#if disabled}}<span class="badge text-bg-secondary">Desativado</span>{{else}}<span class="badge text-bg-success">Ativo</span>{{/if}}
-          {{#if must_change_password}}<span class="badge text-bg-warning">Trocar senha</span>{{/if}}
-          {{#if mfa}}<span class="badge text-bg-light border" title="Verificação em duas etapas ativa"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 2FA</span>{{/if}}
+        <td data-label="用户名" class="text-break">{{username}}</td>
+        <td data-label="邮箱" class="text-break">{{email}}</td>
+        <td data-label="角色"><span class="badge role-badge role-{{role}}">{{roleLabel role}}</span></td>
+        <td data-label="账户">{{account}}</td>
+        <td data-label="状态">
+          {{#if disabled}}<span class="badge text-bg-secondary">已停用</span>{{else}}<span class="badge text-bg-success">已激活</span>{{/if}}
+          {{#if must_change_password}}<span class="badge text-bg-warning">需修改密码</span>{{/if}}
+          {{#if mfa}}<span class="badge text-bg-light border" title="两步验证已开启"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 2FA</span>{{/if}}
         </td>
-        <td data-label="Dispositivos">{{#if (eq role "mechanic")}}{{#each mechanic_devices}}<span class="badge text-bg-light border me-1">{{name}}</span>{{/each}}{{#if access_until}}<div class="small text-body-secondary">até {{date access_until}}</div>{{/if}}{{else}}{{devices}}{{/if}}</td>
-        <td data-label="Criado em">{{date created_at}}</td>
+        <td data-label="设备">{{#if (eq role "mechanic")}}{{#each mechanic_devices}}<span class="badge text-bg-light border me-1">{{name}}</span>{{/each}}{{#if access_until}}<div class="small text-body-secondary">至 {{date access_until}}</div>{{/if}}{{else}}{{devices}}{{/if}}</td>
+        <td data-label="创建时间">{{date created_at}}</td>
         <td class="table-actions text-center">
           {{#unless (eq id ../user.id)}}
           {{#if ../isSuper}}{{#unless (eq role "superadmin")}}{{#unless disabled}}
-          <form method="post" action="/admin/usuarios/{{id}}/personificar" class="d-inline" data-confirm="Entrar como {{username}}? A sessão de suporte dura 1 hora e fica registrada na auditoria." data-confirm-label="Entrar" data-confirm-tone="primary">
+          <form method="post" action="/admin/usuarios/{{id}}/personificar" class="d-inline" data-confirm="以 {{username}} 的身份登录？支持模式会话持续 1 小时，并会记录在审计中。" data-confirm-label="登录" data-confirm-tone="primary">
             <input type="hidden" name="_csrf" value="{{../csrf}}">
-            <button class="btn btn-outline-primary btn-sm" type="submit"><i class="fa-solid fa-user-secret me-1" aria-hidden="true"></i>Entrar como</button>
+            <button class="btn btn-outline-primary btn-sm" type="submit"><i class="fa-solid fa-user-secret me-1" aria-hidden="true"></i>以此身份登录</button>
           </form>
           {{/unless}}{{/unless}}{{/if}}
-          <form method="post" action="/admin/usuarios/{{id}}/status" class="d-inline" {{#unless disabled}}data-confirm="Desativar {{username}}? As sessões abertas serão encerradas." data-confirm-label="Desativar" data-confirm-tone="warning"{{/unless}}>
+          <form method="post" action="/admin/usuarios/{{id}}/status" class="d-inline" {{#unless disabled}}data-confirm="停用 {{username}}？已打开的会话将被结束。" data-confirm-label="停用" data-confirm-tone="warning"{{/unless}}>
             <input type="hidden" name="_csrf" value="{{../csrf}}">
             <input type="hidden" name="disabled" value="{{#if disabled}}false{{else}}true{{/if}}">
-            <button class="btn btn-outline-warning btn-sm" type="submit"><i class="fa-solid {{#if disabled}}fa-user-check{{else}}fa-user-slash{{/if}} me-1" aria-hidden="true"></i>{{#if disabled}}Ativar{{else}}Desativar{{/if}}</button>
+            <button class="btn btn-outline-warning btn-sm" type="submit"><i class="fa-solid {{#if disabled}}fa-user-check{{else}}fa-user-slash{{/if}} me-1" aria-hidden="true"></i>{{#if disabled}}激活{{else}}停用{{/if}}</button>
           </form>
-          <form method="post" action="/admin/usuarios/{{id}}/excluir" class="d-inline" data-confirm="Apagar {{username}}? Dispositivos, telemetria e usuários vinculados também serão apagados." data-confirm-label="Apagar" data-confirm-tone="danger">
+          <form method="post" action="/admin/usuarios/{{id}}/excluir" class="d-inline" data-confirm="删除 {{username}}？其设备、遥测数据及关联用户也将一并删除。" data-confirm-label="删除" data-confirm-tone="danger">
             <input type="hidden" name="_csrf" value="{{../csrf}}">
-            <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Apagar</button>
+            <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>删除</button>
           </form>
           {{/unless}}
         </td>
@@ -153,16 +153,16 @@
       {{/each}}
     </tbody>
 {{/dataTable}}
-{{> pagination pager=usersPager label="Páginas de usuários"}}
+{{> pagination pager=usersPager label="用户分页"}}
 
 {{#if mechanics.length}}
-<h2 class="h5 mb-3 mt-4"><i class="fa-solid fa-screwdriver-wrench me-2 text-body-secondary" aria-hidden="true"></i>Mecânicos: veículos e prazo</h2>
+<h2 class="h5 mb-3 mt-4"><i class="fa-solid fa-screwdriver-wrench me-2 text-body-secondary" aria-hidden="true"></i>维修工：车辆与期限</h2>
 <div class="row g-3 mb-3">
   {{#each mechanics}}
   <div class="col-md-6">
     <form method="post" action="/admin/usuarios/{{id}}/mecanico" class="card card-body h-100">
       <input type="hidden" name="_csrf" value="{{../csrf}}">
-      <h3 class="h6 mb-2">{{username}} {{#if expired}}<span class="badge text-bg-secondary">Prazo vencido</span>{{else if access_until}}<span class="small fw-normal text-body-secondary">até {{date access_until}}</span>{{else}}<span class="small fw-normal text-body-secondary">sem prazo</span>{{/if}}</h3>
+      <h3 class="h6 mb-2">{{username}} {{#if expired}}<span class="badge text-bg-secondary">期限已过</span>{{else if access_until}}<span class="small fw-normal text-body-secondary">至 {{date access_until}}</span>{{else}}<span class="small fw-normal text-body-secondary">无期限</span>{{/if}}</h3>
       <div class="mb-2">
         {{#each devices}}
         <div class="form-check form-check-inline">
@@ -173,17 +173,17 @@
       </div>
       <div class="d-flex flex-wrap gap-2 align-items-end mt-auto">
         <div>
-          <label class="form-label small fw-semibold" for="mec-days-{{id}}">Prazo</label>
+          <label class="form-label small fw-semibold" for="mec-days-{{id}}">期限</label>
           <select class="form-select form-select-sm" id="mec-days-{{id}}" name="accessDays">
-            <option value="manter" selected>Manter</option>
-            <option value="">Sem prazo</option>
-            <option value="7">7 dias a partir de hoje</option>
-            <option value="30">30 dias a partir de hoje</option>
-            <option value="90">90 dias a partir de hoje</option>
-            <option value="365">1 ano a partir de hoje</option>
+            <option value="manter" selected>保持不变</option>
+            <option value="">无期限</option>
+            <option value="7">自今天起 7 天</option>
+            <option value="30">自今天起 30 天</option>
+            <option value="90">自今天起 90 天</option>
+            <option value="365">自今天起 1 年</option>
           </select>
         </div>
-        <button class="btn btn-outline-primary btn-sm" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Salvar</button>
+        <button class="btn btn-outline-primary btn-sm" type="submit"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>保存</button>
       </div>
     </form>
   </div>
@@ -192,14 +192,14 @@
 {{/if}}
 
 {{#if isSuper}}
-<h2 class="h5 mb-3 mt-4"><i class="fa-solid fa-clipboard-list me-2 text-body-secondary" aria-hidden="true"></i>Auditoria recente</h2>
+<h2 class="h5 mb-3 mt-4"><i class="fa-solid fa-clipboard-list me-2 text-body-secondary" aria-hidden="true"></i>最近审计</h2>
 {{#> dataTable}}
-    <thead class="table-dark"><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>IP</th></tr></thead>
+    <thead class="table-dark"><tr><th>时间</th><th>操作人</th><th>操作</th><th>对象</th><th>IP</th></tr></thead>
     <tbody>
       {{#each audit}}
-      <tr><td data-label="Quando">{{date at}}</td><td data-label="Quem" class="text-break">{{actor}}</td><td data-label="Ação"><span class="audit-action text-{{tone}}-emphasis" title="{{action}}"><i class="fa-solid {{icon}} fa-fw" aria-hidden="true"></i>{{label}}</span></td><td data-label="Alvo" class="text-break">{{target}}</td><td data-label="IP" class="text-break">{{ip}}</td></tr>
+      <tr><td data-label="时间">{{date at}}</td><td data-label="操作人" class="text-break">{{actor}}</td><td data-label="操作"><span class="audit-action text-{{tone}}-emphasis" title="{{action}}"><i class="fa-solid {{icon}} fa-fw" aria-hidden="true"></i>{{label}}</span></td><td data-label="对象" class="text-break">{{target}}</td><td data-label="IP" class="text-break">{{ip}}</td></tr>
       {{/each}}
     </tbody>
 {{/dataTable}}
-{{> pagination pager=auditPager label="Páginas da auditoria"}}
+{{> pagination pager=auditPager label="审计分页"}}
 {{/if}}

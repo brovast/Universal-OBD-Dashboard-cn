@@ -84,12 +84,12 @@ export function loadVeiculo(slug, perfis = loadPerfis()) {
   const ligacaoHtml = ligacaoMd ? renderMarkdown(ligacaoMd, opts) : '';
   const ligacao = Boolean(ficha.ligacao || ligacaoHtml);
   const abas = [
-    { id: 'resumo', rotulo: 'Resumo', icone: 'fa-gauge' },
-    perfil && { id: 'perfil', rotulo: 'Perfil', icone: 'fa-file-code' },
-    mapa && { id: 'mapa', rotulo: 'Mapa da rede', icone: 'fa-network-wired' },
-    mapa && { id: 'medidas', rotulo: 'Medidas', icone: 'fa-scale-balanced' },
-    ligacao && { id: 'ligacao', rotulo: 'Ligação', icone: 'fa-plug' },
-    notasHtml && { id: 'notas', rotulo: 'Notas do carro', icone: 'fa-book-open' },
+    { id: 'resumo', rotulo: '总览', icone: 'fa-gauge' },
+    perfil && { id: 'perfil', rotulo: '配置档案', icone: 'fa-file-code' },
+    mapa && { id: 'mapa', rotulo: '总线网络图', icone: 'fa-network-wired' },
+    mapa && { id: 'medidas', rotulo: '测量数据', icone: 'fa-scale-balanced' },
+    ligacao && { id: 'ligacao', rotulo: '接线', icone: 'fa-plug' },
+    notasHtml && { id: 'notas', rotulo: '车辆备注', icone: 'fa-book-open' },
   ].filter(Boolean);
   return { v, perfil, mapa, notasHtml, ligacaoHtml, ligacao, abas };
 }
@@ -145,7 +145,7 @@ export default function veiculosRoutes(app) {
   const porSlug = new Map(lista.map((x) => [x.v.slug, x]));
   const soma = (f) => cards.reduce((t, c) => t + (c.mapa ? f(c.mapa) : 0), 0);
   const INDICE = {
-    ...PAGE, title: 'Veículos', modeloUrl: MODELO_URL, carros: cards,
+    ...PAGE, title: '车辆库', modeloUrl: MODELO_URL, carros: cards,
     totais: { confirmados: soma((m) => m.confirmados), medidasCertas: soma((m) => m.medidasCertas) },
   };
 

@@ -46,7 +46,7 @@ export function tripCsv(samples) {
 
 /** GPX 1.1: trajeto em segmentos (quebra em buraco de mais de 30 s) e a primeira leitura de cada falha. */
 export function tripGpx(trip, samples) {
-  const name = `Viagem ${new Date(trip.start).toLocaleString('pt-BR', { timeZone: ZONE, dateStyle: 'short', timeStyle: 'short' })}`;
+  const name = `行程 ${new Date(trip.start).toLocaleString('pt-BR', { timeZone: ZONE, dateStyle: 'short', timeStyle: 'short' })}`;
   const out = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<gpx version="1.1" creator="Universal-OBD-Dashboard" xmlns="${GPX_NS}" xmlns:obd="${OBD_NS}">`,
@@ -146,7 +146,7 @@ export function tripVbo(trip, samples) {
     `File created on ${created}`, '',
     '[header]', 'time', 'latitude', 'longitude', 'velocity kmh', 'heading', ...channels.map(([name]) => name), '',
     '[channel units]', ...channels.map(([, unit]) => unit), '',
-    '[comments]', 'Universal-OBD-Dashboard', `Viagem ${trip.id}`, '',
+    '[comments]', 'Universal-OBD-Dashboard', `行程 ${trip.id}`, '',
     '[column names]', ['time', 'lat', 'long', 'velocity', 'heading', ...channels.map(([name]) => name)].join(' '), '',
     '[data]',
   ];
@@ -199,15 +199,15 @@ export function tripKml(trip, samples) {
     segments.at(-1).push(p);
     lastAt = at;
   }
-  const description = `Início: ${shortDate(start)} · Fim: ${shortDate(end)} · Duração: ${Math.round((end - start) / 60000)} min · `
-    + `Distância pelo GPS: ${km.toFixed(1).replace('.', ',')} km`;
+  const description = `起点：${shortDate(start)} · 终点：${shortDate(end)} · 时长：${Math.round((end - start) / 60000)} min · `
+    + `GPS 距离：${km.toFixed(1).replace('.', ',')} km`;
   const coord = (p) => `${number(p.lon)},${number(p.lat)}`;
   const line = (seg) => `<LineString><tessellate>1</tessellate><coordinates>${seg.map(coord).join(' ')}</coordinates></LineString>`;
   const out = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<kml xmlns="${KML_NS}">`,
     '<Document>',
-    `  <name>${xml(`Viagem ${shortDate(start)}`)}</name>`,
+    `  <name>${xml(`行程 ${shortDate(start)}`)}</name>`,
     `  <description>${xml(description)}</description>`,
     // Verde da marca (#0F7A40) no percurso e no início, vermelho no fim; o KML usa aabbggrr.
     '  <Style id="percurso"><LineStyle><color>ff407a0f</color><width>4</width></LineStyle></Style>'
@@ -219,9 +219,9 @@ export function tripKml(trip, samples) {
     const first = points[0];
     const last = points.at(-1);
     out.push(
-      `  <Placemark><name>Percurso</name><styleUrl>#percurso</styleUrl>${geometry}</Placemark>`,
-      `  <Placemark><name>Início</name><description>${xml(shortDate(first.ts))}</description><styleUrl>#inicio</styleUrl><Point><coordinates>${coord(first)}</coordinates></Point></Placemark>`,
-      `  <Placemark><name>Fim</name><description>${xml(shortDate(last.ts))}</description><styleUrl>#fim</styleUrl><Point><coordinates>${coord(last)}</coordinates></Point></Placemark>`,
+      `  <Placemark><name>轨迹</name><styleUrl>#percurso</styleUrl>${geometry}</Placemark>`,
+      `  <Placemark><name>起点</name><description>${xml(shortDate(first.ts))}</description><styleUrl>#inicio</styleUrl><Point><coordinates>${coord(first)}</coordinates></Point></Placemark>`,
+      `  <Placemark><name>终点</name><description>${xml(shortDate(last.ts))}</description><styleUrl>#fim</styleUrl><Point><coordinates>${coord(last)}</coordinates></Point></Placemark>`,
     );
   }
   out.push('</Document>', '</kml>', '');

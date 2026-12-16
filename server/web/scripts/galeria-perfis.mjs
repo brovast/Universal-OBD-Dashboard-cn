@@ -14,7 +14,7 @@ export const PASTA_COPIAS = resolve(here, '../src/modules/projeto/public/perfis'
 
 /** Protocolos do ELM327 pelo número do ATSPx. */
 const PROTOCOLOS = {
-  0: 'Busca automática',
+  0: '自动搜索',
   1: 'SAE J1850 PWM',
   2: 'SAE J1850 VPW',
   3: 'ISO 9141-2',
@@ -32,23 +32,23 @@ const PROTOCOLOS = {
  * uma. Sem a leitura, a luz some do painel do app: a galeria mostra só as que o perfil tem.
  */
 const LUZES = [
-  { nome: 'Injeção (MIL)', fontes: [['OBD', (s) => s.has('mil_on')], ['CAN', (s) => s.has('can_engine_light')]] },
-  { nome: 'Temperatura do motor', fontes: [['OBD', (s, p) => s.has('coolant_temp') && p.thermal]] },
-  { nome: 'Carga da bateria', fontes: [['OBD', (s) => s.has('battery_volts')], ['CAN', (s) => s.has('can_warn_a') || s.has('can_warn_b')]] },
-  { nome: 'Pressão do óleo', fontes: [['CAN', (s) => s.has('can_oil_light') || s.has('can_oil_sensor_off')]] },
-  { nome: 'Reserva', fontes: [['CAN', (s) => s.has('can_fuel_reserve')], ['cálculo', (_s, p) => p.fuel]] },
-  { nome: 'Eletroventilador ligado', fontes: [['OBD', (s, p) => s.has('coolant_temp') && p.thermal]] },
-  { nome: 'Farol ou lanterna acesos', fontes: [['CAN', (s) => s.has('can_lights')]] },
-  { nome: 'Ar-condicionado ligado', fontes: [['CAN', (s) => s.has('can_ac')]] },
-  { nome: 'Desembaçador traseiro ligado', fontes: [['CAN', (s) => s.has('can_defog')]] },
+  { nome: '发动机故障灯（MIL）', fontes: [['OBD', (s) => s.has('mil_on')], ['CAN', (s) => s.has('can_engine_light')]] },
+  { nome: '发动机温度', fontes: [['OBD', (s, p) => s.has('coolant_temp') && p.thermal]] },
+  { nome: '蓄电池充电', fontes: [['OBD', (s) => s.has('battery_volts')], ['CAN', (s) => s.has('can_warn_a') || s.has('can_warn_b')]] },
+  { nome: '机油压力', fontes: [['CAN', (s) => s.has('can_oil_light') || s.has('can_oil_sensor_off')]] },
+  { nome: '备用油量', fontes: [['CAN', (s) => s.has('can_fuel_reserve')], ['计算', (_s, p) => p.fuel]] },
+  { nome: '电子风扇已开启', fontes: [['OBD', (s, p) => s.has('coolant_temp') && p.thermal]] },
+  { nome: '前照灯或示宽灯已开启', fontes: [['CAN', (s) => s.has('can_lights')]] },
+  { nome: '空调已开启', fontes: [['CAN', (s) => s.has('can_ac')]] },
+  { nome: '后窗除雾已开启', fontes: [['CAN', (s) => s.has('can_defog')]] },
 ];
 
 function protocolo(p) {
   const sp = [...(p.init_commands ?? [])].reverse().map((c) => c.replace(/ /g, '').toUpperCase()).find((c) => /^ATSPA?[0-9A-C]$/.test(c));
   const n = sp ? sp.at(-1) : null;
-  const nome = n != null ? (PROTOCOLOS[n] ?? `Protocolo ${n}`) : null;
+  const nome = n != null ? (PROTOCOLOS[n] ?? `协议 ${n}`) : null;
   if (p.protocol && p.protocol.toUpperCase() !== 'AUTO') return { nome: p.protocol, comando: sp ?? null };
-  return { nome: nome ?? 'Busca automática', comando: sp ?? null };
+  return { nome: nome ?? '自动搜索', comando: sp ?? null };
 }
 
 /** Pasta de veiculos/ cujo README aponta para o perfil, com o mapa de conferência da rede CAN, se houver. */
@@ -82,7 +82,7 @@ function resumir({ arquivo, perfil: p }) {
   const mapa = sinaisDoMapa(pasta);
   const luzes = LUZES.map((l) => ({ nome: l.nome, fontes: l.fontes.filter(([, tem]) => tem(saidas, p)).map(([f]) => f) }))
     .filter((l) => l.fontes.length)
-    .map((l) => ({ nome: l.nome, fonte: l.fontes.join(' ou ') }));
+    .map((l) => ({ nome: l.nome, fonte: l.fontes.join(' 或 ') }));
   return {
     arquivo,
     id: p.profile_id,

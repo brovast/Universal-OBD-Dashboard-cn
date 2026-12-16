@@ -52,7 +52,7 @@ class CanListener(
 
     class Result(val baud: Baud?, val frames: Int, val stats: Map<String, IdStats>, val notes: List<String>)
 
-    class NotSilentException : Exception("O adaptador não aceitou o modo silencioso (ATCSM1); escuta cancelada para não interferir na rede")
+    class NotSilentException : Exception("适配器不接受静默模式（ATCSM1）；已取消监听，以免干扰总线")
 
     private val stats = sortedMapOf<String, IdStats>()
     private val notes = mutableListOf<String>()
@@ -67,14 +67,14 @@ class CanListener(
         setup()
         val chosen = baud ?: probe(probeMs)
         if (chosen == null) {
-            out("Nenhum quadro CAN recebido em nenhuma velocidade.")
+            out("所有速度下均未收到 CAN 帧。")
             notes += "sem_trafego"
             recorder?.event("can_listen") { put("phase", "no_traffic") }
             return Result(null, 0, stats, notes)
         }
         stats.clear()
         frames = 0
-        out("# Escutando a ${chosen.label} por ${durationMs / 1000} s…")
+        out("# 正在以 ${chosen.label} 监听 ${durationMs / 1000} 秒…")
         recorder?.event("can_listen") {
             put("phase", "start")
             put("baud", chosen.name)
@@ -100,7 +100,7 @@ class CanListener(
         val pb = command(b.command)
         val sp = command("ATSPB")
         if (pb?.contains("OK") != true || sp?.contains("OK") != true) {
-            out("Velocidade ${b.label} não aceita pelo adaptador.")
+            out("适配器不支持速度 ${b.label}。")
             notes += "baud_rejeitado:${b.name}"
             return false
         }
@@ -108,14 +108,14 @@ class CanListener(
     }
 
     private suspend fun probe(probeMs: Long): Baud? {
-        out("# Procurando a velocidade da rede (${probeMs / 1000} s em cada)…")
+        out("# 正在探测总线速度（每种 ${probeMs / 1000} 秒）…")
         var best: Baud? = null
         var bestFrames = 0
         for (b in Baud.entries) {
             if (!selectBaud(b)) continue
             frames = 0
             listen(probeMs, record = false)
-            out("  ${b.label}: $frames quadros")
+            out("  ${b.label}：$frames 帧")
             recorder?.event("can_probe") { put("baud", b.name); put("frames", frames) }
             if (frames > bestFrames) {
                 best = b
@@ -134,7 +134,7 @@ class CanListener(
             try {
                 link.monitor("ATMA", left) { line -> onLine(line, start, record) }
             } catch (e: ElmTimeoutException) {
-                out("! O adaptador não parou a escuta no prazo")
+                out("! 适配器未在规定时间内停止监听")
                 notes += "stop_timeout"
                 break
             }
@@ -160,9 +160,9 @@ class CanListener(
     }
 
     private fun summarize(b: Baud) {
-        out("# Resumo: $frames quadros, ${stats.size} IDs a ${b.label}")
+        out("# 摘要：$frames 帧，${stats.size} 个 ID，速度 ${b.label}")
         for (s in stats.values) {
-            val varying = if (s.changedBytes.isEmpty()) "fixo" else "variam " + s.changedBytes.joinToString(",") { "b$it" }
+            val varying = if (s.changedBytes.isEmpty()) "固定" else "变化 " + s.changedBytes.joinToString(",") { "b$it" }
             out("  ${s.id.padEnd(11)} ×${s.count}  ${hex(s.last)}  ($varying)")
         }
         recorder?.event("can_summary") {
@@ -193,7 +193,7 @@ class CanListener(
                 recorder?.event("elm") { put("cmd", cmd); put("rx", rx); put("ms", elapsedMs() - start) }
             }
         } catch (e: ElmTimeoutException) {
-            out("  (sem resposta)")
+            out("  （无响应）")
             recorder?.event("elm") { put("cmd", cmd); put("err", "timeout"); put("ms", elapsedMs() - start) }
             null
         }

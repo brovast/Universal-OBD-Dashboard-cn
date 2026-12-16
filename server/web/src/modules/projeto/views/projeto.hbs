@@ -1,10 +1,10 @@
 <section class="projeto-hero mb-4">
   <h1 class="h2 mb-3">Universal OBD Dashboard</h1>
-  <p class="lead mb-4">Aplicativo Android de código aberto que lê o carro pela porta OBD-II (ELM327 por Bluetooth) e mostra painel, consumo e falhas do motor. Um servidor próprio, opcional, guarda o histórico e acompanha tudo pela web.</p>
+  <p class="lead mb-4">开源 Android 应用，通过 OBD-II 接口（蓝牙连接的 ELM327）读取车辆数据，显示仪表盘、油耗和发动机故障。可选的自建服务器用于保存历史记录，并通过网页查看全部数据。</p>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-primary" href="{{repoUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-2" aria-hidden="true"></i>Código no GitHub</a>
-    <a class="btn btn-outline-primary" href="/sobre"><i class="fa-solid fa-heart me-2" aria-hidden="true"></i>Por que existe</a>
-    <a class="btn btn-outline-primary" href="/projeto/placa"><i class="fa-solid fa-cube me-2" aria-hidden="true"></i>Placa em 3D</a>
+    <a class="btn btn-primary" href="{{repoUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-2" aria-hidden="true"></i>GitHub 代码</a>
+    <a class="btn btn-outline-primary" href="/sobre"><i class="fa-solid fa-heart me-2" aria-hidden="true"></i>项目初衷</a>
+    <a class="btn btn-outline-primary" href="/projeto/placa"><i class="fa-solid fa-cube me-2" aria-hidden="true"></i>3D 电路板</a>
   </div>
 </section>
 
@@ -12,42 +12,42 @@
   <div class="col-sm-6 col-lg-3">
     <div class="card h-100">
       <div class="card-body">
-        <h2 class="h6 card-title"><i class="fa-solid fa-mobile-screen fa-fw me-2 text-primary" aria-hidden="true"></i>App Android</h2>
-        <p class="card-text small mb-0">Painel no celular com vários temas, consumo real, abastecimentos, viagens e códigos de falha. Cada veículo tem seu perfil em JSON.</p>
+        <h2 class="h6 card-title"><i class="fa-solid fa-mobile-screen fa-fw me-2 text-primary" aria-hidden="true"></i>Android 应用</h2>
+        <p class="card-text small mb-0">手机仪表盘，提供多种主题、实测油耗、加油记录、行程和故障码。每辆车都有独立的 JSON 配置档案。</p>
       </div>
     </div>
   </div>
   <div class="col-sm-6 col-lg-3">
     <div class="card h-100">
       <div class="card-body">
-        <h2 class="h6 card-title"><i class="fa-solid fa-server fa-fw me-2 text-primary" aria-hidden="true"></i>Servidor próprio</h2>
-        <p class="card-text small mb-0">API e painel web em Docker: telemetria ao vivo, percurso no mapa e relatórios. Os dados ficam no servidor de quem instala.</p>
+        <h2 class="h6 card-title"><i class="fa-solid fa-server fa-fw me-2 text-primary" aria-hidden="true"></i>自建服务器</h2>
+        <p class="card-text small mb-0">Docker 中的 API 与 Web 面板：实时遥测、地图轨迹和报告。数据保存在部署者自己的服务器上。</p>
       </div>
     </div>
   </div>
   <div class="col-sm-6 col-lg-3">
     <div class="card h-100">
       <div class="card-body">
-        <h2 class="h6 card-title"><i class="fa-solid fa-microchip fa-fw me-2 text-primary" aria-hidden="true"></i>Escuta CAN</h2>
-        <p class="card-text small mb-0">Um ESP32 escuta a rede CAN do carro e manda ao celular por Bluetooth, junto com o ELM327. A placa está documentada, com <a href="/projeto/placa">modelo 3D</a>.</p>
+        <h2 class="h6 card-title"><i class="fa-solid fa-microchip fa-fw me-2 text-primary" aria-hidden="true"></i>CAN 监听</h2>
+        <p class="card-text small mb-0">ESP32 监听车辆 CAN 网络，与 ELM327 一起通过蓝牙将数据发送到手机。电路板已有完整文档和 <a href="/projeto/placa">3D 模型</a>。</p>
       </div>
     </div>
   </div>
   <div class="col-sm-6 col-lg-3">
     <div class="card h-100">
       <div class="card-body">
-        <h2 class="h6 card-title"><i class="fa-solid fa-shield-halved fa-fw me-2 text-primary" aria-hidden="true"></i>Só leitura</h2>
-        <p class="card-text small mb-0">O app só consulta: não apaga falhas nem manda comandos ao carro. A escuta CAN não transmite, por ligação do próprio hardware.</p>
+        <h2 class="h6 card-title"><i class="fa-solid fa-shield-halved fa-fw me-2 text-primary" aria-hidden="true"></i>只读</h2>
+        <p class="card-text small mb-0">应用只做查询：不会清除故障码，也不会向车辆发送命令。CAN 监听在硬件连接上即禁止发送。</p>
       </div>
     </div>
   </div>
 </div>
 
 <section class="mt-4" aria-labelledby="pinagem-title">
-  <h2 class="h5 mb-1" id="pinagem-title"><i class="fa-solid fa-plug fa-fw me-2 text-primary" aria-hidden="true"></i>Tomada OBD2</h2>
-  <p class="small text-body-secondary mb-3">A norma só fixa alguns pinos; os outros cada fabricante usa como quiser. Ao lado, o que o projeto usa no carro de referência.</p>
+  <h2 class="h5 mb-1" id="pinagem-title"><i class="fa-solid fa-plug fa-fw me-2 text-primary" aria-hidden="true"></i>OBD2 接口</h2>
+  <p class="small text-body-secondary mb-3">标准只固定了部分引脚，其余由各厂商自行使用。旁边展示本项目在参考车辆上的用法。</p>
   <div class="row g-3">
-    <div class="col-lg-6"><figure class="card h-100 mb-0 p-2"><a href="/modules/projeto/pinagem-obd2.svg" target="_blank" rel="noopener" title="Abrir em tamanho cheio"><img class="img-fluid" src="/modules/projeto/pinagem-obd2.svg" width="1000" height="1030" loading="lazy" alt="Pinagem da tomada OBD2 pela norma SAE J1962: pino 2 J1850 BUS+, 4 terra do chassi, 5 terra de sinal, 6 CAN-H, 7 linha K, 10 J1850 BUS−, 14 CAN-L, 15 linha L, 16 +12 V; e os pinos de cada protocolo."></a><figcaption class="small text-body-secondary px-2 pt-2">Pinagem da norma e os pinos de cada protocolo.</figcaption></figure></div>
-    <div class="col-lg-6"><figure class="card h-100 mb-0 p-2"><a href="/modules/projeto/pinagem-obd2-uno.svg" target="_blank" rel="noopener" title="Abrir em tamanho cheio"><img class="img-fluid" src="/modules/projeto/pinagem-obd2-uno.svg" width="1000" height="1320" loading="lazy" alt="Fiat Uno Vivace 2012/2013: pino 7 linha K da injeção, 6 e 14 CAN da carroceria a 50 kbps, 4 e 5 terra, 16 +12 V. No carro a tomada fica invertida: pino 1 embaixo, à direita. O ELM327 consulta pela linha K; a placa do ESP32 escuta o pino 14."></a><figcaption class="small text-body-secondary px-2 pt-2">Fiat Uno Vivace 2012/2013: o que tem em cada pino, a posição da tomada no carro e o que o projeto liga.</figcaption></figure></div>
+    <div class="col-lg-6"><figure class="card h-100 mb-0 p-2"><a href="/modules/projeto/pinagem-obd2.svg" target="_blank" rel="noopener" title="全尺寸打开"><img class="img-fluid" src="/modules/projeto/pinagem-obd2.svg" width="1000" height="1030" loading="lazy" alt="SAE J1962 标准 OBD2 接口引脚定义：引脚 2 J1850 BUS+，4 底盘地，5 信号地，6 CAN-H，7 K 线，10 J1850 BUS−，14 CAN-L，15 L 线，16 +12 V；以及各协议的引脚。"></a><figcaption class="small text-body-secondary px-2 pt-2">标准引脚定义及各协议使用的引脚。</figcaption></figure></div>
+    <div class="col-lg-6"><figure class="card h-100 mb-0 p-2"><a href="/modules/projeto/pinagem-obd2-uno.svg" target="_blank" rel="noopener" title="全尺寸打开"><img class="img-fluid" src="/modules/projeto/pinagem-obd2-uno.svg" width="1000" height="1320" loading="lazy" alt="Fiat Uno Vivace 2012/2013：引脚 7 为喷射系统 K 线，6 和 14 为车身 CAN（50 kbps），4 和 5 为地，16 为 +12 V。实车接口方向相反：引脚 1 位于右下。ELM327 通过 K 线查询；ESP32 板监听引脚 14。"></a><figcaption class="small text-body-secondary px-2 pt-2">Fiat Uno Vivace 2012/2013：各引脚定义、实车接口位置以及本项目的接线。</figcaption></figure></div>
   </div>
 </section>

@@ -82,7 +82,7 @@ class CanListenerTest {
         // Passivo: só comandos AT (configuração do adaptador e ATMA); nenhum pedido ao carro.
         assertTrue(bus.sent.toString(), bus.sent.all { it.startsWith("AT") })
         assertTrue(bus.sent.indexOf("ATCSM1") < bus.sent.indexOf("ATMA"))
-        assertTrue(console.any { it.startsWith("  3A5") && it.contains("variam b2") })
+        assertTrue(console.any { it.startsWith("  3A5") && it.contains("变化 b2") })
 
         val events = file.readLines().map { Json.parseToJsonElement(it).jsonObject }
         val summary = events.last { it["type"]!!.jsonPrimitive.content == "can_summary" }

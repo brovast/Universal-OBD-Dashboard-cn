@@ -9,10 +9,10 @@ function showWelcomeStep(n) {
   const steps = welcomeSteps();
   welcomeStep = Math.max(0, Math.min(steps.length - 1, n));
   steps.forEach((s, i) => { s.hidden = i !== welcomeStep; });
-  $('welcome-count').textContent = welcomeStep === 0 ? '' : `Passo ${welcomeStep} de ${steps.length - 2}`;
-  if (welcomeStep === steps.length - 1) $('welcome-count').textContent = 'Tudo certo';
+  $('welcome-count').textContent = welcomeStep === 0 ? '' : `第 ${welcomeStep} 步，共 ${steps.length - 2} 步`;
+  if (welcomeStep === steps.length - 1) $('welcome-count').textContent = '一切就绪';
   $('welcome-back').hidden = welcomeStep === 0;
-  $('welcome-next').textContent = welcomeStep === 0 ? 'Começar' : welcomeStep === steps.length - 1 ? 'Concluir' : 'Próximo';
+  $('welcome-next').textContent = welcomeStep === 0 ? '开始' : welcomeStep === steps.length - 1 ? '完成' : '下一步';
   // A escuta CAN só existe nos perfis que a têm: sem ela, o botão some
   $('welcome-can').hidden = $('can-card').hidden;
 }

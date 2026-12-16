@@ -25,7 +25,7 @@ const SENHA_VAZADA = 'uma frase que apareceu num vazamento';
 const SECRET = 'segredo-de-formulario-de-teste-com-muitos-caracteres';
 
 function collectFiles(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? collectFiles(join(dir, e.name)) : [join(dir, e.name)]));
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? collectFiles(join(dir, e.name)) : [join(dir, e.name).replaceAll('\\', '/')]));
 }
 
 describe('funções puras', () => {
@@ -154,17 +154,17 @@ describe('resumo do dispositivo', () => {
       week: u, month: u, total: u, kmPerDay30: 34, capacityL: 48, retentionDays: 90,
       chart: [{ from: Date.parse('2026-11-05T12:00:00Z'), to: Date.parse('2026-11-16T12:00:00Z'), kmPerL: 9.95, fuel: 'gasoline' }],
     });
-    assert.equal(r.current.fuel, 'Etanol');
-    assert.equal(r.current.since, 'Desde o abastecimento de 28/11, 11:42 (Etanol).');
+    assert.equal(r.current.fuel, '乙醇燃料');
+    assert.equal(r.current.since, '自 28/11, 11:42 加油以来（乙醇燃料）。');
     assert.deepEqual(r.current.km, { value: '163', unit: 'km' });
     assert.deepEqual(r.current.kmPerL, { value: '7,2', unit: 'km/l' });
     assert.deepEqual(r.current.cost, { value: 'R$ 94,20', unit: '' });
-    assert.equal(r.current.compare, 'Rendendo 74% do que a gasolina rendeu (9,7 km/l nos tanques fechados).');
-    assert.equal(r.ethanol.sub, 'estimado (tanque atual) · R$ 0,58/km');
-    assert.equal(r.gasoline.sub, '2 tanques · R$ 0,68/km');
-    assert.ok(r.verdict.startsWith('Neste carro o etanol rende 74% da gasolina (estimativa, falta fechar um tanque).'));
-    assert.ok(r.verdict.includes('o etanol compensa até R$ 4,85/L'));
-    assert.equal(r.usage[2].note, 'Viagens e tempo dirigindo: dos últimos 90 dias guardados no painel.');
+    assert.equal(r.current.compare, '达到汽油的 74%（完整油箱 9,7 km/l）。');
+    assert.equal(r.ethanol.sub, '估算（当前油箱） · R$ 0,58/km');
+    assert.equal(r.gasoline.sub, '2 个完整油箱 · R$ 0,68/km');
+    assert.ok(r.verdict.startsWith('本车乙醇燃料的续航为汽油的 74%（估算值，尚需跑完一个完整油箱）。'));
+    assert.ok(r.verdict.includes('乙醇燃料在 R$ 4,85/L 以内更划算'));
+    assert.equal(r.usage[2].note, '行程与行驶时间：面板中保存的最近 90 天数据。');
     assert.deepEqual(JSON.parse(r.data).chart, [{ label: '05/11–16/11', kmPerL: 10, fuel: 'gasoline' }]);
     assert.equal(buildResumo(null), null);
   });
@@ -221,11 +221,11 @@ describe('monitores de prontidão', () => {
     const uno = decodeReadiness(5, 97, 0);
     assert.deepEqual(uno.monitors.map((m) => m.id), ['misfire', 'components', 'catalyst', 'o2_sensor', 'o2_heater']);
     assert.equal(uno.allComplete, true);
-    assert.equal(uno.label, 'Todos completos');
+    assert.equal(uno.label, '全部完成');
     // Depois de apagar os códigos: catalisador e sonda em teste, componentes também (bit 6 do B)
     const apagado = decodeReadiness(5 | 0x40, 97, 0x21);
     assert.equal(apagado.pending, 3);
-    assert.equal(apagado.label, '3 em teste');
+    assert.equal(apagado.label, '3 项检测中');
     assert.deepEqual(apagado.monitors.filter((m) => !m.complete).map((m) => m.id), ['components', 'catalyst', 'o2_sensor']);
     // Diesel (bit 3 do B) usa a outra lista e pula os reservados
     assert.deepEqual(decodeReadiness(0x08, 0x1f, 0).monitors.map((m) => m.id), ['nmhc_catalyst', 'nox_scr', 'boost']);
@@ -257,18 +257,18 @@ describe('pré-diagnóstico do app', () => {
     const trips = [...rep(12.5, 8), ...rep(12.42, 6)].map((value, i) => ({ check: 'rest_v', at: 1000 + i * 1000, value, flagged: false, severe: false }));
     const eletrica = healthState(trips, {}, 0).subsystems.find((x) => x.id === 'electric');
     assert.equal(eletrica.level, 'WATCH');
-    assert.ok(eletrica.lines.some((l) => l.flag && l.text.endsWith(' Mudando aos poucos: o normal deste carro era 12,50 V e as últimas viagens ficam em 12,42 V.')), JSON.stringify(eletrica.lines));
+    assert.ok(eletrica.lines.some((l) => l.flag && l.text.endsWith(' 正在缓慢变化：本车正常值为 12,50 V，最近行程为 12,42 V。')), JSON.stringify(eletrica.lines));
   });
 
   test('níveis por subsistema a partir da última amostra', async () => {
     const { appHealth } = await import('../src/modules/devices/health.js');
     assert.deepEqual(appHealth({ 'health.cooling': 0, 'health.electric': 1, 'health.central': 2, rpm: 900 }), [
-      { topic: 'Central (injeção)', level: 'bad' }, { topic: 'Arrefecimento', level: 'ok' }, { topic: 'Elétrica', level: 'warn' },
+      { topic: '控制单元（喷射）', level: 'bad' }, { topic: '冷却', level: 'ok' }, { topic: '电气', level: 'warn' },
     ]);
     assert.deepEqual(appHealth(null), []);
     // fase 2: mistura, escape, sensores e embreagem entram na mesma lista
     assert.deepEqual(appHealth({ 'health.mixture': 1, 'health.clutch': 0, 'health.exhaust': 2 }), [
-      { topic: 'Mistura', level: 'warn' }, { topic: 'Escape', level: 'bad' }, { topic: 'Embreagem', level: 'ok' },
+      { topic: '混合气', level: 'warn' }, { topic: '排气', level: 'bad' }, { topic: '离合器', level: 'ok' },
     ]);
   });
 });
@@ -279,15 +279,15 @@ describe('sessões: nome do aparelho', () => {
     assert.deepEqual(describeAgent('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36'), { label: 'Chrome — Android', mobile: true });
     assert.deepEqual(describeAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'), { label: 'Safari — iPhone', mobile: true });
     assert.equal(describeAgent('Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/130.0 Safari/537.36 Edg/130.0').label, 'Edge — Windows');
-    assert.equal(describeAgent('').label, 'Aparelho não identificado');
-    assert.equal(describeAgent('curl/8.0').label, 'Navegador');
+    assert.equal(describeAgent('').label, '未识别的设备');
+    assert.equal(describeAgent('curl/8.0').label, '浏览器');
   });
   test('tempo desde o último uso', () => {
     const now = Date.parse('2026-01-01T12:00:00Z');
-    assert.equal(ago(now - 20000, now), 'agora');
-    assert.equal(ago(now - 60000, now), 'há 1 minuto');
-    assert.equal(ago(now - 5 * 3600000, now), 'há 5 horas');
-    assert.equal(ago(now - 2 * 86400000, now), 'há 2 dias');
+    assert.equal(ago(now - 20000, now), '刚刚');
+    assert.equal(ago(now - 60000, now), '1 分钟前');
+    assert.equal(ago(now - 5 * 3600000, now), '5 小时前');
+    assert.equal(ago(now - 2 * 86400000, now), '2 天前');
   });
 });
 
@@ -299,7 +299,7 @@ describe('arquivos', () => {
       let raw = readFileSync(file, 'utf8').replaceAll('{{{body}}}', '');
       // Única exceção: as notas e a ligação de cada carro, em HTML montado por shared/markdown.js, que escapa todo
       // o texto e só aceita links http(s) e imagens copiadas para o painel (test/markdown.test.js)
-      if (file.endsWith(join('veiculos', 'views', 'carro.hbs'))) raw = raw.replaceAll('{{{notasHtml}}}', '').replaceAll('{{{ligacaoHtml}}}', '');
+      if (file.endsWith('veiculos/views/carro.hbs')) raw = raw.replaceAll('{{{notasHtml}}}', '').replaceAll('{{{ligacaoHtml}}}', '');
       assert.ok(!raw.includes('{{{'), file);
     }
   });
@@ -360,7 +360,7 @@ describe('arquivos', () => {
 describe('chaves do app na tela do dispositivo (ao vivo e histórico)', () => {
   // Rótulos, grupos e formato saem do próprio live.js, sem navegador: o trecho das tabelas e as funções
   // info() e format() rodam isolados.
-  const src = readFileSync(join(HERE, '../src/modules/devices/public/live.js'), 'utf8');
+  const src = readFileSync(join(HERE, '../src/modules/devices/public/live.js'), 'utf8').replaceAll('\r\n', '\n');
   const tables = src.slice(src.indexOf('  var LABELS = {'), src.indexOf('  var deviceId ='));
   const fn = (name) => src.slice(src.indexOf(`  function ${name}(`), src.indexOf('\n  }\n', src.indexOf(`  function ${name}(`)) + 4);
   const live = runInNewContext(`${tables}\n${fn('info')}\n${fn('format')}\n({ LABELS, GROUPS, info, format })`, {});
@@ -370,16 +370,16 @@ describe('chaves do app na tela do dispositivo (ao vivo e histórico)', () => {
     return false;
   };
 
-  test('rótulos em português, perto das parecidas', () => {
+  test('rótulos em chinês, perto das parecidas', () => {
     const want = {
-      'derived.speedSource': 'Fonte da velocidade', 'derived.fuelSource': 'Fonte do consumo',
-      'derived.imuTempC': 'Temperatura do sensor', 'derived.roughnessG': 'Aspereza da rua',
-      'derived.imuCalState': 'Calibração do sensor', 'derived.veCellsPct': 'Tabela de eficiência',
-      'derived.battGainAuto': 'Fator aprendido da bateria', 'derived.estAccuracyM': 'Precisão estimada',
+      'derived.speedSource': '车速来源', 'derived.fuelSource': '油耗来源',
+      'derived.imuTempC': '传感器温度', 'derived.roughnessG': '路面粗糙度',
+      'derived.imuCalState': '传感器校准', 'derived.veCellsPct': '效率表',
+      'derived.battGainAuto': '蓄电池学习系数', 'derived.estAccuracyM': '估算精度',
     };
     for (const [id, label] of Object.entries(want)) {
       assert.equal(live.info(id)[0], label, id);
-      assert.ok(groupOf(id) && groupOf(id) !== 'Outros', id);
+      assert.ok(groupOf(id) && groupOf(id) !== '其他', id);
     }
     assert.ok(near('derived.speedSource', 'derived.speedFactor'));
     assert.ok(near('derived.estAccuracyM', 'derived.estDistanceM'));
@@ -396,17 +396,17 @@ describe('chaves do app na tela do dispositivo (ao vivo e histórico)', () => {
 
   test('códigos viram texto; números com unidade e casas certas', () => {
     assert.equal(live.format('derived.speedSource', 1), 'OBD (010D)');
-    assert.equal(live.format('derived.speedSource', 2), 'Rede CAN (painel)');
-    assert.equal(live.format('derived.fuelSource', 1), 'Injeção (rede CAN)');
-    assert.equal(live.format('derived.fuelSource', 2), 'Cálculo pelo MAP');
-    assert.equal(live.format('derived.imuCalState', 0), 'Aprendendo');
-    assert.equal(live.format('derived.imuCalState', 1), 'Pronto');
-    assert.equal(live.format('derived.imuCalState', 2), 'Recalibrando (módulo mexido)');
+    assert.equal(live.format('derived.speedSource', 2), 'CAN 网络（仪表）');
+    assert.equal(live.format('derived.fuelSource', 1), '喷射（CAN 网络）');
+    assert.equal(live.format('derived.fuelSource', 2), '按 MAP 计算');
+    assert.equal(live.format('derived.imuCalState', 0), '学习中');
+    assert.equal(live.format('derived.imuCalState', 1), '就绪');
+    assert.equal(live.format('derived.imuCalState', 2), '重新校准（模块被移动）');
     assert.equal(live.format('derived.speedSource', 7), '7', 'código desconhecido mostra o número');
-    assert.deepEqual([...live.info('derived.imuTempC')], ['Temperatura do sensor', '°C', 1]);
-    assert.deepEqual([...live.info('derived.roughnessG')], ['Aspereza da rua', 'g', 3]);
-    assert.deepEqual([...live.info('derived.veCellsPct')], ['Tabela de eficiência', '%', 0]);
-    assert.deepEqual([...live.info('derived.estAccuracyM')], ['Precisão estimada', 'm', 0]);
+    assert.deepEqual([...live.info('derived.imuTempC')], ['传感器温度', '°C', 1]);
+    assert.deepEqual([...live.info('derived.roughnessG')], ['路面粗糙度', 'g', 3]);
+    assert.deepEqual([...live.info('derived.veCellsPct')], ['效率表', '%', 0]);
+    assert.deepEqual([...live.info('derived.estAccuracyM')], ['估算精度', 'm', 0]);
     assert.equal(live.info('derived.battGainAuto')[2], 3);
     assert.equal(live.format('derived.battGainAuto', 1.2094), (1.209).toLocaleString('pt-BR', { maximumFractionDigits: 3 }));
   });
@@ -454,11 +454,11 @@ describe('exportar viagem (CSV e GPX, formato do app)', () => {
     // KML: linha com estilo (duas, pelo buraco de mais de 30 s) e marcadores de início e fim.
     const kml = tripKml({ id: 7, start: t0, end: t0 + 100250 }, pontos);
     assert.ok(kml.includes(`<kml xmlns="${KML_NS}">`));
-    assert.ok(kml.includes('<name>Viagem 23/11/2026 09:00</name>'));
-    assert.ok(kml.includes('<description>Início: 23/11/2026 09:00 · Fim: 23/11/2026 09:01 · Duração: 2 min · Distância pelo GPS: 0,1 km</description>'));
+    assert.ok(kml.includes('<name>行程 23/11/2026 09:00</name>'));
+    assert.ok(kml.includes('<description>起点：23/11/2026 09:00 · 终点：23/11/2026 09:01 · 时长：2 min · GPS 距离：0,1 km</description>'));
     assert.equal((kml.match(/<LineString>/g) ?? []).length, 2);
     assert.ok(kml.includes('<MultiGeometry><LineString><tessellate>1</tessellate><coordinates>-20,-10 -20,-10.001</coordinates>'));
-    assert.deepEqual([...kml.matchAll(/<Placemark><name>([^<]+)<\/name>/g)].map((m) => m[1]), ['Percurso', 'Início', 'Fim']);
+    assert.deepEqual([...kml.matchAll(/<Placemark><name>([^<]+)<\/name>/g)].map((m) => m[1]), ['轨迹', '起点', '终点']);
     assert.ok(kml.includes('<color>ff407a0f</color>'));
     assert.ok(!tripKml({ id: 7, start: t0, end: t0 + 2250 }, pontos.slice(0, 3)).includes('MultiGeometry'), 'um trecho só: LineString direto');
   });
@@ -507,7 +507,7 @@ describe('fluxo pelo navegador', () => {
     assert.ok(cards.length >= 1);
     const res = await web.inject({ method: 'GET', url: '/projeto/veiculos' });
     assert.equal(res.statusCode, 200);
-    assert.match(res.body, /<h1 class="h2 mb-2">Veículos<\/h1>/);
+    assert.match(res.body, /<h1 class="h2 mb-2">车辆库<\/h1>/);
     for (const c of cards) {
       assert.ok(res.body.includes(`id="carro-${c.slug}"`), c.slug);
       assert.ok(res.body.includes(`href="/projeto/veiculos/${c.slug}"`), c.slug);
@@ -522,7 +522,7 @@ describe('fluxo pelo navegador', () => {
     for (const url of ['/projeto/veiculos/nao-existe', '/projeto/veiculos/..%2F..%2Fpackage', '/projeto/veiculos/index']) {
       const res = await web.inject({ method: 'GET', url });
       assert.equal(res.statusCode, 404, url);
-      assert.match(res.body, /Ainda não há página para esse carro/, url);
+      assert.match(res.body, /尚无该车型的页面/, url);
     }
     for (const [url, destino] of [['/projeto/conferencia', '/projeto/veiculos'],
       ['/projeto/conferencia/fiat-uno-vivace-2012', '/projeto/veiculos/fiat-uno-vivace-2012#mapa'],
@@ -569,7 +569,7 @@ describe('fluxo pelo navegador', () => {
   });
 
   test('área pública do projeto abre sem login', async () => {
-    for (const [url, text] of [['/projeto', 'Universal OBD Dashboard'], ['/sobre', 'Todo mundo pode contribuir'], ['/projeto/placa', 'id="cena"']]) {
+    for (const [url, text] of [['/projeto', 'Universal OBD Dashboard'], ['/sobre', '人人皆可贡献'], ['/projeto/placa', 'id="cena"']]) {
       const res = await web.inject({ method: 'GET', url });
       assert.equal(res.statusCode, 200, url);
       assert.ok(res.body.includes(text), url);
@@ -654,7 +654,7 @@ describe('fluxo pelo navegador', () => {
     // senha que apareceu em vazamentos é recusada antes de chegar à API
     const vazada = await post('/meus-dados/senha', { _csrf: csrf, currentPassword: ADMIN.password, newPassword: SENHA_VAZADA, confirm: SENHA_VAZADA }, adminCookie);
     assert.equal(vazada.statusCode, 400);
-    assert.ok(vazada.body.includes('já apareceu em vazamentos'));
+    assert.ok(vazada.body.includes('该密码曾出现在公开数据泄露中'));
     const changed = await post('/meus-dados/senha', { _csrf: csrf, currentPassword: ADMIN.password, newPassword: 'nova frase longa do administrador', confirm: 'nova frase longa do administrador' }, adminCookie);
     assert.equal(changed.statusCode, 303);
     // Super Admin: 2FA obrigatório. Até ativar, tudo leva a Meus Dados, com o formulário já aberto.
@@ -663,7 +663,7 @@ describe('fluxo pelo navegador', () => {
     assert.equal((await web.inject({ method: 'GET', url: '/admin', headers: { cookie: adminCookie } })).headers.location, '/meus-dados#mfa');
     const mine = await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie: adminCookie } });
     assert.equal(mine.statusCode, 200);
-    assert.ok(mine.body.includes('<strong>obrigatória</strong>'));
+    assert.ok(mine.body.includes('<strong>必须</strong>'));
     assert.ok(mine.body.includes('class="collapse show" id="mfa-on"'));
     const start = await post('/meus-dados/2fa/iniciar', { _csrf: field(mine.body, '_csrf'), currentPassword: 'nova frase longa do administrador' }, adminCookie);
     assert.equal(start.headers.location, '/meus-dados/2fa');
@@ -673,16 +673,16 @@ describe('fluxo pelo navegador', () => {
     assert.equal(on.statusCode, 200);
     assert.equal((await web.inject({ method: 'GET', url: '/painel', headers: { cookie: adminCookie } })).statusCode, 200);
     const after = (await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie: adminCookie } })).body;
-    assert.ok(after.includes('não pode ser desativada') && !after.includes('action="/meus-dados/2fa/desativar"'));
+    assert.ok(after.includes('无法关闭') && !after.includes('action="/meus-dados/2fa/desativar"'));
     // Trocar o aplicativo autenticador pelas telas: senha + código atual, QR novo, confirmação.
-    assert.ok(after.includes('Trocar o aplicativo autenticador') && after.includes('action="/meus-dados/2fa/trocar"'));
+    assert.ok(after.includes('更换身份验证器应用') && after.includes('action="/meus-dados/2fa/trocar"'));
     const errado = await post('/meus-dados/2fa/trocar', { _csrf: field(after, '_csrf'), currentPassword: 'nova frase longa do administrador', code: '000000' }, adminCookie);
     assert.equal(errado.statusCode, 400);
-    assert.ok(errado.body.includes('Código incorreto') && errado.body.includes('class="collapse show" id="mfa-swap"'));
+    assert.ok(errado.body.includes('验证码不正确') && errado.body.includes('class="collapse show" id="mfa-swap"'));
     const troca = await post('/meus-dados/2fa/trocar', { _csrf: field(after, '_csrf'), currentPassword: 'nova frase longa do administrador', code: codeForStep(secret, stepAt(Date.now()) + 1) }, adminCookie);
     assert.equal(troca.headers.location, '/meus-dados/2fa');
     const novo = (await web.inject({ method: 'GET', url: '/meus-dados/2fa', headers: { cookie: adminCookie } })).body;
-    assert.ok(novo.includes('Confirmar a troca') && novo.includes('continua valendo'));
+    assert.ok(novo.includes('确认更换') && novo.includes('仍然有效'));
     const segredoNovo = novo.match(/<code class="user-select-all text-break">([A-Z2-7]+)<\/code>/)[1];
     assert.notEqual(segredoNovo, secret);
     const confirmada = await post('/meus-dados/2fa/ativar', { _csrf: field(novo, '_csrf'), code: codeForStep(segredoNovo, stepAt(Date.now())) }, adminCookie);
@@ -697,21 +697,21 @@ describe('fluxo pelo navegador', () => {
     const pede = await post('/admin/2fa-donos', { _csrf: field(paginaAdmin, '_csrf'), required: 'true' }, adminCookie, { ...browser(adminCookie), referer: `${ORIGIN}/admin?ok=signup_updated` });
     assert.equal(pede.headers.location, '/confirmar-senha?volta=%2Fadmin');
     const confirma = (await web.inject({ method: 'GET', url: pede.headers.location, headers: { cookie: adminCookie } })).body;
-    assert.ok(confirma.includes('Confirme sua senha') && confirma.includes('name="code"') && confirma.includes('name="volta" value="/admin"'));
+    assert.ok(confirma.includes('确认您的密码') && confirma.includes('name="code"') && confirma.includes('name="volta" value="/admin"'));
     const errada = await post('/confirmar-senha', { _csrf: field(confirma, '_csrf'), volta: '/admin', password: 'nova frase longa do administrador', code: '000000' }, adminCookie);
     assert.equal(errada.statusCode, 400);
-    assert.ok(errada.body.includes('Senha ou código incorretos'));
+    assert.ok(errada.body.includes('密码或验证码不正确'));
     const fora = await post('/confirmar-senha', { _csrf: field(confirma, '_csrf'), volta: '//site-mau.example/x', password: 'nova frase longa do administrador', code: codeForStep(segredoNovo, stepAt(Date.now()) + 1) }, adminCookie);
     assert.equal(fora.headers.location, '/painel?ok=reauth_ok');   // volta para fora do painel é recusada
     const libera = await post('/admin/2fa-donos', { _csrf: field(paginaAdmin, '_csrf'), required: 'false' }, adminCookie);
     assert.equal(libera.headers.location, '/admin?ok=mfa_admins_updated');
     // Ajuste dos donos de conta na Administração: liga e desliga.
     const adminPage = (await web.inject({ method: 'GET', url: '/admin', headers: { cookie: adminCookie } })).body;
-    assert.ok(adminPage.includes('2FA dos donos de conta') && adminPage.includes('Exigir dos donos de conta'));
+    assert.ok(adminPage.includes('账户所有者的 2FA') && adminPage.includes('要求账户所有者启用'));
     const toggled = await post('/admin/2fa-donos', { _csrf: field(adminPage, '_csrf'), required: 'true' }, adminCookie);
     assert.equal(toggled.headers.location, '/admin?ok=mfa_admins_updated');
     const now = (await web.inject({ method: 'GET', url: '/admin', headers: { cookie: adminCookie } })).body;
-    assert.ok(now.includes('Tornar opcional') && now.includes('2FA obrigatória para os donos de conta'));
+    assert.ok(now.includes('改为可选') && now.includes('所有 Admin（账户所有者）在使用面板前都必须开启两步验证'));
     await post('/admin/2fa-donos', { _csrf: field(now, '_csrf'), required: 'false' }, adminCookie);
   });
 
@@ -813,7 +813,7 @@ describe('fluxo pelo navegador', () => {
     assert.match(page.body, /id="fuel-title"/);
     const newCode = await post(`/dispositivos/${deviceId}/novo-codigo`, { _csrf: await csrfOf(adminCookie) }, adminCookie);
     assert.equal(newCode.statusCode, 200);
-    assert.match(newCode.body, /Novo código de pareamento/);
+    assert.match(newCode.body, /新配对码/);
     assert.match(newCode.body, /font-monospace mb-2">[A-Z0-9-]+</);
     assert.match(page.body, /data-hash="viagens"/);
     assert.match(page.body, /data-hash="falhas"/);
@@ -821,7 +821,7 @@ describe('fluxo pelo navegador', () => {
     assert.match(page.body, /src="\/static\/js\/theme\.js\?v=[0-9a-z]+"/);
     assert.match(page.body, /href="\/modules\/devices\/devices\.css\?v=[0-9a-z]+"/);
     assert.match(page.body, /src="\/vendor\/chartjs\/chart\.umd\.min\.js"/);
-    assert.match(page.body, /Nenhum abastecimento ainda/);
+    assert.match(page.body, /尚无加油记录/);
     assert.equal(page.statusCode, 200);
     // A leitura inicial fica em atributo: dentro de <script>, o escape impediria o JSON.parse.
     assert.match(page.body, /id="latest-data" hidden data-sample="[^"]*&quot;rpm&quot;/);
@@ -835,12 +835,12 @@ describe('fluxo pelo navegador', () => {
     });
     assert.equal(maint.statusCode, 200);
     const comOleo = await web.inject({ method: 'GET', url: `/dispositivos/${deviceId}`, headers: { cookie: adminCookie } });
-    assert.match(comOleo.body, /Vida do óleo/);
-    assert.match(comOleo.body, /sem dados do motor/);
-    assert.match(comOleo.body, /Óleo colocado/);
-    assert.match(comOleo.body, /Classificação API<\/dt><dd class="mb-0">SJ/);
-    assert.match(comOleo.body, /Sintético/);
-    assert.match(comOleo.body, /O manual pede 5W-30 API SL ou superior\./);
+    assert.match(comOleo.body, /机油寿命/);
+    assert.match(comOleo.body, /行程中无发动机数据/);
+    assert.match(comOleo.body, /所加机油/);
+    assert.match(comOleo.body, /API 等级<\/dt><dd class="mb-0">SJ/);
+    assert.match(comOleo.body, /全合成/);
+    assert.match(comOleo.body, /手册要求 5W-30 API SL 或以上。/);
     assert.match(comOleo.body, /src="\/modules\/devices\/maintenance\.js\?v=/);
     const hist = await web.inject({ method: 'GET', url: `/dispositivos/${deviceId}/historico?metric=rpm&hours=1`, headers: { cookie: adminCookie } });
     assert.equal(hist.json().points.length, 1);
@@ -978,7 +978,7 @@ describe('fluxo pelo navegador', () => {
     assert.equal(res.statusCode, 303);
     assert.equal(res.headers.location, '/meus-dados?erro=image_too_large');
     const shown = await web.inject({ method: 'GET', url: res.headers.location, headers: { cookie: adminCookie } });
-    assert.match(shown.body, /passa de 5 MB/);
+    assert.match(shown.body, /照片超过 5 MB/);
     const injected = await web.inject({ method: 'GET', url: `/meus-dados?erro=${encodeURIComponent('<script>x</script>')}&aviso=${encodeURIComponent('<b>x</b>')}`, headers: { cookie: adminCookie } });
     assert.ok(!injected.body.includes('<script>x') && !injected.body.includes('<b>x</b>'));
   });
@@ -1017,10 +1017,10 @@ describe('fluxo pelo navegador', () => {
     const csrf = await csrfOf(adminCookie);
     const superPage = await web.inject({ method: 'GET', url: '/admin', headers: { cookie: adminCookie } });
     assert.match(superPage.body, /name="accountId"/);
-    assert.match(superPage.body, /Auditoria recente/);
+    assert.match(superPage.body, /最近审计/);
     const semConta = await post('/admin/usuarios', { _csrf: csrf, username: 'semconta', role: 'user', accountId: '' }, adminCookie);
     assert.equal(semConta.statusCode, 400);
-    assert.match(semConta.body, /Escolha a conta/);
+    assert.match(semConta.body, /请选择要关联用户的账户/);
 
     const madeAdmin = await post('/admin/usuarios', { _csrf: csrf, username: 'contadono', role: 'admin' }, adminCookie);
     const donoCookie = await enter('contadono', senhaDe(madeAdmin.body), 'uma frase longa para esta conta');
@@ -1030,12 +1030,12 @@ describe('fluxo pelo navegador', () => {
     const donoPage = await web.inject({ method: 'GET', url: '/admin', headers: { cookie: donoCookie } });
     assert.equal(donoPage.statusCode, 200);
     assert.ok(!donoPage.body.includes('name="accountId"'));
-    assert.ok(!donoPage.body.includes('Auditoria recente'));
-    assert.ok(!donoPage.body.includes('Cadastro público'));
+    assert.ok(!donoPage.body.includes('最近审计'));
+    assert.ok(!donoPage.body.includes('公开注册'));
     // Notas do projeto: públicas, como o resto da área do projeto; o endereço antigo redireciona
     const notas = await web.inject({ method: 'GET', url: '/projeto/notas' });
     assert.equal(notas.statusCode, 200);
-    assert.match(notas.body, /Notas do projeto/);
+    assert.match(notas.body, /项目动态/);
     assert.match(notas.body, /\/modules\/notas\/fluxo\.svg/);
     assert.match(superPage.body, /href="\/projeto\/notas"/);
     assert.match(donoPage.body, /href="\/projeto\/notas"/);
@@ -1052,7 +1052,7 @@ describe('fluxo pelo navegador', () => {
     assert.ok(!denied.body.includes('href="/admin"'));
     const panel = await web.inject({ method: 'GET', url: '/painel', headers: { cookie } });
     assert.ok(!panel.body.includes('action="/dispositivos"'));
-    assert.ok(!panel.body.includes('Revogar'));
+    assert.ok(!panel.body.includes('吊销'));
     const conta = await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie } });
     assert.ok(!conta.body.includes('action="/meus-dados/excluir"'));
   });
@@ -1074,7 +1074,7 @@ describe('fluxo pelo navegador', () => {
 
     // Conta de mecânico: o dono marca os veículos e o prazo
     const admin = await web.inject({ method: 'GET', url: '/admin', headers: { cookie: dono } });
-    assert.match(admin.body, /<option value="mechanic">Mecânico \(oficina\)<\/option>/);
+    assert.match(admin.body, /<option value="mechanic">维修工（维修厂）<\/option>/);
     assert.match(admin.body, new RegExp(`name="deviceIds" value="${carro.id}"`));
     const feito = await post('/admin/usuarios', { _csrf: field(admin.body, '_csrf'), username: 'mecoficina', role: 'mechanic', deviceIds: carro.id, accessDays: '30' }, dono);
     assert.equal(feito.statusCode, 200);
@@ -1082,19 +1082,19 @@ describe('fluxo pelo navegador', () => {
     const painel = await web.inject({ method: 'GET', url: '/painel', headers: { cookie: mec } });
     assert.ok(painel.body.includes(`/dispositivos/${carro.id}`));
     assert.ok(!painel.body.includes(`/dispositivos/${outro.id}`));
-    assert.match(painel.body, /Mecânico/);
-    assert.match(painel.body, /Acesso até/);
+    assert.match(painel.body, /维修工/);
+    assert.match(painel.body, /访问期限至/);
     const visto = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}`, headers: { cookie: mec } });
     assert.equal(visto.statusCode, 200);
     assert.ok(!visto.body.includes('id="pane-route"'));
-    assert.match(visto.body, /não é compartilhada com a oficina/);
+    assert.match(visto.body, /不会与维修厂共享/);
     assert.ok(!visto.body.includes('id="oficina"'));
     assert.equal((await web.inject({ method: 'GET', url: `/dispositivos/${outro.id}`, headers: { cookie: mec } })).statusCode, 404);
     assert.equal((await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}/ficha`, headers: { cookie: mec } })).statusCode, 200);
     assert.equal((await web.inject({ method: 'GET', url: `/dispositivos/${outro.id}/ficha`, headers: { cookie: mec } })).statusCode, 404);
     assert.equal((await web.inject({ method: 'GET', url: '/admin', headers: { cookie: mec } })).statusCode, 403);
     const lista = await web.inject({ method: 'GET', url: '/admin', headers: { cookie: dono } });
-    assert.match(lista.body, /Mecânicos: veículos e prazo/);
+    assert.match(lista.body, /维修工：车辆与期限/);
 
     // Link temporário: aparece uma vez, abre sem login e cai quando o dono cancela
     const doDono = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}`, headers: { cookie: dono } });
@@ -1111,13 +1111,13 @@ describe('fluxo pelo navegador', () => {
     const pelaOficina = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}`, headers: { cookie: oficina } });
     assert.equal(pelaOficina.statusCode, 200);
     assert.ok(!pelaOficina.body.includes('id="pane-route"'));
-    assert.match(pelaOficina.body, /Oficina \(link\)/);
+    assert.match(pelaOficina.body, /维修厂（链接）/);
     assert.ok(!pelaOficina.body.includes('href="/meus-dados"'));
     const conta = await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie: oficina } });
     assert.equal(conta.headers.location, '/painel');
     const invalido = await web.inject({ method: 'GET', url: `/oficina/${'x'.repeat(43)}` });
     assert.equal(invalido.statusCode, 404);
-    assert.match(invalido.body, /venceu, foi cancelado/);
+    assert.match(invalido.body, /已过期、已取消或不存在/);
     const comLink = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}#oficina`, headers: { cookie: dono } });
     const acao = /action="(\/dispositivos\/[^"]+\/oficina\/[0-9a-f-]+\/cancelar)"/.exec(comLink.body)[1];
     const cancelado = await post(acao, { _csrf: field(comLink.body, '_csrf') }, dono);
@@ -1148,22 +1148,22 @@ describe('fluxo pelo navegador', () => {
     ]);
     const pagina = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}/viagens/8`, headers: { cookie: dono } });
     assert.equal(pagina.statusCode, 200);
-    assert.match(pagina.body, /Direção econômica/);
+    assert.match(pagina.body, /经济驾驶/);
     assert.match(pagina.body, />72<\/span><small class="text-body-secondary">\/100/);
     // Motivos pelo maior desconto, com os nomes do app
-    const motivos = [...pagina.body.matchAll(/data-label="Motivo">([^<]+)</g)].map((m) => m[1]);
-    assert.deepEqual(motivos, ['Acelerações fortes', 'Eventos bruscos', 'Parado com o motor ligado']);
+    const motivos = [...pagina.body.matchAll(/data-label="原因">([^<]+)</g)].map((m) => m[1]);
+    assert.deepEqual(motivos, ['急加速', '剧烈事件', '怠速停留']);
     assert.match(pagina.body, /RPA 0,25 m\/s²/);
-    assert.match(pagina.body, /Frenagem brusca/);
+    assert.match(pagina.body, /急刹车/);
     assert.match(pagina.body, /0,46 g/);
-    assert.match(pagina.body, /100 a 0 km\/h/);
+    assert.match(pagina.body, /100 至 0 km\/h/);
     assert.match(pagina.body, /46 m/);
     assert.match(pagina.body, /id="route-color"/);
     assert.match(pagina.body, /id="route-events-legend"/);
     assert.ok(!/<script>/i.test(pagina.body) && !/style="/i.test(pagina.body), 'sem script nem estilo embutido');
     const veiculo = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}`, headers: { cookie: dono } });
     assert.match(veiculo.body, /id="performance-title"/);
-    assert.match(veiculo.body, /0 a 100 km\/h<\/td><td data-label="Melhor" class="text-end">15,2 s/);
+    assert.match(veiculo.body, /0 至 100 km\/h<\/td><td data-label="最佳" class="text-end">15,2 s/);
     assert.ok(veiculo.body.includes(`href="/dispositivos/${carro.id}/viagens/8"`));
   });
 
@@ -1185,7 +1185,7 @@ describe('fluxo pelo navegador', () => {
     })));
     const pagina = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}/viagens/5`, headers: { cookie: dono } });
     assert.equal(pagina.statusCode, 200);
-    assert.match(pagina.body, /Viagem 5/);
+    assert.match(pagina.body, /行程 5/);
     assert.match(pagina.body, /data-trip="5"/);
     assert.match(pagina.body, /data-dtc-describe="P0301"/);
     assert.match(pagina.body, /viagens\/5\/gpx/);
@@ -1226,8 +1226,8 @@ describe('fluxo pelo navegador', () => {
     assert.match(kml.headers['content-type'], /^application\/vnd\.google-earth\.kml\+xml/);
     assert.match(kml.headers['content-disposition'], /filename="viagem_5_\d{8}-\d{4}\.kml"/);
     assert.match(kml.body, /<LineString><tessellate>1<\/tessellate><coordinates>-20,-10 -20,-10\.001 -20,-10\.002 -20,-10\.003 -20,-10\.004<\/coordinates><\/LineString>/);
-    assert.match(kml.body, /<Placemark><name>Início<\/name>.*<coordinates>-20,-10<\/coordinates>/);
-    assert.match(kml.body, /<Placemark><name>Fim<\/name>.*<coordinates>-20,-10\.004<\/coordinates>/);
+    assert.match(kml.body, /<Placemark><name>起点<\/name>.*<coordinates>-20,-10<\/coordinates>/);
+    assert.match(kml.body, /<Placemark><name>终点<\/name>.*<coordinates>-20,-10\.004<\/coordinates>/);
     assert.equal((await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}/viagens/5/xls`, headers: { cookie: dono } })).statusCode, 404);
 
     // Super Admin numa conta alheia: a viagem abre, mas sem mapa, sem GPX e sem posição no CSV
@@ -1247,34 +1247,34 @@ describe('fluxo pelo navegador', () => {
     assert.ok(lista.body.includes(`href="/dispositivos/${carro.id}/ficha"`));
     const ficha = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}/ficha`, headers: { cookie: dono } });
     assert.equal(ficha.statusCode, 200);
-    assert.match(ficha.body, /Ficha do veículo para a oficina/);
+    assert.match(ficha.body, /维修厂车辆档案/);
     assert.match(ficha.body, /data-dtc-describe="P0301"/);
     assert.match(ficha.body, /id="ficha-imprimir"/);
     assert.match(ficha.body, /\/modules\/devices\/ficha\.css/);
-    assert.match(ficha.body, /Rotação<\/td><td class="text-end">1\.5\d\d RPM/);
+    assert.match(ficha.body, /转速<\/td><td class="text-end">1\.5\d\d RPM/);
     assert.ok(!/route|latitude|-10\.00/.test(ficha.body.replace(/<script[^]*?<\/script>/g, '')), 'sem localização');
     assert.equal((await web.inject({ method: 'GET', url: '/modules/devices/ficha.js' })).statusCode, 200);
-    assert.match(ficha.body, /Ainda sem leitura dos monitores/);
+    assert.match(ficha.body, /尚无监测项读数/);
     // Monitores de prontidão (0101): os bytes da última leitura, decodificados com os nomes do app (Falhas e ficha)
     await send(apiCtx.app, carro.deviceToken, [sample(9001, { ts: agora - 2000, tripId: 5,
       metrics: { rpm: 900, readiness_b: 5 | 0x40, readiness_c: 97, readiness_d: 0x01 } })]);
     const falhas = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}`, headers: { cookie: dono } });
-    assert.match(falhas.body, /Monitores de prontidão/);
-    assert.match(falhas.body, /<span class="badge text-bg-warning">2 em teste<\/span>/);
-    assert.match(falhas.body, /fa-hourglass-half me-1" aria-hidden="true"><\/i>Catalisador/);
-    assert.match(falhas.body, /fa-check me-1" aria-hidden="true"><\/i>Sonda lambda/);
+    assert.match(falhas.body, /就绪监测项/);
+    assert.match(falhas.body, /<span class="badge text-bg-warning">2 项检测中<\/span>/);
+    assert.match(falhas.body, /fa-hourglass-half me-1" aria-hidden="true"><\/i>催化器/);
+    assert.match(falhas.body, /fa-check me-1" aria-hidden="true"><\/i>氧传感器/);
     const fichaProntidao = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}/ficha`, headers: { cookie: dono } });
-    assert.match(fichaProntidao.body, /Componentes: em teste · Catalisador: em teste · Sonda lambda: completo/);
+    assert.match(fichaProntidao.body, /组件：检测中 · 催化器：检测中 · 氧传感器：已完成/);
     // Pré-diagnóstico: as observações da viagem, numa amostra só, decididas no painel com as regras do app
     await send(apiCtx.app, carro.deviceToken, [sample(6, { ts: agora - 1000, tripId: 5,
       metrics: { rpm: 900, 'ht.trip': 5, 'ht.at': agora - 1000, 'hv.overheat': 108, 'hf.overheat': 2, 'hv.charging': 14.1 } })]);
     await rollupHealthTrips(apiCtx.pool, 5);
     const saude = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}`, headers: { cookie: dono } });
-    assert.match(saude.body, /Pré-diagnóstico do app/);
-    assert.match(saude.body, /Chegou a 108 °C e passou um tempo acima da 2ª velocidade da ventoinha/);
-    assert.match(saude.body, /health-bad"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"><\/i> Verificar<\/span> <strong>Arrefecimento/);
+    assert.match(saude.body, /应用预诊断/);
+    assert.match(saude.body, /达到 108 °C，并在风扇二挡温度以上持续了一段时间/);
+    assert.match(saude.body, /health-bad"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"><\/i> 需检查<\/span> <strong>冷却/);
     const fichaSaude = await web.inject({ method: 'GET', url: `/dispositivos/${carro.id}/ficha`, headers: { cookie: dono } });
-    assert.match(fichaSaude.body, /Verificar<\/span> Arrefecimento/);
+    assert.match(fichaSaude.body, /需检查<\/span> 冷却/);
   });
 
   test('zona de privacidade e "Baixar meus dados" pelo navegador', async () => {
@@ -1294,7 +1294,7 @@ describe('fluxo pelo navegador', () => {
     const viagem = `/dispositivos/${carro.id}/viagens/7`;
     const pagina = await web.inject({ method: 'GET', url: viagem, headers: { cookie: dono } });
     assert.match(pagina.body, /id="zone-from-trip"/);
-    assert.match(pagina.body, /Usar o início desta viagem/);
+    assert.match(pagina.body, /使用本次行程起点/);
     // Super Admin vendo a conta alheia: sem o formulário
     assert.ok(!(await web.inject({ method: 'GET', url: viagem, headers: { cookie: adminCookie } })).body.includes('zone-from-trip'));
     const gpxAntes = (await web.inject({ method: 'GET', url: `${viagem}/gpx`, headers: { cookie: dono } })).body;
@@ -1320,7 +1320,7 @@ describe('fluxo pelo navegador', () => {
     const c2 = await csrfOf(dono, '/meus-dados');
     const errado = await post('/meus-dados/zona-de-privacidade', { _csrf: c2, name: 'Trabalho', center: 'perto de casa', radiusM: '500' }, dono);
     assert.equal(errado.statusCode, 400);
-    assert.match(errado.body, /latitude e longitude separadas por vírgula/);
+    assert.match(errado.body, /请以逗号分隔的纬度和经度填写中心点/);
     const certo = await post('/meus-dados/zona-de-privacidade', { _csrf: c2, name: 'Trabalho', center: '-10.5, -20.5', radiusM: '500' }, dono);
     assert.equal(certo.statusCode, 303);
     assert.match((await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie: dono } })).body, /Trabalho/);
@@ -1338,13 +1338,13 @@ describe('fluxo pelo navegador', () => {
     assert.equal(horario.statusCode, 303);
     assert.match(horario.headers.location, /ok=alert_quiet_saved#areas-aviso$/);
     avisos = (await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie: dono } })).body;
-    assert.match(avisos, /Agora: das <span class="font-telemetry">22:00<\/span> às <span class="font-telemetry">05:00<\/span>/);
-    assert.match(avisos, /Possível batida|Impacto: pancada forte/);
+    assert.match(avisos, /当前：<span class="font-telemetry">22:00<\/span> 至 <span class="font-telemetry">05:00<\/span>/);
+    assert.match(avisos, /撞击：强烈冲击后停车（可能发生碰撞）/);
     assert.equal((await post('/meus-dados/horario-de-aviso', { _csrf: c2, from: '22:00', to: '22:00' }, dono)).statusCode, 400);
     assert.equal((await post('/meus-dados/horario-de-aviso', { _csrf: c2, off: '1' }, dono)).statusCode, 303);
     assert.equal((await post('/meus-dados/areas-de-aviso/0/remover', { _csrf: c2 }, dono)).statusCode, 303);
     avisos = (await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie: dono } })).body;
-    assert.match(avisos, /Agora: desligado/);
+    assert.match(avisos, /当前：已关闭/);
     assert.ok(!avisos.includes('>Cidade<'));
 
     // Baixar meus dados: arquivo .json.gz direto da API, completo
@@ -1362,7 +1362,7 @@ describe('fluxo pelo navegador', () => {
   test('página Mapas: sem o serviço configurado avisa, sem quebrar; item ativo no menu', async () => {
     const page = await web.inject({ method: 'GET', url: '/admin/mapas', headers: { cookie: adminCookie } });
     assert.equal(page.statusCode, 200);
-    assert.match(page.body, /MAPAS_URL vazio/);
+    assert.match(page.body, /MAPAS_URL 为空/);
     assert.match(page.body, /href="\/admin\/mapas"[^>]*class="active"/);
     assert.match(page.body, /src="\/modules\/admin\/mapas\.js[^"]*"/);
     assert.equal((await web.inject({ method: 'GET', url: '/admin/mapas/catalogo.json', headers: { cookie: adminCookie } })).statusCode, 503);
@@ -1406,7 +1406,7 @@ describe('fluxo pelo navegador', () => {
     assert.match(setup.body, /src="\/static\/js\/otp\.js(\?v=[0-9a-z]+)?"/);
     const secret = /user-select-all text-break">([A-Z2-7]+)</.exec(setup.body)[1];
     const on = await post('/meus-dados/2fa/ativar', { _csrf: c, code: codeForStep(secret, stepAt(Date.now())) }, cookie);
-    assert.match(on.body, /Códigos de recuperação/);
+    assert.match(on.body, /恢复代码/);
     const first = await signIn('comcodigo', PW);
     assert.equal(first.headers.location, '/login/verificacao');
     const raw = first.headers['set-cookie'];
@@ -1475,14 +1475,14 @@ describe('fluxo pelo navegador', () => {
     assert.match(page.body, /href="\/esqueci-senha"/);
     const form = await web.inject({ method: 'GET', url: '/esqueci-senha' });
     const sent = await post('/esqueci-senha', { email: 'ninguem@exemplo.test', formToken: field(form.body, 'formToken') });
-    assert.match(sent.body, /Se houver uma conta/);
+    assert.match(sent.body, /如果存在使用该邮箱的账户/);
     const bot = await post('/esqueci-senha', { email: 'a@exemplo.test', website: 'x', formToken: field(form.body, 'formToken') });
-    assert.match(bot.body, /Se houver uma conta/);
+    assert.match(bot.body, /如果存在使用该邮箱的账户/);
     const open = await web.inject({ method: 'GET', url: '/redefinir-senha?token=token-de-teste-1234567890123' });
     assert.match(open.body, /name="newPassword"/);
     const dead = await post('/redefinir-senha', { token: 'token-de-teste-1234567890123', newPassword: 'uma frase longa qualquer', confirm: 'uma frase longa qualquer' });
     assert.equal(dead.statusCode, 400);
-    assert.match(dead.body, /inválido ou já venceu/);
+    assert.match(dead.body, /无效或已过期/);
   });
 
   test('sessões e modo suporte: faixa visível, cartões pessoais ocultos e retorno', async () => {
@@ -1490,15 +1490,15 @@ describe('fluxo pelo navegador', () => {
     const old = await web.inject({ method: 'GET', url: '/conta/sessoes?ok=1', headers: { cookie: adminCookie } });
     assert.equal(old.statusCode, 301);
     assert.equal(old.headers.location, '/meus-dados/sessoes?ok=1');
-    assert.match(list.body, /Sessão atual/);
-    assert.match(list.body, /Expira /);
+    assert.match(list.body, /当前会话/);
+    assert.match(list.body, /到期于 /);
     const admin = await web.inject({ method: 'GET', url: '/admin', headers: { cookie: adminCookie } });
     const target = /action="(\/admin\/usuarios\/[0-9a-f-]+\/personificar)"/.exec(admin.body)[1];
     const started = await post(target, { _csrf: field(admin.body, '_csrf') }, adminCookie);
     assert.equal(started.statusCode, 303);
     const support = cookieOf(started);
     const account = await web.inject({ method: 'GET', url: '/meus-dados', headers: { cookie: support } });
-    assert.match(account.body, /Modo suporte/);
+    assert.match(account.body, /支持模式/);
     assert.ok(!account.body.includes('action="/meus-dados/email"'));
     assert.ok(!account.body.includes('action="/meus-dados/excluir"'));
     const back = await post('/meus-dados/personificacao/sair', { _csrf: field(account.body, '_csrf') }, support);
@@ -1529,12 +1529,12 @@ describe('fluxo pelo navegador', () => {
       await apiCtx.pool.query("INSERT INTO users (username, password_hash, role) VALUES ($1, 'x', 'admin') ON CONFLICT DO NOTHING", [`lote-${i}`]);
     }
     const page = await web.inject({ method: 'GET', url: '/admin?auditoria=1&ok=user_updated', headers: { cookie: adminCookie } });
-    assert.match(page.body, /aria-label="Páginas de usuários"/);
-    assert.match(page.body, /1 a 25 de \d+/);
+    assert.match(page.body, /aria-label="用户分页"/);
+    assert.match(page.body, /第 1–25 条，共 \d+ 条/);
     assert.match(page.body, /href="\/admin\?auditoria&#x3D;1&amp;usuarios&#x3D;2"/);
-    assert.match(page.body, /data-message="Usuário atualizado\."/);
+    assert.match(page.body, /data-message="用户已更新。"/);
     const second = await web.inject({ method: 'GET', url: '/admin?usuarios=2', headers: { cookie: adminCookie } });
-    assert.match(second.body, /26 a \d+ de \d+/);
+    assert.match(second.body, /第 26–\d+ 条，共 \d+ 条/);
     const strange = await web.inject({ method: 'GET', url: "/admin?usuarios=1'%20OR%201=1", headers: { cookie: adminCookie } });
     assert.equal(strange.statusCode, 200);
     const unknown = await web.inject({ method: 'GET', url: `/admin?ok=${encodeURIComponent('<script>x</script>')}`, headers: { cookie: adminCookie } });
@@ -1545,7 +1545,7 @@ describe('fluxo pelo navegador', () => {
     const csrf = await csrfOf(adminCookie);
     await post('/dispositivos', { name: 'Confirmar "aspas"', _csrf: csrf }, adminCookie);
     const panel = await web.inject({ method: 'GET', url: '/painel', headers: { cookie: adminCookie } });
-    assert.match(panel.body, /data-confirm="Apagar Confirmar &quot;aspas&quot; e toda/);
+    assert.match(panel.body, /data-confirm="删除 Confirmar &quot;aspas&quot; 及其全部遥测数据？/);
     assert.match(panel.body, /id="confirm-modal"/);
   });
 
@@ -1575,7 +1575,7 @@ describe('saúde do carro', () => {
 
   test('tudo normal com dias suficientes', () => {
     const f = healthFindings(Array.from({ length: 10 }, (_, i) => dia(i)));
-    for (const t of ['Mistura', 'Bateria', 'Alternador', 'Arrefecimento', 'Catalisador']) assert.deepEqual(nivel(f, t), ['ok'], t);
+    for (const t of ['混合气', '蓄电池', '发电机', '冷却', '催化器']) assert.deepEqual(nivel(f, t), ['ok'], t);
   });
 
   test('pouca coisa vira silêncio, não alarme', () => {
@@ -1588,31 +1588,31 @@ describe('saúde do carro', () => {
     const f = healthFindings(Array.from({ length: 5 }, (_, i) => dia(i, {
       stftWarmAvg: 16, voltsOffAvg: 11.9, voltsRunningAvg: 13, coolantMax: 106, lambdaPostSd: 0.3, milOn: i === 4,
     })));
-    assert.deepEqual(nivel(f, 'Mistura'), ['warn']);
-    assert.deepEqual(nivel(f, 'Bateria'), ['warn']);
-    assert.deepEqual(nivel(f, 'Alternador'), ['warn']);
-    assert.deepEqual(nivel(f, 'Arrefecimento'), ['bad']);
-    assert.deepEqual(nivel(f, 'Catalisador'), ['info']);
-    assert.deepEqual(nivel(f, 'Injeção'), ['bad']);
+    assert.deepEqual(nivel(f, '混合气'), ['warn']);
+    assert.deepEqual(nivel(f, '蓄电池'), ['warn']);
+    assert.deepEqual(nivel(f, '发电机'), ['warn']);
+    assert.deepEqual(nivel(f, '冷却'), ['bad']);
+    assert.deepEqual(nivel(f, '催化器'), ['info']);
+    assert.deepEqual(nivel(f, '喷射'), ['bad']);
   });
 
   test('achados diários não contradizem o app: mesmos limites e a temperatura do perfil', () => {
     // 11 % de correção e 12,1 V já davam aviso aqui e eram normais no app; agora não
     const f = healthFindings(Array.from({ length: 5 }, (_, i) => dia(i, { stftWarmAvg: 11, voltsOffAvg: 12.1, voltsRunningAvg: 14.85, coolantMax: 108 })),
       { 'dash.criticalC': 110, 'dash.fan2C': 103 });
-    assert.deepEqual(nivel(f, 'Mistura'), ['ok']);
-    assert.deepEqual(nivel(f, 'Bateria'), ['ok']);
-    assert.deepEqual(nivel(f, 'Alternador'), ['ok']);
-    assert.deepEqual(nivel(f, 'Arrefecimento'), ['ok']);
+    assert.deepEqual(nivel(f, '混合气'), ['ok']);
+    assert.deepEqual(nivel(f, '蓄电池'), ['ok']);
+    assert.deepEqual(nivel(f, '发电机'), ['ok']);
+    assert.deepEqual(nivel(f, '冷却'), ['ok']);
     // Um dia solto muito fora não vira aviso: vale a mediana
     const solto = healthFindings([dia(0, { stftWarmAvg: 30 }), dia(1), dia(2), dia(3), dia(4)]);
-    assert.deepEqual(nivel(solto, 'Mistura'), ['ok']);
-    assert.deepEqual(nivel(healthFindings(Array.from({ length: 5 }, (_, i) => dia(i, { voltsRunningAvg: 15.6 }))), 'Alternador'), ['bad']);
+    assert.deepEqual(nivel(solto, '混合气'), ['ok']);
+    assert.deepEqual(nivel(healthFindings(Array.from({ length: 5 }, (_, i) => dia(i, { voltsRunningAvg: 15.6 }))), '发电机'), ['bad']);
   });
 
   test('mudança da correção em relação às semanas anteriores', () => {
     const days = [...Array.from({ length: 10 }, (_, i) => dia(i, { stftWarmAvg: -2 })), ...Array.from({ length: 14 }, (_, i) => dia(i + 10, { stftWarmAvg: 4 }))];
-    assert.deepEqual(nivel(healthFindings(days), 'Mistura'), ['ok', 'info']);
+    assert.deepEqual(nivel(healthFindings(days), '混合气'), ['ok', 'info']);
   });
 
   test('regras iguais às do app: a cópia do painel bate com o arquivo do app', () => {
@@ -1668,13 +1668,13 @@ describe('saúde do carro', () => {
     assert.equal(subs.find((x) => x.id === 'central').level, 'OK');
     assert.equal(decideHealth(trips, { electric: 2500 }).find((x) => x.id === 'electric').level, 'OK');
     const st = healthState(trips, {}, 2);
-    assert.equal(st.label, 'Verificar');
+    assert.equal(st.label, '需检查');
     const ele = st.subsystems.find((x) => x.id === 'electric');
-    assert.equal(ele.name, 'Elétrica');
-    assert.equal(ele.label, 'Atenção');
-    assert.match(ele.lines[0].text, /^13,00 V acima de 1\.500 rpm: o alternador pode não estar carregando bem .* Fora do normal em 3 das últimas 3 viagens\.$/);
-    assert.ok(ele.lines.some((l) => l.text.startsWith('A bateria lida pelo ESP32 ficou 1,8 V abaixo')));
-    assert.equal(ele.lines[1].text, 'Tensão em repouso: precisa do divisor da bateria no ESP32.');
+    assert.equal(ele.name, '电气');
+    assert.equal(ele.label, '注意');
+    assert.match(ele.lines[0].text, /^13,00 V（1\.500 rpm 以上）：发电机可能发电不足（正常为 13,5 至 14,7 V）。 最近 3 次行程中有 3 次超出正常范围。$/);
+    assert.ok(ele.lines.some((l) => l.text.startsWith('上次行程中 ESP32 读取的蓄电池电压比车载电网低 1,8 V')));
+    assert.equal(ele.lines[1].text, '静置电压：需要 ESP32 上的蓄电池分压电路。');
     assert.deepEqual(stateSummary(st).map((x) => x.level), ['bad', 'ok', 'warn']);
     assert.equal(healthState([], {}), null);
   });
@@ -1687,9 +1687,9 @@ describe('saúde do carro', () => {
       ...linhas('charging', [100, 90, 80], 14.1), ...linhas('charging', [10, 5, 1], 14.0)];
     const f = wearFindings(wear, [], {}, now);
     assert.equal(f.length, 1);
-    assert.equal(f[0].topic, 'Desgaste lento');
+    assert.equal(f[0].topic, '缓慢劣化');
     assert.equal(f[0].level, 'warn');
-    assert.match(f[0].text, /^Bateria em repouso \(ESP32\) caiu de 12,55 para 12,30 V/);
+    assert.match(f[0].text, /^静置蓄电池电压（ESP32）从 12,55 V 降至 12,30 V/);
     // Pouco dado num dos períodos: não fala
     assert.deepEqual(wearFindings(linhas('rest_v', [20, 10], 12.3), [], {}, now), []);
     // Parte zerada depois do período antigo: não compara com o que veio antes
@@ -1698,7 +1698,7 @@ describe('saúde do carro', () => {
     assert.deepEqual(wearFindings(linhas('charging', [100, 90, 80, 10, 5, 1], 14.1), [], {}, now).map((x) => x.level), ['ok']);
     // Sem o ESP32: a bateria pelo OBD, do resumo diário
     const dias = [100, 90, 80, 10, 5, 1].map((a) => ({ day: dia(a), voltsOffAvg: a > 50 ? 12.6 : 12.35 }));
-    assert.match(wearFindings([], dias, {}, now)[0].text, /^A bateria com o motor desligado \(pelo OBD\) caiu de 12,60 para 12,35 V/);
+    assert.match(wearFindings([], dias, {}, now)[0].text, /^发动机熄火时蓄电池电压（OBD 读取）从 12,60 V 降至 12,35 V/);
   });
 
   test('gráficos e tabela', () => {
@@ -1718,11 +1718,11 @@ describe('manutenção no painel', () => {
       { id: 2, name: 'Fluido de freio', notes: null, records: [],
         status: { level: 'DUE', nextKm: null, remainingKm: null, nextAt: Date.UTC(2026, 9, 1, 15), remainingDays: -12 } },
     ], totalCost: 230, due: 1, soon: 1, odometerKm: 189600 });
-    assert.equal(m.items[0].when, 'faltam 400 km (aos 190.000 km)');
-    assert.equal(m.items[0].label, 'Perto de vencer');
+    assert.equal(m.items[0].when, '还剩 400 km（190.000 km）');
+    assert.equal(m.items[0].label, '即将到期');
     assert.equal(m.items[0].last, '01/10/2026 · 183.000 km');
     assert.equal(m.items[0].spent, 230);
-    assert.equal(m.items[1].when, 'vencido há 12 dias');
+    assert.equal(m.items[1].when, '已逾期 12 天');
     assert.equal(m.items[1].tone, 'bad');
     assert.equal(m.items[1].last, null);
   });
@@ -1734,15 +1734,15 @@ describe('manutenção no painel', () => {
     const o = oilItem({ lifePct: 54.2, usedKm: 4580, realKm: 3000, factor: 1.6, intervalKm: 10000, intervalMonths: 12, base: 'semissintetico', viscosity: '20W-50', api: 'SN', specOk: false }, 'SOON');
     assert.equal(o.pct, 54);
     assert.equal(o.barTone, 'warning');
-    assert.equal(o.factorLabel, 'Uso severo');
-    assert.equal(o.base, 'Semissintético');
+    assert.equal(o.factorLabel, '严苛工况');
+    assert.equal(o.base, '半合成');
     assert.equal(o.specOk, false);
-    assert.equal(o.specText, 'O manual pede 5W-30 ou 10W-30 API SL ou superior.');
+    assert.equal(o.specText, '手册要求 5W-30 或 10W-30 API SL 或以上。');
     const sem = oilItem({ lifePct: null, usedKm: null, realKm: null, factor: null, intervalKm: 5000, intervalMonths: 6, base: 'mineral', viscosity: null, api: null, specOk: true });
     assert.equal(sem.hasLife, false);
     assert.equal(sem.factorLabel, null);
     assert.equal(sem.barTone, 'success');
-    assert.equal(oilItem({ lifePct: 99, usedKm: 10, realKm: 10, factor: 1, intervalKm: 10000, intervalMonths: 12, base: null, viscosity: null, api: null, specOk: true }).factorLabel, 'Uso normal');
+    assert.equal(oilItem({ lifePct: 99, usedKm: 10, realKm: 10, factor: 1, intervalKm: 10000, intervalMonths: 12, base: null, viscosity: null, api: null, specOk: true }).factorLabel, '正常工况');
     // Item comum (sem oil na situação): nada da vida do óleo
     const comum = buildMaintenance({ items: [{ id: 2, name: 'Velas', notes: null, records: [], status: { level: 'OK', nextKm: null, remainingKm: null, nextAt: null, remainingDays: null } }], totalCost: 0, due: 0, soon: 0, odometerKm: null });
     assert.equal(comum.items[0].oil, null);
@@ -1756,7 +1756,7 @@ describe('manutenção no painel', () => {
     ], totalCost: 1042.5, due: 0, soon: 1, odometerKm: 189600 });
     assert.deepEqual(m.items.map((i) => i.name), ['Óleo']);
     assert.deepEqual(m.documents.map((i) => i.name), ['IPVA']);
-    assert.equal(m.documents[0].when, 'até 20/01/2027 (20 dias)');
+    assert.equal(m.documents[0].when, '至 20/01/2027（20 天）');
     assert.equal(m.documents[0].renewed, '20/01/2026');
     assert.equal(m.documents[0].spent, 812.5);
     assert.equal(m.totalCost, 230);
@@ -1784,31 +1784,30 @@ describe('saúde do adaptador e do app', () => {
       appExits: [{ at: 1, reason: 'SIGNALED' }, { at: 2, reason: 'CRASH', description: 'NullPointerException' }, { at: 3, reason: 'NOVO' }],
     });
     assert.equal(c.rows[0].value, '2.5 · core 3.0.7 · IDF v5.1.4 · build 1a2b3c4d');
-    const inicio = c.rows.find((r) => r.label === 'Último início');
-    assert.equal(inicio.value, 'cão de guarda (travou e reiniciou)');
+    const inicio = c.rows.find((r) => r.label === '上次启动');
+    assert.equal(inicio.value, '看门狗（死机后重启）');
     assert.equal(inicio.warn, true);
-    assert.equal(c.rows.find((r) => r.label === 'Ligado há').value, '1 h 30 min');
-    assert.equal(c.rows.find((r) => r.label === 'Sensores').warn, true);
+    assert.equal(c.rows.find((r) => r.label === '已运行').value, '1 h 30 min');
+    assert.equal(c.rows.find((r) => r.label === '传感器').warn, true);
     assert.equal(c.fault.backtrace, '0x400d1234 0x400d5678');
     assert.deepEqual(c.exits.map((e) => e.kind), ['system', 'bug', 'system']);
     assert.equal(c.exits[2].label, 'NOVO');
     assert.equal(c.exitsBug, 1);
-    assert.equal(c.rows.find((r) => r.label === 'Atualização pelo app'), undefined, 'firmware 2.5 não diz nada da atualização');
-    const linha = (adapter) => buildAdapterStatus({ updatedAt: '2026-12-12T12:00:00Z', adapter }).rows.find((r) => r.label === 'Atualização pelo app');
-    assert.equal(linha({ firmware: '2.6', ota: true, particao: 'app1', otaEstado: 'ok' }).value, 'Aceita (área app1).');
-    assert.equal(linha({ firmware: '2.6', ota: true, otaEstado: 'pendente' }).value, 'Versão nova gravada, esperando se confirmar.');
+    assert.equal(c.rows.find((r) => r.label === '应用内更新'), undefined, 'firmware 2.5 não diz nada da atualização');
+    const linha = (adapter) => buildAdapterStatus({ updatedAt: '2026-12-12T12:00:00Z', adapter }).rows.find((r) => r.label === '应用内更新');
+    assert.equal(linha({ firmware: '2.6', ota: true, particao: 'app1', otaEstado: 'ok' }).value, '支持（分区 app1）。');
+    assert.equal(linha({ firmware: '2.6', ota: true, otaEstado: 'pendente' }).value, '新版本已写入，等待确认。');
     const voltou = linha({ firmware: '2.6', ota: true, otaVoltou: true });
-    assert.match(voltou.value, /não subiu/);
+    assert.match(voltou.value, /未成功/);
     assert.equal(voltou.warn, true);
-    assert.match(linha({ firmware: '2.5', ota: false }).value, /só pelo cabo USB/);
+    assert.match(linha({ firmware: '2.5', ota: false }).value, /仅支持通过 USB 线烧录/);
     // Senha do Bluetooth (firmware 2.7): os mesmos textos do app; firmware antigo não diz nada
-    const senha = (adapter) => buildAdapterStatus({ updatedAt: '2026-12-12T12:00:00Z', adapter }).rows.find((r) => r.label === 'Senha do Bluetooth');
+    const senha = (adapter) => buildAdapterStatus({ updatedAt: '2026-12-12T12:00:00Z', adapter }).rows.find((r) => r.label === '蓝牙密码');
     const padrao = senha({ firmware: '2.7', senhaPadrao: true });
-    assert.equal(padrao.value, 'Padrão de fábrica (1234): troque no app.');
+    assert.equal(padrao.value, '出厂密码（1234）：请在应用中修改。');
     assert.equal(padrao.warn, true);
-    assert.equal(senha({ firmware: '2.7', senhaPadrao: false }).value, 'Própria.');
+    assert.equal(senha({ firmware: '2.7', senhaPadrao: false }).value, '自定义。');
     assert.equal(senha({ firmware: '2.7', senhaPadrao: false }).warn, false);
     assert.equal(senha({ firmware: '2.6' }), undefined);
   });
 });
-

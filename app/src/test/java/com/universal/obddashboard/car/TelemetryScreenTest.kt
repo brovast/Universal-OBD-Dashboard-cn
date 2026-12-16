@@ -38,13 +38,13 @@ class TelemetryScreenTest {
     @Test fun idleScreenHasSixFixedTiles() {
         TelemetryHub.update { it.copy(connection = ConnectionStatus.IDLE, statusMessage = "") }
         val t = grid()
-        assertEquals(listOf("RPM", "Velocidade", "Motor", "Consumo", "Bateria", "Alertas"), items(t).map { it.title.toString() })
+        assertEquals(listOf("RPM", "车速", "发动机", "油耗", "蓄电池", "警报"), items(t).map { it.title.toString() })
         assertEquals("--", items(t)[0].text.toString())
         // Dinâmica só com ícone (a barra aceita um botão com texto) e Iniciar
         val actions = t.actionStrip!!.actions
         assertEquals(2, actions.size)
         assertEquals(null, actions[0].title)
-        assertEquals("Iniciar", actions[1].title.toString())
+        assertEquals("启动", actions[1].title.toString())
     }
 
     @Test fun dynamicsScreenHasSixFixedTiles() {
@@ -61,12 +61,12 @@ class TelemetryScreenTest {
         TelemetryHub.mergeValues(mapOf("speed" to 6.0, "cabin_pressure" to 932.0), now)
         val t = DynamicsScreen(carContext).onGetTemplate() as GridTemplate
         val byTitle = items(t).associate { it.title.toString() to it.text.toString() }
-        assertEquals(listOf("Câmbio", "Inclinação", "Rumo", "Força G", "Curva", "Altitude"), byTitle.keys.toList())
-        assertTrue(byTitle["Câmbio"]!!.startsWith("R • 6 km/h"))
-        assertEquals("+4,5° • lateral 3,0° E", byTitle["Inclinação"])
-        assertEquals("NE 47° • bússola", byTitle["Rumo"])
-        assertTrue(byTitle["Curva"]!!.startsWith("Direita"))
-        assertEquals("712 m ↓ • 932 hPa", byTitle["Altitude"])
+        assertEquals(listOf("挡位", "倾斜角", "航向", "G 值", "转弯", "海拔"), byTitle.keys.toList())
+        assertTrue(byTitle["挡位"]!!.startsWith("R • 6 km/h"))
+        assertEquals("+4,5° • 侧倾 3,0° E", byTitle["倾斜角"])
+        assertEquals("东北 47° • 指南针", byTitle["航向"])
+        assertTrue(byTitle["转弯"]!!.startsWith("右转"))
+        assertEquals("712 m ↓ • 932 hPa", byTitle["海拔"])
     }
 
     @Test fun streamingValuesAndColors() {
@@ -76,12 +76,12 @@ class TelemetryScreenTest {
         val t = grid()
         val byTitle = items(t).associateBy { it.title.toString() }
         assertTrue(byTitle["RPM"]!!.text.toString().startsWith("6.400") || byTitle["RPM"]!!.text.toString().startsWith("6400"))
-        assertTrue(byTitle["Velocidade"]!!.text.toString().startsWith("100 km/h"))
-        assertTrue(byTitle["Motor"]!!.text.toString().contains("CRÍTICO"))
-        assertEquals(CarColor.RED, byTitle["Motor"]!!.image!!.tint)
+        assertTrue(byTitle["车速"]!!.text.toString().startsWith("100 km/h"))
+        assertTrue(byTitle["发动机"]!!.text.toString().contains("严重"))
+        assertEquals(CarColor.RED, byTitle["发动机"]!!.image!!.tint)
         assertEquals(CarColor.RED, byTitle["RPM"]!!.image!!.tint)          // acima da faixa vermelha (6250)
-        assertEquals(CarColor.GREEN, byTitle["Bateria"]!!.image!!.tint)
+        assertEquals(CarColor.GREEN, byTitle["蓄电池"]!!.image!!.tint)
         // Títulos iguais aos da tela parada: o host trata como atualização, não como nova tela
-        assertEquals(listOf("RPM", "Velocidade", "Motor", "Consumo", "Bateria", "Alertas"), byTitle.keys.toList())
+        assertEquals(listOf("RPM", "车速", "发动机", "油耗", "蓄电池", "警报"), byTitle.keys.toList())
     }
 }

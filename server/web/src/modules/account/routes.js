@@ -31,7 +31,7 @@ export default function accountRoutes(app, {
   };
 
   const passwordView = (request, reply, status = 200, error = null) => reply.code(status).view('modules/account/views/password.hbs', context(request, {
-    title: 'Trocar senha',
+    title: '修改密码',
     error,
     required: request.user.mustChangePassword,
   }));
@@ -72,7 +72,7 @@ export default function accountRoutes(app, {
     const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     account.alertQuietText = account.alertQuiet ? { from: hm(account.alertQuiet.from), to: hm(account.alertQuiet.to) } : null;
     return reply.code(status).view('modules/account/views/account.hbs', context(request, {
-      title: 'Meus Dados', account, passkeys, pageCss: ['/modules/account/account.css'], pageScripts: ['/modules/account/account.js', '/static/js/passkey.js'], ...extra,
+      title: '我的数据', account, passkeys, pageCss: ['/modules/account/account.css'], pageScripts: ['/modules/account/account.js', '/static/js/passkey.js'], ...extra,
     }));
   };
   const clientError = (error) => error instanceof ApiError && error.status < 500 && error.status !== 401
@@ -130,7 +130,7 @@ export default function accountRoutes(app, {
     try {
       const { privacyZones } = await api(request, 'GET', '/internal/account');
       if (privacyZones.length >= 3) return accountView(request, reply, 400, { error: message('privacy_zone_limit') });
-      const zone = { name: String(request.body?.name ?? '').trim() || 'Zona', ...center, radiusM: Number(request.body?.radiusM) };
+      const zone = { name: String(request.body?.name ?? '').trim() || '区域', ...center, radiusM: Number(request.body?.radiusM) };
       await api(request, 'POST', '/internal/account/privacy-zones', { body: { zones: [...privacyZones, zone] } });
       return reply.redirect(zoneBack, 303);
     } catch (error) {
@@ -159,7 +159,7 @@ export default function accountRoutes(app, {
     try {
       const { alertAreas } = await api(request, 'GET', '/internal/account');
       if (alertAreas.length >= 5) return accountView(request, reply, 400, { error: message('alert_area_limit') });
-      const area = { name: String(request.body?.name ?? '').trim() || 'Área', ...center, radiusM: Number(request.body?.radiusM) };
+      const area = { name: String(request.body?.name ?? '').trim() || '区域', ...center, radiusM: Number(request.body?.radiusM) };
       await api(request, 'POST', '/internal/account/alert-areas', { body: { areas: [...alertAreas, area] } });
       return reply.redirect(areaBack, 303);
     } catch (error) {
@@ -206,7 +206,7 @@ export default function accountRoutes(app, {
         body: {
           deviceId: requireUuid({ params: { id: request.body?.deviceId } }),
           tripId,
-          name: String(request.body?.name ?? '').trim() || 'Início da viagem',
+          name: String(request.body?.name ?? '').trim() || '行程起点',
           radiusM: Number(request.body?.radiusM),
         },
       });
@@ -270,7 +270,7 @@ export default function accountRoutes(app, {
   app.get('/meus-dados/email/confirmar', { logLevel: 'warn' }, async (request, reply) => {
     const token = String(request.query.token ?? '');
     return reply.view('modules/account/views/confirm-email.hbs', {
-      title: 'Confirmar e-mail',
+      title: '确认邮箱',
       token,
       error: token ? null : message('email_link_invalid'),
     });
@@ -279,18 +279,18 @@ export default function accountRoutes(app, {
   app.post('/meus-dados/email/confirmar', { logLevel: 'warn' }, async (request, reply) => {
     try {
       await api(request, 'POST', '/internal/account/email/confirm', { body: { token: String(request.body?.token ?? '') } });
-      return reply.view('modules/account/views/confirm-email.hbs', { title: 'E-mail confirmado', confirmed: true });
+      return reply.view('modules/account/views/confirm-email.hbs', { title: '邮箱已确认', confirmed: true });
     } catch (error) {
       if (!(error instanceof ApiError) || error.status >= 500) throw error;
       const code = error.status === 429 ? 'too_many_requests' : 'email_link_invalid';
-      return reply.code(error.status).view('modules/account/views/confirm-email.hbs', { title: 'Confirmar e-mail', error: message(code) });
+      return reply.code(error.status).view('modules/account/views/confirm-email.hbs', { title: '确认邮箱', error: message(code) });
     }
   });
 
   // ---------- Confirmar a senha (ações críticas) ----------
 
   const reauthView = (request, reply, status = 200, error = null) => reply.code(status).view('modules/account/views/reauth.hbs', context(request, {
-    title: 'Confirme sua senha', volta: safePath(request.query?.volta ?? request.body?.volta), error, pageScripts: ['/static/js/passkey.js'],
+    title: '确认您的密码', volta: safePath(request.query?.volta ?? request.body?.volta), error, pageScripts: ['/static/js/passkey.js'],
   }));
   app.get('/confirmar-senha', { preHandler: requireUser }, async (request, reply) => reauthView(request, reply));
   app.post('/confirmar-senha', { preHandler: requireUser }, async (request, reply) => {
@@ -351,7 +351,7 @@ export default function accountRoutes(app, {
   const setupView = async (request, reply, status = 200, error = null) => {
     const { secret, uri, replacing } = await api(request, 'GET', '/internal/account/mfa/pending');
     return reply.code(status).view('modules/account/views/mfa-setup.hbs', context(request, {
-      title: replacing ? 'Trocar o aplicativo autenticador' : 'Verificação em duas etapas',
+      title: replacing ? '更换身份验证器应用' : '两步验证',
       replacing, secret, qr: await QRCode.toDataURL(uri, { width: 220, margin: 1 }), error, pageCss: ['/modules/account/account.css'],
     }));
   };
@@ -384,7 +384,7 @@ export default function accountRoutes(app, {
   app.post('/meus-dados/2fa/ativar', { preHandler: requireUser }, async (request, reply) => {
     try {
       const { recoveryCodes } = await api(request, 'POST', '/internal/account/mfa/enable', { body: { code: String(request.body?.code ?? '').trim() } });
-      return reply.view('modules/account/views/mfa-codes.hbs', context(request, { title: 'Códigos de recuperação', codes: recoveryCodes, pageCss: ['/modules/account/account.css'] }));
+      return reply.view('modules/account/views/mfa-codes.hbs', context(request, { title: '恢复代码', codes: recoveryCodes, pageCss: ['/modules/account/account.css'] }));
     } catch (error) {
       if (!clientError(error)) throw error;
       return setupView(request, reply, error.status, message(error.code === 'invalid_request' ? 'mfa_code_invalid' : error.code));
@@ -408,7 +408,7 @@ export default function accountRoutes(app, {
   app.get('/meus-dados/sessoes', { preHandler: requireUser }, async (request, reply) => {
     const { sessions } = await api(request, 'GET', '/internal/account/sessions');
     const shown = sessions.map((sess) => ({ ...sess, device: describeAgent(sess.user_agent), activeAgo: ago(sess.last_seen_at) }));
-    return reply.view('modules/account/views/sessions.hbs', context(request, { title: 'Sessões ativas', sessions: shown, hasOthers: shown.some((x) => !x.current), pageCss: ['/modules/account/account.css'] }));
+    return reply.view('modules/account/views/sessions.hbs', context(request, { title: '活跃会话', sessions: shown, hasOthers: shown.some((x) => !x.current), pageCss: ['/modules/account/account.css'] }));
   });
 
   app.post('/meus-dados/sessoes/encerrar-outras', { preHandler: requireUser }, async (request, reply) => {

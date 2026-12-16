@@ -1,19 +1,19 @@
 <div class="row justify-content-center">
   <div class="col-md-8 col-lg-6">
-    <h1 class="page-title mb-2"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>Códigos de recuperação</h1>
-    <ol class="mfa-progress mb-3" aria-label="Etapas">
-      <li class="done">Senha</li>
-      <li class="done">QR Code e código</li>
-      <li class="current" aria-current="step">Códigos de recuperação</li>
+    <h1 class="page-title mb-2"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>恢复代码</h1>
+    <ol class="mfa-progress mb-3" aria-label="步骤">
+      <li class="done">密码</li>
+      <li class="done">QR Code 与验证码</li>
+      <li class="current" aria-current="step">恢复代码</li>
     </ol>
     <div class="alert alert-warning" role="alert">
-      <strong>Guarde estes códigos agora.</strong> Eles não serão mostrados de novo. Cada um funciona uma vez, se você perder o aplicativo autenticador.
+      <strong>请立即保存这些代码。</strong>它们不会再次显示。每个代码仅可使用一次，用于在您丢失身份验证器应用时登录。
     </div>
     <div class="card card-body mb-3">
       <ul class="recovery-codes list-unstyled font-monospace user-select-all mb-0">
         {{#each codes}}<li>{{this}}</li>{{/each}}
       </ul>
     </div>
-    <a class="btn btn-primary" href="/meus-dados">Já guardei</a>
+    <a class="btn btn-primary" href="/meus-dados">我已保存</a>
   </div>
 </div>

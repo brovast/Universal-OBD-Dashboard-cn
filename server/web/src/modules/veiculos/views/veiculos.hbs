@@ -1,16 +1,16 @@
 <section class="projeto-hero mb-3">
-  <h1 class="h2 mb-2">Veículos</h1>
-  <p class="lead mb-0">Cada carro mapeado tem a sua página: o perfil do app, o mapa da rede CAN bit a bit, a conferência de cada medida com outra fonte (o painel do carro, o ELM327, a bomba ou o GPS), a ligação no conector OBD e as notas. Escolha o carro.</p>
+  <h1 class="h2 mb-2">车辆库</h1>
+  <p class="lead mb-0">每个已映射车型都有独立页面：应用配置档案、逐位展示的 CAN 网络图、每项测量与其他来源（车辆仪表、ELM327、加油机或 GPS）的核对、OBD 接口接线以及备注。请选择车型。</p>
 </section>
 
 {{#if naoAchado}}
-<div class="alert alert-warning" role="alert"><i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>Ainda não há página para esse carro. Veja abaixo os carros já mapeados.</div>
+<div class="alert alert-warning" role="alert"><i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>尚无该车型的页面。请查看下方已映射的车型。</div>
 {{/if}}
 
-<ul class="notas-stats mb-3" aria-label="Resumo">
-  <li><b class="font-telemetry">{{carros.length}}</b><span>{{#if (eq carros.length 1)}}carro mapeado{{else}}carros mapeados{{/if}}</span></li>
-  <li><b class="font-telemetry">{{totais.confirmados}}</b><span>sinais confirmados na rede CAN</span></li>
-  <li><b class="font-telemetry">{{totais.medidasCertas}}</b><span>medidas certas, conferidas com outra fonte</span></li>
+<ul class="notas-stats mb-3" aria-label="概览">
+  <li><b class="font-telemetry">{{carros.length}}</b><span>{{#if (eq carros.length 1)}}已映射车型{{else}}已映射车型{{/if}}</span></li>
+  <li><b class="font-telemetry">{{totais.confirmados}}</b><span>CAN 网络已确认信号</span></li>
+  <li><b class="font-telemetry">{{totais.medidasCertas}}</b><span>经其他来源核实的正确测量</span></li>
 </ul>
 
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-3">
@@ -24,19 +24,19 @@
       <div class="card-body d-flex flex-column">
         {{#if rede}}<p class="small mb-2"><i class="fa-solid fa-network-wired me-1" aria-hidden="true"></i>{{rede}}</p>{{/if}}
         {{#if mapa}}
-        <ul class="conf-carro-numeros mb-3" aria-label="Números do mapa">
-          <li><b class="font-telemetry">{{mapa.confirmados}}</b><span>confirmados</span></li>
-          <li><b class="font-telemetry">{{mapa.pendentes}}</b><span>pendentes</span></li>
-          <li><b class="font-telemetry">{{mapa.naoVerificados}}</b><span>bits não verificados</span></li>
-          <li><b class="font-telemetry">{{mapa.medidasCertas}}/{{mapa.medidas}}</b><span>medidas certas</span></li>
+        <ul class="conf-carro-numeros mb-3" aria-label="网络图数据">
+          <li><b class="font-telemetry">{{mapa.confirmados}}</b><span>已确认</span></li>
+          <li><b class="font-telemetry">{{mapa.pendentes}}</b><span>待确认</span></li>
+          <li><b class="font-telemetry">{{mapa.naoVerificados}}</b><span>未验证位</span></li>
+          <li><b class="font-telemetry">{{mapa.medidasCertas}}/{{mapa.medidas}}</b><span>正确测量</span></li>
         </ul>
-        <p class="small text-body-secondary mb-2">Mapa atualizado em <span class="font-telemetry">{{mapa.atualizado}}</span></p>
+        <p class="small text-body-secondary mb-2">网络图更新于 <span class="font-telemetry">{{mapa.atualizado}}</span></p>
         {{else}}
-        <p class="small text-body-secondary mb-2">Ainda sem mapa da rede.</p>
+        <p class="small text-body-secondary mb-2">尚无网络图。</p>
         {{/if}}
         <p class="small mb-3">{{#each abas}}<span class="badge text-bg-secondary me-1">{{this}}</span>{{/each}}</p>
         <div class="mt-auto">
-          <a class="btn btn-sm btn-primary" href="{{url}}"><i class="fa-solid fa-arrow-right me-1" aria-hidden="true"></i>Abrir</a>
+          <a class="btn btn-sm btn-primary" href="{{url}}"><i class="fa-solid fa-arrow-right me-1" aria-hidden="true"></i>打开</a>
         </div>
       </div>
     </article>
@@ -45,9 +45,9 @@
 </div>
 
 <section class="card mb-3">
-  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-hand-holding-heart me-2" aria-hidden="true"></i>Mapear outro carro</h2></div>
+  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-hand-holding-heart me-2" aria-hidden="true"></i>映射其他车型</h2></div>
   <div class="card-body">
-    <p class="mb-2">Cada carro tem uma pasta em <code>veiculos/</code>: a ficha (<code>veiculo.json</code>), as notas (<code>README.md</code>), a ligação (<code>ligacao-can.md</code>) e o mapa de conferência (<code>mapa-conferencia.json</code>). Com as gravações de diagnóstico do app, o <code>inventario.py</code> conta o que muda em cada bit, sem guardar valores reais. Um carro sem escuta CAN também entra, só com o perfil, as medidas e as notas.</p>
-    <p class="mb-0 small"><a href="{{modeloUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>Modelo da pasta do carro, no repositório</a></p>
+    <p class="mb-2">每个车型在 <code>veiculos/</code> 下有一个文件夹：车辆信息（<code>veiculo.json</code>）、备注（<code>README.md</code>）、接线（<code>ligacao-can.md</code>）和核对网络图（<code>mapa-conferencia.json</code>）。借助应用的诊断录制，<code>inventario.py</code> 统计每个位的变化，不保存真实数值。没有 CAN 监听的车型也可加入，只需配置档案、测量数据和备注。</p>
+    <p class="mb-0 small"><a href="{{modeloUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>仓库中的车型文件夹模板</a></p>
   </div>
 </section>

@@ -16,84 +16,84 @@
   function grid() { return dark() ? 'rgba(173,181,189,.12)' : 'rgba(73,80,87,.1)'; }
 
   var LABELS = {
-    rpm: ['Rotação', 'RPM', 0], speed: ['Velocidade', 'km/h', 0], coolant_temp: ['Arrefecimento', '°C', 0],
-    battery_volts: ['Tensão', 'V', 1], intake_temp: ['Ar admitido', '°C', 0], throttle: ['Borboleta', '%', 1],
-    map: ['MAP', 'kPa', 0], maf: ['MAF', 'g/s', 1], engine_load: ['Carga', '%', 0], timing_advance: ['Avanço', '°', 1],
-    stft_b1: ['STFT', '%', 1], ltft_b1: ['LTFT', '%', 1], lambda_v: ['Sonda lambda', 'V', 2],
-    odometer_km: ['Hodômetro', 'km', 0], trip_km: ['Parcial', 'km', 1], trip_distance_km: ['Distância da viagem', 'km', 1], fuel_raw: ['Tanque (bruto)', '', 0],
-    'derived.fuelLph': ['Consumo', 'L/h', 1], 'derived.instantKmPerL': ['Consumo instantâneo', 'km/L', 1],
-    'derived.tripKmPerL': ['Média da viagem', 'km/L', 1], 'derived.tripFuelUsedL': ['Combustível usado', 'L', 2],
-    'derived.fuelRemainingL': ['No tanque', 'L', 1], 'derived.tripDistanceKm': ['Distância', 'km', 1], 'derived.estimatedGear': ['Marcha', '', 0],
-    'derived.recommendedGear': ['Marcha sugerida', '', 0],
-    'derived.estimatedLoadPct': ['Carga estimada', '%', 0], 'derived.tripCost': ['Custo da viagem', 'R$', 2],
-    'derived.vacuumKpa': ['Vácuo do coletor', 'kPa', 0], 'derived.mapOffsetKpa': ['Desvio do sensor MAP', 'kPa', 1],
-    'derived.fuelSource': ['Fonte do consumo', '', 0], 'derived.veCellsPct': ['Tabela de eficiência', '%', 0],
-    fuel_level_pct: ['Nível do tanque', '%', 0],
+    rpm: ['转速', 'RPM', 0], speed: ['车速', 'km/h', 0], coolant_temp: ['冷却液', '°C', 0],
+    battery_volts: ['电压', 'V', 1], intake_temp: ['进气温度', '°C', 0], throttle: ['节气门', '%', 1],
+    map: ['MAP', 'kPa', 0], maf: ['MAF', 'g/s', 1], engine_load: ['负荷', '%', 0], timing_advance: ['点火提前角', '°', 1],
+    stft_b1: ['STFT', '%', 1], ltft_b1: ['LTFT', '%', 1], lambda_v: ['氧传感器', 'V', 2],
+    odometer_km: ['里程表', 'km', 0], trip_km: ['分段里程', 'km', 1], trip_distance_km: ['行程距离', 'km', 1], fuel_raw: ['油箱（原始）', '', 0],
+    'derived.fuelLph': ['油耗', 'L/h', 1], 'derived.instantKmPerL': ['瞬时油耗', 'km/L', 1],
+    'derived.tripKmPerL': ['本次行程平均油耗', 'km/L', 1], 'derived.tripFuelUsedL': ['已用燃油', 'L', 2],
+    'derived.fuelRemainingL': ['油箱余量', 'L', 1], 'derived.tripDistanceKm': ['距离', 'km', 1], 'derived.estimatedGear': ['挡位', '', 0],
+    'derived.recommendedGear': ['建议挡位', '', 0],
+    'derived.estimatedLoadPct': ['估算负荷', '%', 0], 'derived.tripCost': ['行程费用', 'R$', 2],
+    'derived.vacuumKpa': ['进气歧管真空度', 'kPa', 0], 'derived.mapOffsetKpa': ['MAP 传感器偏差', 'kPa', 1],
+    'derived.fuelSource': ['油耗来源', '', 0], 'derived.veCellsPct': ['效率表', '%', 0],
+    fuel_level_pct: ['油量', '%', 0],
     // Sinais da escuta CAN (ESP32), lidos da rede do painel do carro
-    can_speed: ['Velocidade (painel)', 'km/h', 0], can_rpm: ['Rotação (painel)', 'RPM', 0],
-    can_coolant_temp: ['Temperatura do motor (painel)', '°C', 0], can_voltage: ['Tensão da bateria (painel)', 'V', 1],
-    can_fuel_lph: ['Consumo da injeção (painel)', 'L/h', 1],
+    can_speed: ['车速（仪表）', 'km/h', 0], can_rpm: ['转速（仪表）', 'RPM', 0],
+    can_coolant_temp: ['发动机温度（仪表）', '°C', 0], can_voltage: ['蓄电池电压（仪表）', 'V', 1],
+    can_fuel_lph: ['喷射油耗（仪表）', 'L/h', 1],
     // Sensor BMP180 no ESP32 (no módulo, não na rede do carro)
-    cabin_temp: ['Temperatura interna', '°C', 1], cabin_pressure: ['Pressão do ar', 'hPa', 1],
+    cabin_temp: ['车内温度', '°C', 1], cabin_pressure: ['气压', 'hPa', 1],
     // Sensor de movimento LSM6DS3 no ESP32: leitura bruta (eixos do módulo) e o que o app calcula dela
-    imu_ax: ['Aceleração X (módulo)', 'g', 3], imu_ay: ['Aceleração Y (módulo)', 'g', 3], imu_az: ['Aceleração Z (módulo)', 'g', 3],
-    imu_gx: ['Rotação X (módulo)', '°/s', 1], imu_gy: ['Rotação Y (módulo)', '°/s', 1], imu_gz: ['Rotação Z (módulo)', '°/s', 1],
-    imu_peak: ['Pico de impacto (módulo)', 'g', 2],
-    'derived.accelG': ['Aceleração (frente)', 'g', 2], 'derived.lateralG': ['Aceleração lateral', 'g', 2],
-    'derived.slopePct': ['Inclinação da rua', '%', 1], 'derived.impactG': ['Impacto', 'g', 2],
-    'derived.bumps': ['Buracos e impactos', '', 0], 'derived.maxBrakeG': ['Frenagem máxima', 'g', 2],
-    'derived.maxAccelG': ['Arrancada máxima', 'g', 2], 'derived.maxLateralG': ['Curva máxima', 'g', 2],
-    'derived.imuStage': ['Calibração do movimento (0 a 2)', '', 0],
-    'derived.imuCalState': ['Calibração do sensor', '', 0], 'derived.imuTempC': ['Temperatura do sensor', '°C', 1],
-    'derived.roughnessG': ['Aspereza da rua', 'g', 3],
+    imu_ax: ['加速度 X（模块）', 'g', 3], imu_ay: ['加速度 Y（模块）', 'g', 3], imu_az: ['加速度 Z（模块）', 'g', 3],
+    imu_gx: ['角速度 X（模块）', '°/s', 1], imu_gy: ['角速度 Y（模块）', '°/s', 1], imu_gz: ['角速度 Z（模块）', '°/s', 1],
+    imu_peak: ['冲击峰值（模块）', 'g', 2],
+    'derived.accelG': ['加速度（纵向）', 'g', 2], 'derived.lateralG': ['横向加速度', 'g', 2],
+    'derived.slopePct': ['道路坡度', '%', 1], 'derived.impactG': ['冲击', 'g', 2],
+    'derived.bumps': ['坑洼与冲击', '', 0], 'derived.maxBrakeG': ['最大减速度', 'g', 2],
+    'derived.maxAccelG': ['最大加速度', 'g', 2], 'derived.maxLateralG': ['最大横向加速度', 'g', 2],
+    'derived.imuStage': ['运动校准（0 至 2）', '', 0],
+    'derived.imuCalState': ['传感器校准', '', 0], 'derived.imuTempC': ['传感器温度', '°C', 1],
+    'derived.roughnessG': ['路面粗糙度', 'g', 3],
     // Fontes cruzadas: de onde vem cada valor e as conferências entre o carro, o ESP32 e o celular
-    'derived.imuSource': ['Fonte do movimento (1 ESP32, 2 celular)', '', 0],
-    'derived.pressureSource': ['Fonte da pressão (1 ESP32, 2 celular)', '', 0],
-    'derived.positionEstimated': ['Posição estimada sem GPS', '', 0], 'derived.estDistanceM': ['Andado sem GPS', 'm', 0],
-    'derived.estAccuracyM': ['Precisão estimada', 'm', 0],
-    'derived.speedSource': ['Fonte da velocidade', '', 0],
-    'derived.speedFactor': ['Fator da velocidade (GPS)', '', 3], 'derived.speedFactorKm': ['Fator conferido em', 'km', 0],
-    'derived.engineOn': ['Motor ligado (votação)', '', 0], 'derived.engineSource': ['Motor: fonte (1 rotação, 2 tensão, 3 vibração)', '', 0],
-    'derived.slopeBaroPct': ['Inclinação pela altitude', '%', 1], 'derived.slopeDiffDeg': ['Inclinação: sensor − altitude', '°', 1],
-    'derived.ambientC': ['Temperatura de fora (estimada)', '°C', 0],
-    esp_batt_v: ['Bateria (ESP32)', 'V', 2], esp_batt_min: ['Bateria, menor do segundo (ESP32)', 'V', 2],
-    esp_batt_rest: ['Bateria em repouso (ESP32)', 'V', 2], esp_batt_lowest: ['Bateria, menor desde que ligou (ESP32)', 'V', 2],
-    'derived.battRestV': ['Bateria em repouso', 'V', 2], 'derived.battCrankV': ['Bateria na partida', 'V', 2],
-    'derived.battDiffV': ['Bateria: ESP32 − carro', 'V', 2], 'derived.battGainAuto': ['Fator aprendido da bateria', '', 3],
-    'derived.battRestSocPct': ['Bateria: carga estimada pelo repouso', '%', 0],
-    'derived.battCrankS': ['Partida: tempo girando', 's', 1], 'derived.battCrankAttempts': ['Partida: tentativas', '', 0],
-    'derived.battCrankRecoverS': ['Partida: alternador carregando depois de', 's', 1], 'derived.battCrankPeakV': ['Partida: pico (10 ms)', 'V', 2],
-    esp_crank_min: ['Partida: menor tensão (ESP32)', 'V', 2], esp_crank_peak: ['Partida: pico de 10 ms (ESP32)', 'V', 2],
-    esp_crank_s: ['Partida: tempo girando (ESP32)', 's', 2], esp_crank_recover_s: ['Partida: até carregar (ESP32; −1 sem carga)', 's', 2],
-    esp_crank_before: ['Partida: tensão antes (ESP32)', 'V', 2],
-    'derived.fuelRelearnPct': ['Mistura: central reaprendendo depois do abastecimento', '%', 0],
-    esp_rx_missed: ['Rede: descartados pelo driver (ESP32)', '', 0], esp_rx_overrun: ['Rede: estouros da FIFO (ESP32)', '', 0],
-    esp_rx_rec: ['Rede: erros de recepção agora (ESP32)', '', 0],
+    'derived.imuSource': ['运动来源（1 ESP32，2 手机）', '', 0],
+    'derived.pressureSource': ['气压来源（1 ESP32，2 手机）', '', 0],
+    'derived.positionEstimated': ['无 GPS 估算位置', '', 0], 'derived.estDistanceM': ['无 GPS 行驶距离', 'm', 0],
+    'derived.estAccuracyM': ['估算精度', 'm', 0],
+    'derived.speedSource': ['车速来源', '', 0],
+    'derived.speedFactor': ['车速系数（GPS）', '', 3], 'derived.speedFactorKm': ['系数校准里程', 'km', 0],
+    'derived.engineOn': ['发动机运转（投票）', '', 0], 'derived.engineSource': ['发动机来源（1 转速，2 电压，3 振动）', '', 0],
+    'derived.slopeBaroPct': ['按海拔计算的坡度', '%', 1], 'derived.slopeDiffDeg': ['坡度：传感器 − 海拔', '°', 1],
+    'derived.ambientC': ['车外温度（估算）', '°C', 0],
+    esp_batt_v: ['蓄电池（ESP32）', 'V', 2], esp_batt_min: ['蓄电池每秒最低值（ESP32）', 'V', 2],
+    esp_batt_rest: ['静置蓄电池（ESP32）', 'V', 2], esp_batt_lowest: ['蓄电池开机以来最低值（ESP32）', 'V', 2],
+    'derived.battRestV': ['静置蓄电池', 'V', 2], 'derived.battCrankV': ['启动时蓄电池', 'V', 2],
+    'derived.battDiffV': ['蓄电池：ESP32 − 车辆', 'V', 2], 'derived.battGainAuto': ['蓄电池学习系数', '', 3],
+    'derived.battRestSocPct': ['蓄电池：静置估算电量', '%', 0],
+    'derived.battCrankS': ['启动：转动时间', 's', 1], 'derived.battCrankAttempts': ['启动：尝试次数', '', 0],
+    'derived.battCrankRecoverS': ['启动：发电机恢复充电耗时', 's', 1], 'derived.battCrankPeakV': ['启动：峰值（10 ms）', 'V', 2],
+    esp_crank_min: ['启动：最低电压（ESP32）', 'V', 2], esp_crank_peak: ['启动：10 ms 峰值（ESP32）', 'V', 2],
+    esp_crank_s: ['启动：转动时间（ESP32）', 's', 2], esp_crank_recover_s: ['启动：至恢复充电（ESP32；−1 为无充电）', 's', 2],
+    esp_crank_before: ['启动：启动前电压（ESP32）', 'V', 2],
+    'derived.fuelRelearnPct': ['混合气：加油后控制单元重新学习', '%', 0],
+    esp_rx_missed: ['网络：驱动丢弃（ESP32）', '', 0], esp_rx_overrun: ['网络：FIFO 溢出（ESP32）', '', 0],
+    esp_rx_rec: ['网络：当前接收错误（ESP32）', '', 0],
     // Bluetooth da escuta CAN: medido pelo celular (linhas, pausa, descartes) e pelo ESP32 (engasgos, espera, falhas)
-    esp_link_lines_s: ['Bluetooth: linhas recebidas', 'linhas/s', 0], esp_link_gap_ms: ['Bluetooth: maior pausa (celular)', 'ms', 0],
-    esp_link_dropped: ['Bluetooth: linhas descartadas no app', '', 0], esp_bt_cong_s: ['Bluetooth: engasgos (ESP32)', '/s', 1],
-    esp_bt_wait_ms: ['Bluetooth: espera máxima (ESP32)', 'ms', 0], esp_bt_fail_b: ['Bluetooth: bytes não enviados (ESP32)', 'bytes', 0],
-    phone_ax: ['Aceleração X (celular)', 'g', 3], phone_ay: ['Aceleração Y (celular)', 'g', 3], phone_az: ['Aceleração Z (celular)', 'g', 3],
-    phone_gx: ['Rotação X (celular)', '°/s', 1], phone_gy: ['Rotação Y (celular)', '°/s', 1], phone_gz: ['Rotação Z (celular)', '°/s', 1],
-    phone_peak: ['Pico de impacto (celular)', 'g', 2], phone_pressure: ['Pressão do ar (celular)', 'hPa', 1],
+    esp_link_lines_s: ['蓝牙：接收行数', '行/秒', 0], esp_link_gap_ms: ['蓝牙：最长间隔（手机）', 'ms', 0],
+    esp_link_dropped: ['蓝牙：应用丢弃行数', '', 0], esp_bt_cong_s: ['蓝牙：拥塞次数（ESP32）', '/s', 1],
+    esp_bt_wait_ms: ['蓝牙：最大等待（ESP32）', 'ms', 0], esp_bt_fail_b: ['蓝牙：未发送字节（ESP32）', '字节', 0],
+    phone_ax: ['加速度 X（手机）', 'g', 3], phone_ay: ['加速度 Y（手机）', 'g', 3], phone_az: ['加速度 Z（手机）', 'g', 3],
+    phone_gx: ['角速度 X（手机）', '°/s', 1], phone_gy: ['角速度 Y（手机）', '°/s', 1], phone_gz: ['角速度 Z（手机）', '°/s', 1],
+    phone_peak: ['冲击峰值（手机）', 'g', 2], phone_pressure: ['气压（手机）', 'hPa', 1],
     // Saúde do carro: pré-diagnóstico do app por viagem (0 normal, 1 atenção, 2 verificar)
-    'health.central': ['Central (injeção)', '', 0], 'health.cooling': ['Arrefecimento', '', 0], 'health.electric': ['Elétrica', '', 0],
-    'health.intake': ['Admissão', '', 0], 'health.idle': ['Marcha lenta', '', 0],
-    'health.mixture': ['Mistura', '', 0], 'health.exhaust': ['Escape', '', 0], 'health.sensors': ['Sensores de temperatura', '', 0],
-    'health.clutch': ['Embreagem', '', 0],
-    ethanol_hint_pct: ['Etanol no tanque (pista da central)', '%', 0],
-    can_ac: ['Ar-condicionado (painel)', '', 0], can_lights: ['Luzes acesas (painel)', '', 0], can_defog: ['Desembaçador (painel)', '', 0],
-    can_fuel_reserve: ['Aviso de reserva (painel)', '', 0],
-    can_warn_a: ['Luz da carga A (painel)', '', 0], can_warn_b: ['Luz da carga B (painel)', '', 0],
-    can_oil_light: ['Luz do óleo (painel)', '', 0], can_oil_sensor_off: ['Luz do óleo piscando, sensor desligado (painel)', '', 0],
-    can_engine_light: ['Luz da injeção (painel)', '', 0],
+    'health.central': ['控制单元（喷射）', '', 0], 'health.cooling': ['冷却', '', 0], 'health.electric': ['电气', '', 0],
+    'health.intake': ['进气', '', 0], 'health.idle': ['怠速', '', 0],
+    'health.mixture': ['混合气', '', 0], 'health.exhaust': ['排气', '', 0], 'health.sensors': ['温度传感器', '', 0],
+    'health.clutch': ['离合器', '', 0],
+    ethanol_hint_pct: ['油箱乙醇含量（控制单元线索）', '%', 0],
+    can_ac: ['空调（仪表）', '', 0], can_lights: ['灯光开启（仪表）', '', 0], can_defog: ['除雾（仪表）', '', 0],
+    can_fuel_reserve: ['备用油量报警（仪表）', '', 0],
+    can_warn_a: ['充电指示灯 A（仪表）', '', 0], can_warn_b: ['充电指示灯 B（仪表）', '', 0],
+    can_oil_light: ['机油灯（仪表）', '', 0], can_oil_sensor_off: ['机油灯闪烁，传感器关闭（仪表）', '', 0],
+    can_engine_light: ['发动机故障灯（仪表）', '', 0],
   };
-  var HEALTH_TEXT = ['Normal', 'Atenção', 'Verificar'];
+  var HEALTH_TEXT = ['正常', '注意', '需检查'];
   // Sinais em código (fonte, estado): o número vira o texto; código desconhecido mostra o próprio número.
   var VALUE_TEXT = {
-    'derived.speedSource': { 1: 'OBD (010D)', 2: 'Rede CAN (painel)' },
-    'derived.fuelSource': { 1: 'Injeção (rede CAN)', 2: 'Cálculo pelo MAP' },
-    'derived.imuCalState': { 0: 'Aprendendo', 1: 'Pronto', 2: 'Recalibrando (módulo mexido)' },
+    'derived.speedSource': { 1: 'OBD (010D)', 2: 'CAN 网络（仪表）' },
+    'derived.fuelSource': { 1: '喷射（CAN 网络）', 2: '按 MAP 计算' },
+    'derived.imuCalState': { 0: '学习中', 1: '就绪', 2: '重新校准（模块被移动）' },
   };
   var ON_OFF = ['can_ac', 'can_lights', 'can_defog'];
   // Avisos do painel do carro: aceso ou apagado
@@ -130,8 +130,8 @@
     var gone = isStale && momentary(id) && !d.t;
     if (cards[id]) {
       cards[id].value.textContent = gone ? '—' : format(id, d.v);
-      cards[id].unit.textContent = gone ? 'sem leitura' : info(id)[1];
-      cards[id].note.textContent = d.t ? 'Último valor válido · ' + hhmm(d.t) : '';
+      cards[id].unit.textContent = gone ? '无读数' : info(id)[1];
+      cards[id].note.textContent = d.t ? '最后有效值 · ' + hhmm(d.t) : '';
     } else {
       var unit = info(id)[1];
       var cell = row(id);
@@ -147,23 +147,23 @@
       var latest = 0;
       list.querySelectorAll('dd[data-valid-at]').forEach(function (dd) { latest = Math.max(latest, Number(dd.dataset.validAt) || 0); });
       var note = list.parentNode.querySelector('.stat-note');
-      note.textContent = latest ? 'Últimos valores válidos antes de desligar · ' + hhmm(latest) : '';
+      note.textContent = latest ? '熄火前最后有效值 · ' + hhmm(latest) : '';
     });
   }
   var GROUPS = [
-    ['Motor', ['derived.estimatedLoadPct', 'derived.vacuumKpa', 'derived.mapOffsetKpa', 'engine_load', 'map', 'maf', 'throttle', 'timing_advance', 'derived.estimatedGear', 'derived.recommendedGear', 'can_rpm', 'can_coolant_temp', 'can_oil_light', 'can_oil_sensor_off', 'can_warn_a', 'can_warn_b', 'can_engine_light']],
-    ['Combustível', ['fuel_level_pct', 'can_fuel_reserve', 'can_fuel_lph', 'derived.fuelSource', 'derived.veCellsPct', 'derived.fuelRelearnPct', 'derived.tripCost', 'derived.fuelLph', 'derived.instantKmPerL', 'derived.tripKmPerL', 'derived.tripFuelUsedL', 'derived.fuelRemainingL', 'fuel_raw', 'stft_b1', 'ltft_b1', 'lambda_v', 'ethanol_hint_pct']],
-    ['Viagem', ['can_speed', 'trip_distance_km', 'derived.tripDistanceKm', 'trip_km', 'odometer_km']],
-    ['Elétrica', ['can_voltage', 'can_lights', 'can_defog', 'can_ac', 'esp_batt_v', 'esp_batt_min', 'esp_batt_rest', 'esp_batt_lowest', 'derived.battRestV', 'derived.battRestSocPct', 'derived.battCrankV', 'derived.battCrankS', 'derived.battCrankAttempts', 'derived.battCrankRecoverS', 'derived.battCrankPeakV', 'esp_crank_min', 'esp_crank_peak', 'esp_crank_s', 'esp_crank_recover_s', 'esp_crank_before', 'derived.battDiffV', 'derived.battGainAuto']],
-    ['Movimento', ['derived.accelG', 'derived.lateralG', 'derived.slopePct', 'derived.impactG', 'derived.bumps', 'derived.maxBrakeG',
+    ['发动机', ['derived.estimatedLoadPct', 'derived.vacuumKpa', 'derived.mapOffsetKpa', 'engine_load', 'map', 'maf', 'throttle', 'timing_advance', 'derived.estimatedGear', 'derived.recommendedGear', 'can_rpm', 'can_coolant_temp', 'can_oil_light', 'can_oil_sensor_off', 'can_warn_a', 'can_warn_b', 'can_engine_light']],
+    ['燃油', ['fuel_level_pct', 'can_fuel_reserve', 'can_fuel_lph', 'derived.fuelSource', 'derived.veCellsPct', 'derived.fuelRelearnPct', 'derived.tripCost', 'derived.fuelLph', 'derived.instantKmPerL', 'derived.tripKmPerL', 'derived.tripFuelUsedL', 'derived.fuelRemainingL', 'fuel_raw', 'stft_b1', 'ltft_b1', 'lambda_v', 'ethanol_hint_pct']],
+    ['行程', ['can_speed', 'trip_distance_km', 'derived.tripDistanceKm', 'trip_km', 'odometer_km']],
+    ['电气', ['can_voltage', 'can_lights', 'can_defog', 'can_ac', 'esp_batt_v', 'esp_batt_min', 'esp_batt_rest', 'esp_batt_lowest', 'derived.battRestV', 'derived.battRestSocPct', 'derived.battCrankV', 'derived.battCrankS', 'derived.battCrankAttempts', 'derived.battCrankRecoverS', 'derived.battCrankPeakV', 'esp_crank_min', 'esp_crank_peak', 'esp_crank_s', 'esp_crank_recover_s', 'esp_crank_before', 'derived.battDiffV', 'derived.battGainAuto']],
+    ['运动', ['derived.accelG', 'derived.lateralG', 'derived.slopePct', 'derived.impactG', 'derived.bumps', 'derived.maxBrakeG',
       'derived.maxAccelG', 'derived.maxLateralG', 'derived.roughnessG', 'derived.imuStage', 'derived.imuCalState', 'derived.imuTempC', 'imu_ax', 'imu_ay', 'imu_az', 'imu_gx', 'imu_gy', 'imu_gz', 'imu_peak']],
-    ['Ambiente', ['cabin_temp', 'cabin_pressure', 'intake_temp', 'derived.ambientC', 'phone_pressure']],
-    ['Saúde do carro (app)', ['health.central', 'health.cooling', 'health.electric', 'health.intake', 'health.idle', 'health.mixture', 'health.exhaust', 'health.sensors', 'health.clutch']],
-    ['Fontes cruzadas', ['derived.positionEstimated', 'derived.estDistanceM', 'derived.estAccuracyM', 'derived.speedSource', 'derived.speedFactor', 'derived.speedFactorKm', 'derived.engineOn',
+    ['环境', ['cabin_temp', 'cabin_pressure', 'intake_temp', 'derived.ambientC', 'phone_pressure']],
+    ['车辆健康（应用）', ['health.central', 'health.cooling', 'health.electric', 'health.intake', 'health.idle', 'health.mixture', 'health.exhaust', 'health.sensors', 'health.clutch']],
+    ['交叉来源', ['derived.positionEstimated', 'derived.estDistanceM', 'derived.estAccuracyM', 'derived.speedSource', 'derived.speedFactor', 'derived.speedFactorKm', 'derived.engineOn',
       'derived.engineSource', 'derived.imuSource', 'derived.pressureSource', 'derived.slopeBaroPct', 'derived.slopeDiffDeg',
       'phone_ax', 'phone_ay', 'phone_az', 'phone_gx', 'phone_gy', 'phone_gz', 'phone_peak']],
-    ['Escuta CAN (ESP32)', ['esp_link_lines_s', 'esp_link_gap_ms', 'esp_link_dropped', 'esp_bt_cong_s', 'esp_bt_wait_ms', 'esp_bt_fail_b', 'esp_rx_missed', 'esp_rx_overrun', 'esp_rx_rec']],
-    ['Outros', []],
+    ['CAN 监听（ESP32）', ['esp_link_lines_s', 'esp_link_gap_ms', 'esp_link_dropped', 'esp_bt_cong_s', 'esp_bt_wait_ms', 'esp_bt_fail_b', 'esp_rx_missed', 'esp_rx_overrun', 'esp_rx_rec']],
+    ['其他', []],
   ];
 
   var deviceId = root.dataset.deviceId;
@@ -190,7 +190,7 @@
 
   /* ---------------- Computador de bordo (métricas "pc.*" enviadas pelo app) */
   var pc = {};
-  var PC_ECO = ['Econômico', 'Na média', 'Gastando'];
+  var PC_ECO = ['节能', '平均', '耗油'];
   function pcNum(v, d) { return typeof v === 'number' ? v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) : null; }
   function pcBrl(v) { return typeof v === 'number' ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : null; }
   function pcTime(s) {
@@ -211,7 +211,7 @@
     var band = isStale ? null : pc['pc.ecoBand'];
     var eco = document.getElementById('pc-eco');
     eco.dataset.band = typeof band === 'number' ? String(band) : '';
-    document.getElementById('pc-eco-text').textContent = typeof band === 'number' ? PC_ECO[band] : 'sem leitura';
+    document.getElementById('pc-eco-text').textContent = typeof band === 'number' ? PC_ECO[band] : '无读数';
     var kml = isStale ? null : pc['pc.instantKmPerL'];
     var lph = isStale ? null : pc['pc.instantLph'];
     document.getElementById('pc-now').textContent = pcNum(kml, 1) || pcNum(lph, 2) || '—';
@@ -219,8 +219,8 @@
     var sub = [];
     if (pcNum(kml, 1) && pcNum(lph, 1)) sub.push(pcNum(lph, 1) + ' L/h');
     if (pcNum(kml, 1) && pcBrl(pc['pc.costPerKmNow'])) sub.push(pcBrl(pc['pc.costPerKmNow']) + '/km');
-    if (!pcNum(kml, 1) && pcNum(lph, 2)) sub.push('parado com o motor ligado');
-    document.getElementById('pc-now-sub').textContent = isStale ? 'sem leitura agora' : (sub.join(' · ') || '—');
+    if (!pcNum(kml, 1) && pcNum(lph, 2)) sub.push('怠速运转');
+    document.getElementById('pc-now-sub').textContent = isStale ? '当前无读数' : (sub.join(' · ') || '—');
     var price = pc['pc.pricePerL'];
     pcLeg('pc-trip', pc['pc.tripKm'], pc['pc.tripL'], pc['pc.tripKmPerL'], pc['pc.tripCost']);
     pcLeg('pc-fuel', pc['pc.fuelUpKm'], pc['pc.fuelUpL'], pc['pc.fuelUpKmPerL'], typeof price === 'number' && typeof pc['pc.fuelUpL'] === 'number' ? price * pc['pc.fuelUpL'] : null);
@@ -228,12 +228,12 @@
     pcLeg('pc-recent', pc['pc.recentKm'], pc['pc.recentL'], pc['pc.recentKmPerL'], null);
     document.getElementById('pc-reserve').textContent = pcNum(pc['pc.rangeReserveKm'], 0) ? pcNum(pc['pc.rangeReserveKm'], 0) + ' km' : '—';
     document.getElementById('pc-empty').textContent = pcNum(pc['pc.rangeEmptyKm'], 0) ? pcNum(pc['pc.rangeEmptyKm'], 0) + ' km' : '—';
-    document.getElementById('pc-range-basis').textContent = pcNum(pc['pc.rangeKmPerL'], 1) ? 'Pela média de ' + pcNum(pc['pc.rangeKmPerL'], 1) + ' km/l e o nível do tanque.' : '';
+    document.getElementById('pc-range-basis').textContent = pcNum(pc['pc.rangeKmPerL'], 1) ? '按平均 ' + pcNum(pc['pc.rangeKmPerL'], 1) + ' km/l 与油箱油量估算。' : '';
     var st = [];
-    if (pc['pc.movingS']) st.push('Andando ' + pcTime(pc['pc.movingS']) + (pcNum(pc['pc.avgMovingKmh'], 0) ? ' · média ' + pcNum(pc['pc.avgMovingKmh'], 0) + ' km/h' : ''));
-    if (pc['pc.idleS']) st.push('Marcha lenta ' + pcTime(pc['pc.idleS']) + ' · ' + pcNum(pc['pc.idleFuelL'] || 0, 2) + ' L' + (typeof price === 'number' ? ' · ' + pcBrl(price * (pc['pc.idleFuelL'] || 0)) : ''));
-    if (pc['pc.fuelCutKm'] >= 0.1) st.push('Injeção cortada ' + pcNum(pc['pc.fuelCutKm'], 1) + ' km');
-    if (typeof pc['pc.ecoGreenPct'] === 'number') st.push('Verde ' + pcNum(pc['pc.ecoGreenPct'], 0) + '% · meio ' + pcNum(pc['pc.ecoMidPct'], 0) + '% · vermelho ' + pcNum(pc['pc.ecoRedPct'], 0) + '%');
+    if (pc['pc.movingS']) st.push('行驶 ' + pcTime(pc['pc.movingS']) + (pcNum(pc['pc.avgMovingKmh'], 0) ? ' · 平均 ' + pcNum(pc['pc.avgMovingKmh'], 0) + ' km/h' : ''));
+    if (pc['pc.idleS']) st.push('怠速 ' + pcTime(pc['pc.idleS']) + ' · ' + pcNum(pc['pc.idleFuelL'] || 0, 2) + ' L' + (typeof price === 'number' ? ' · ' + pcBrl(price * (pc['pc.idleFuelL'] || 0)) : ''));
+    if (pc['pc.fuelCutKm'] >= 0.1) st.push('断油 ' + pcNum(pc['pc.fuelCutKm'], 1) + ' km');
+    if (typeof pc['pc.ecoGreenPct'] === 'number') st.push('绿色 ' + pcNum(pc['pc.ecoGreenPct'], 0) + '% · 中间 ' + pcNum(pc['pc.ecoMidPct'], 0) + '% · 红色 ' + pcNum(pc['pc.ecoRedPct'], 0) + '%');
     var box = document.getElementById('pc-stats');
     box.replaceChildren.apply(box, st.map(function (t) { var sp = document.createElement('span'); sp.textContent = t; return sp; }));
   }
@@ -241,15 +241,15 @@
   function info(id) {
     if (LABELS[id]) return LABELS[id];
     var lambda = /^lambda_b(\d)s(\d)(_v)?$/.exec(id);
-    if (lambda) return ['Sonda lambda (B' + lambda[1] + 'S' + lambda[2] + ')', 'V', 2];
+    if (lambda) return ['氧传感器（B' + lambda[1] + 'S' + lambda[2] + '）', 'V', 2];
     var text = id.replace(/^derived\./, '').replace(/_/g, ' ');
     return [text.charAt(0).toUpperCase() + text.slice(1), '', 2];
   }
 
   function format(id, value) {
     if (id.indexOf('health.') === 0) return HEALTH_TEXT[value] || '—';
-    if (ON_OFF.indexOf(id) >= 0) return value >= 0.5 ? 'ligado' : 'desligado';
-    if (LIT.indexOf(id) >= 0) return value >= 0.5 ? 'aceso' : 'apagado';
+    if (ON_OFF.indexOf(id) >= 0) return value >= 0.5 ? '开启' : '关闭';
+    if (LIT.indexOf(id) >= 0) return value >= 0.5 ? '点亮' : '熄灭';
     if (VALUE_TEXT[id] && VALUE_TEXT[id][Math.round(value)]) return VALUE_TEXT[id][Math.round(value)];
     return value.toLocaleString('pt-BR', { maximumFractionDigits: info(id)[2] });
   }
@@ -270,7 +270,7 @@
       var col = node('div', 'col');
       var card = node('button', 'stat-card w-100');
       card.type = 'button';
-      card.title = 'Ver ' + meta[0] + ' no histórico';
+      card.title = '在历史记录中查看' + meta[0];
       var value = node('span', 'stat-value', '--');
       var unit = node('span', 'stat-unit', meta[1]);
       var line = node('span', 'stat-line');
@@ -298,9 +298,9 @@
 
   function groupOf(id) {
     for (var i = 0; i < GROUPS.length; i += 1) {
-      if (GROUPS[i][1].indexOf(id) >= 0 || (GROUPS[i][0] === 'Combustível' && /^lambda_/.test(id))) return GROUPS[i][0];
+      if (GROUPS[i][1].indexOf(id) >= 0 || (GROUPS[i][0] === '燃油' && /^lambda_/.test(id))) return GROUPS[i][0];
     }
-    return 'Outros';
+    return '其他';
   }
 
   function groupBox(name) {
@@ -596,16 +596,16 @@
 
   function ago(ms) {
     var seconds = Math.max(1, Math.round(ms / 1000));
-    if (seconds < 60) return seconds + ' s';
-    if (seconds < 3600) return Math.round(seconds / 60) + ' min';
-    if (seconds < 86400) return Math.round(seconds / 3600) + ' h';
-    return Math.round(seconds / 86400) + ' dias';
+    if (seconds < 60) return seconds + ' 秒';
+    if (seconds < 3600) return Math.round(seconds / 60) + ' 分钟';
+    if (seconds < 86400) return Math.round(seconds / 3600) + ' 小时';
+    return Math.round(seconds / 86400) + ' 天';
   }
 
   // O selo mostra se o carro está enviando, não se o navegador está ligado ao servidor.
   function tick() {
     if (!lastTs) {
-      status.textContent = 'Sem dados';
+      status.textContent = '无数据';
       status.className = 'badge text-bg-secondary';
       lastUpdate.textContent = '';
       return;
@@ -613,10 +613,10 @@
     var age = Date.now() - lastTs;
     var stale = age > STALE_MS;
     if (!stale) {
-      status.textContent = 'Ao vivo';
+      status.textContent = '实时';
       status.className = 'badge text-bg-success';
     } else {
-      status.textContent = 'Sem dados';
+      status.textContent = '无数据';
       status.className = 'badge text-bg-warning';
     }
     // Sem transmissão, os cartões mostram a última leitura que chegou, não o momento atual.
@@ -629,7 +629,7 @@
       renderPc();
     }
     // Sem transmissão, o selo do topo diz de quando é a última leitura (os cartões têm a nota no rodapé).
-    lastUpdate.textContent = 'Última leitura há ' + ago(age);
+    lastUpdate.textContent = '上次读数：' + ago(age) + '前';
     lastUpdate.title = new Date(lastTs).toLocaleString('pt-BR');
   }
 

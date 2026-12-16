@@ -58,14 +58,14 @@ class DiagnosticsBridge(private val activity: MainActivity) {
         val serial = BluetoothSerialManager(activity)
         val names = runCatching { AppSettings.adapterNames(activity, activity.currentProfile().profile.adapter.deviceNames) }.getOrDefault(emptyList())
         val reason = when {
-            ConsoleSession.isActive -> "Feche o console para ler as falhas."
-            FaultScan.isActive -> "Leitura em andamento."
-            !serial.hasConnectPermission() -> "Permita o Bluetooth para o app."
-            !serial.isBluetoothOn() -> "Ligue o Bluetooth do celular."
-            serial.findBondedDevice(names) == null -> "Pareie o adaptador OBD deste veículo no Bluetooth."
+            ConsoleSession.isActive -> "读取故障前请先关闭总线控制台。"
+            FaultScan.isActive -> "正在读取。"
+            !serial.hasConnectPermission() -> "请授予应用蓝牙权限。"
+            !serial.isBluetoothOn() -> "请打开手机的蓝牙。"
+            serial.findBondedDevice(names) == null -> "请在蓝牙中配对此车辆的 OBD 适配器。"
             else -> null
         }
-        return JSONObject().put("ready", reason == null).put("reason", reason ?: "Com a ignição ligada, o app conecta, lê e desconecta.").toString()
+        return JSONObject().put("ready", reason == null).put("reason", reason ?: "打开点火开关后，应用会自动连接、读取并断开。").toString()
     }
 
     /**
@@ -77,10 +77,10 @@ class DiagnosticsBridge(private val activity: MainActivity) {
         val loaded = activity.currentProfile()
         val names = AppSettings.canAdapterNames(activity)
         when {
-            ObdForegroundService.isRunning -> JSONObject().put("ok", false).put("error", "Durante a captura, veja os valores em Sensores.").toString()
-            com.universal.obddashboard.can.ota.FirmwareUpdate.isActive -> JSONObject().put("ok", false).put("error", "Atualização do firmware do ESP32 em andamento.").toString()
-            loaded.canSignals.isEmpty() -> JSONObject().put("ok", false).put("error", "O perfil deste veículo não tem sinais CAN mapeados.").toString()
-            names.isEmpty() -> JSONObject().put("ok", false).put("error", "Escolha o adaptador de escuta e salve.").toString()
+            ObdForegroundService.isRunning -> JSONObject().put("ok", false).put("error", "采集期间请在“传感器”中查看数值。").toString()
+            com.universal.obddashboard.can.ota.FirmwareUpdate.isActive -> JSONObject().put("ok", false).put("error", "ESP32 固件更新正在进行中。").toString()
+            loaded.canSignals.isEmpty() -> JSONObject().put("ok", false).put("error", "此车辆的配置档案未映射 CAN 信号。").toString()
+            names.isEmpty() -> JSONObject().put("ok", false).put("error", "请选择监听适配器并保存。").toString()
             else -> {
                 val latest = java.util.concurrent.ConcurrentHashMap<String, Double>()
                 var status = ""
@@ -94,7 +94,7 @@ class DiagnosticsBridge(private val activity: MainActivity) {
                     )
                 }
                 JSONObject().put("ok", link.frames > 0).put("frames", link.frames).put("values", values)
-                    .put("error", if (link.frames > 0) JSONObject.NULL else status.ifEmpty { "Nenhum quadro recebido. Confira se a ignição está ligada." })
+                    .put("error", if (link.frames > 0) JSONObject.NULL else status.ifEmpty { "未收到任何帧。请检查点火开关是否已打开。" })
                     .toString()
             }
         }
@@ -121,9 +121,9 @@ class DiagnosticsBridge(private val activity: MainActivity) {
         activity.runOnUiThread { activity.startActivity(TripExportFiles.shareIntent(activity, file, "application/gzip")) }
         "ok"
     } catch (e: DiagnosticFiles.DiagnosticFileException) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     } catch (e: Exception) {
-        "Falha ao exportar: ${e.message}"
+        "导出失败：${e.message}"
     }
 
     /** Ajustes → Gravação de diagnóstico → Exportar rede CAN (.log): os quadros CAN da gravação no formato do candump. */
@@ -134,9 +134,9 @@ class DiagnosticsBridge(private val activity: MainActivity) {
             activity.runOnUiThread { activity.startActivity(TripExportFiles.shareIntent(activity, file, "text/plain")) }
             "ok"
         } catch (e: DiagnosticFiles.DiagnosticFileException) {
-            e.message ?: "erro"
+            e.message ?: "错误"
         } catch (e: Exception) {
-            "Falha ao exportar: ${e.message}"
+            "导出失败：${e.message}"
         }
     }
 
@@ -148,7 +148,7 @@ class DiagnosticsBridge(private val activity: MainActivity) {
     fun exportCanDbc(): String = try {
         val loaded = activity.currentProfile()
         if (loaded.canSignals.isEmpty()) {
-            "O perfil deste veículo não tem sinais CAN mapeados."
+            "此车辆的配置档案未映射 CAN 信号。"
         } else {
             val text = CanDbc.generate(loaded.id, loaded.profile.vehicleName, loaded.canSignals)
             val file = File(TripExportFiles.exportDir(activity), CanDbc.fileName(loaded.id))
@@ -157,7 +157,7 @@ class DiagnosticsBridge(private val activity: MainActivity) {
             "ok"
         }
     } catch (e: Exception) {
-        "Falha ao exportar: ${e.message}"
+        "导出失败：${e.message}"
     }
 
     /** Ajustes → Diagnóstico → Gravação de diagnóstico: todas as gravações num .zip, no menu de compartilhamento. */
@@ -168,9 +168,9 @@ class DiagnosticsBridge(private val activity: MainActivity) {
             activity.runOnUiThread { activity.startActivity(TripExportFiles.shareIntent(activity, file, "application/zip")) }
             "ok"
         } catch (e: DiagnosticFiles.DiagnosticFileException) {
-            e.message ?: "erro"
+            e.message ?: "错误"
         } catch (e: Exception) {
-            "Falha ao exportar: ${e.message}"
+            "导出失败：${e.message}"
         }
     }
 
@@ -180,7 +180,7 @@ class DiagnosticsBridge(private val activity: MainActivity) {
         val r = DiagnosticFiles.deleteAll(activity)
         JSONObject().put("deleted", r.deleted).put("bytes", r.bytes).put("kept", r.kept).toString()
     } catch (e: Exception) {
-        JSONObject().put("error", e.message ?: "erro").toString()
+        JSONObject().put("error", e.message ?: "错误").toString()
     }
 
     @JavascriptInterface
@@ -188,7 +188,7 @@ class DiagnosticsBridge(private val activity: MainActivity) {
         DiagnosticFiles.delete(activity, name)
         "ok"
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     /** Últimas linhas (JSON Lines) de um arquivo de diagnóstico, para rever no console. */
@@ -196,7 +196,7 @@ class DiagnosticsBridge(private val activity: MainActivity) {
     fun readDiagnostic(name: String): String = try {
         JSONObject().put("lines", JSONArray(DiagnosticFiles.tail(activity, name, MainActivity.CONSOLE_REVIEW_LINES))).toString()
     } catch (e: Exception) {
-        JSONObject().put("error", e.message ?: "erro").toString()
+        JSONObject().put("error", e.message ?: "错误").toString()
     }
 
     /** [baud]: nome de [CanListener.Baud] ou "auto". Retorna "ok" ou o motivo de não começar. */
@@ -223,7 +223,7 @@ class DiagnosticsBridge(private val activity: MainActivity) {
         activity.runOnUiThread { activity.startActivity(TripExportFiles.shareIntent(activity, file, "application/zip")) }
         "ok"
     } catch (e: Exception) {
-        "Falha ao gerar o backup: ${e.message}"
+        "生成备份失败：${e.message}"
     }
 
     @JavascriptInterface

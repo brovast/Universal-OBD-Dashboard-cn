@@ -48,7 +48,7 @@ class BackupTest {
         File(context.filesDir, "profiles").deleteRecursively()
 
         val msg = runBlocking { BackupManager.restore(context, Uri.fromFile(zip)) }.message
-        assertTrue(msg, msg.contains("1 viagens") && msg.contains("1 abastecimentos"))
+        assertTrue(msg, msg.contains("1 个行程") && msg.contains("1 条加油记录"))
         val restored = AppDatabase.get(context)
         runBlocking { assertEquals(418.0, restored.tripDao().recentTrips(10, "v1").single().distanceKm, 0.0) }
         // Backup de antes dos veículos: os ajustes gerais passam ao primeiro veículo
@@ -87,7 +87,7 @@ class BackupTest {
         assertTrue(remote.getBoolean("send_gps@v1", false))
         assertTrue(remote.getBoolean("enabled@v1", false))
         assertFalse(remote.contains("token_enc@v1") || remote.contains("cursor@v1"))
-        assertTrue(msg, msg.contains("chave da IA") && msg.contains("pareie com o painel"))
+        assertTrue(msg, msg.contains("AI 密钥") && msg.contains("请与面板配对"))
         val web = runBlocking { BackupManager.restore(context, Uri.fromFile(zip)) }.webSettings.orEmpty()
         assertTrue(web, web.contains("\"dash.look\":\"hud\"") && web.contains("app-theme") && !web.contains("lixo"))
     }
@@ -120,11 +120,11 @@ class BackupTest {
     @Test fun rejectsBadArchives() {
         val dir = File.createTempFile("work", "").apply { delete(); mkdirs() }
         fun err(f: File) = runCatching { BackupArchive.read(f, dir, 3) }.exceptionOrNull()?.message.orEmpty()
-        assertTrue(err(File.createTempFile("nozip", ".zip").apply { writeText("não é zip") }).contains("válido"))
+        assertTrue(err(File.createTempFile("nozip", ".zip").apply { writeText("não é zip") }).contains("有效的备份文件"))
         val newer = """{"format":1,"app_version":"9.9","db_version":99,"created_at":1}""".toByteArray()
-        assertTrue(err(zipOf("manifest.json" to newer, "database.db" to sqliteHeader)).contains("mais nova"))
+        assertTrue(err(zipOf("manifest.json" to newer, "database.db" to sqliteHeader)).contains("更新版本的应用"))
         val ok = """{"format":1,"app_version":"0.7","db_version":3,"created_at":1}""".toByteArray()
-        assertTrue(err(zipOf("manifest.json" to ok, "database.db" to "lixo".toByteArray())).contains("corrompido"))
+        assertTrue(err(zipOf("manifest.json" to ok, "database.db" to "lixo".toByteArray())).contains("已损坏"))
         // Nomes perigosos no zip são ignorados (nada é escrito fora da pasta de trabalho)
         val c = BackupArchive.read(zipOf("manifest.json" to ok, "database.db" to sqliteHeader,
             "profiles/../../evil.json" to "{}".toByteArray(), "/etc/x" to "x".toByteArray(), "profiles/bom.json" to "{}".toByteArray()), dir, 3)

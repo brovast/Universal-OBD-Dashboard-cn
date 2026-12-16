@@ -35,16 +35,16 @@ class RemoteClient(baseUrl: String, private val transport: Transport = UrlTransp
         val res = transport.post("$base/api/v1/devices/register", JSON_HEADERS, body, TIMEOUT_MS)
         when (res.code) {
             200 -> Unit
-            401 -> throw PairingException("Código inválido ou vencido. Gere outro no painel.")
-            400 -> throw PairingException("Confira o código: ele tem 12 letras e números.")
-            429 -> throw PairingException("Muitas tentativas. Aguarde alguns minutos.")
-            else -> throw PairingException("O servidor não respondeu como esperado (${res.code}).")
+            401 -> throw PairingException("配对码无效或已过期。请在面板中生成新的配对码。")
+            400 -> throw PairingException("请检查配对码：应为 12 位字母和数字。")
+            429 -> throw PairingException("尝试次数过多。请等待几分钟。")
+            else -> throw PairingException("服务器响应异常（${res.code}）。")
         }
         val o = runCatching { Json.parseToJsonElement(res.body).jsonObject }.getOrNull()
         val token = o?.get("deviceToken")?.jsonPrimitive?.content
         val id = o?.get("deviceId")?.jsonPrimitive?.content
         if (token == null || id == null || !token.startsWith("obd_dev_")) {
-            throw PairingException("Resposta inesperada: confira o endereço do servidor.")
+            throw PairingException("响应异常：请检查服务器地址。")
         }
         return Pairing(id, o["deviceName"]?.jsonPrimitive?.content.orEmpty(), token)
     }
@@ -86,9 +86,9 @@ class RemoteClient(baseUrl: String, private val transport: Transport = UrlTransp
             val text = raw.trim().trimEnd('/')
             val uri = runCatching { URI(text) }.getOrNull()
             require(uri != null && uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrEmpty()) {
-                "O endereço precisa começar com https://"
+                "地址必须以 https:// 开头"
             }
-            require(uri.userInfo == null && uri.query == null && uri.fragment == null) { "Use só o endereço do servidor." }
+            require(uri.userInfo == null && uri.query == null && uri.fragment == null) { "仅填写服务器地址。" }
             return text
         }
     }

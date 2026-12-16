@@ -107,7 +107,7 @@ class ObdCoreTest {
         assertEquals("fiat_uno_vivace_7gf", p.id)
         assertTrue("linha K pelo manual: protocolo detectado por ATDPN, não fixado em CAN", !p.isCan)
         assertTrue("ATSP5" in p.profile.initCommands)       // fixo: sem busca automática pelos protocolos CAN
-        assertEquals("Sonda lambda pré-catalisador (HEGO 1)", p.profile.describeDtc("p0130"))
+        assertEquals("催化器前氧传感器（HEGO 1）", p.profile.describeDtc("p0130"))
         assertEquals(27, p.profile.dtcDescriptions.size)
         assertEquals(6250.0, p.profile.dashboard.rpmRedline, 0.0)
         assertEquals(48.0, p.profile.fuel!!.tankCapacityL, 0.0)

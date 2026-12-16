@@ -65,10 +65,10 @@ object Maintenance {
         val days = s.remainingDays
         val porKm = km != null && (days == null || km / 40.0 <= days)   // o que chega primeiro (~40 km por dia)
         return when {
-            porKm && km!! <= 0 -> ": vencida há ${"%,.0f".format(-km).replace(',', '.')} km"
-            porKm -> ": faltam ${"%,.0f".format(km).replace(',', '.')} km"
-            days != null && days < 0 -> ": vencida há ${-days} dias"
-            days != null -> ": vence em $days dias"
+            porKm && km!! <= 0 -> "：已逾期 ${"%,.0f".format(-km).replace(',', '.')} km"
+            porKm -> "：还剩 ${"%,.0f".format(km).replace(',', '.')} km"
+            days != null && days < 0 -> "：已逾期 ${-days} 天"
+            days != null -> "：还有 $days 天到期"
             else -> ""
         }
     }
@@ -87,17 +87,17 @@ object Maintenance {
     )
 
     val PRESETS = listOf(
-        Preset("Troca de óleo do motor", 10_000.0, 12, wear = OilLife.WEAR_ENGINE_OIL),
-        Preset("Filtro de óleo", 10_000.0, 12),
-        Preset("Filtro de ar do motor", 20_000.0, 24),
-        Preset("Filtro de combustível", 20_000.0, 24),
-        Preset("Filtro de ar da cabine", 15_000.0, 12),
-        Preset("Velas de ignição", 30_000.0, null),
-        Preset("Correia dentada", 50_000.0, 48),
-        Preset("Fluido de freio", null, 24),
-        Preset("Líquido de arrefecimento", 40_000.0, 24),
-        Preset("Alinhamento e balanceamento", 10_000.0, 12),
-        Preset("Rodízio dos pneus", 10_000.0, null),
+        Preset("更换发动机机油", 10_000.0, 12, wear = OilLife.WEAR_ENGINE_OIL),
+        Preset("机油滤清器", 10_000.0, 12),
+        Preset("发动机空气滤清器", 20_000.0, 24),
+        Preset("燃油滤清器", 20_000.0, 24),
+        Preset("空调滤清器", 15_000.0, 12),
+        Preset("火花塞", 30_000.0, null),
+        Preset("正时皮带", 50_000.0, 48),
+        Preset("制动液", null, 24),
+        Preset("冷却液", 40_000.0, 24),
+        Preset("四轮定位与动平衡", 10_000.0, 12),
+        Preset("轮胎换位", 10_000.0, null),
     )
 
     /**
@@ -105,9 +105,9 @@ object Maintenance {
      * vale a data impressa nela.
      */
     val DOC_PRESETS = listOf(
-        Preset("Licenciamento (CRLV)", null, 12),
+        Preset("车辆许可（CRLV）", null, 12),
         Preset("IPVA", null, 12),
-        Preset("Seguro do carro", null, 12),
-        Preset("CNH do motorista", null, null, "Vale a data de validade impressa na CNH"),
+        Preset("车辆保险", null, 12),
+        Preset("驾驶员驾照（CNH）", null, null, "以 CNH 上注明的有效日期为准"),
     )
 }

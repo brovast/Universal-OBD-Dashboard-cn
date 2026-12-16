@@ -1,111 +1,111 @@
 <div class="ficha">
   <div class="ficha-acoes d-flex flex-wrap gap-2 mb-3">
-    <button class="btn btn-primary btn-sm" type="button" id="ficha-imprimir"><i class="fa-solid fa-print me-1" aria-hidden="true"></i>Imprimir ou salvar PDF</button>
-    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Voltar ao veículo</a>
+    <button class="btn btn-primary btn-sm" type="button" id="ficha-imprimir"><i class="fa-solid fa-print me-1" aria-hidden="true"></i>打印或保存 PDF</button>
+    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>返回车辆</a>
   </div>
 
   <header class="ficha-cabecalho mb-3">
-    <h1 class="h4 mb-1"><i class="fa-solid fa-screwdriver-wrench me-2" aria-hidden="true"></i>Ficha do veículo para a oficina</h1>
+    <h1 class="h4 mb-1"><i class="fa-solid fa-screwdriver-wrench me-2" aria-hidden="true"></i>维修厂车辆档案</h1>
     <dl class="ficha-dados mb-0">
-      <div><dt>Veículo</dt><dd>{{device.name}}</dd></div>
-      <div><dt>Hodômetro</dt><dd class="font-telemetry">{{#if odometerKm}}{{num odometerKm 0}} km{{else}}—{{/if}}</dd></div>
-      <div><dt>Gerada em</dt><dd>{{date geradaEm}}</dd></div>
-      <div><dt>App</dt><dd>{{#if device.appVersion}}{{device.appVersion}}{{else}}—{{/if}}</dd></div>
+      <div><dt>车辆</dt><dd>{{device.name}}</dd></div>
+      <div><dt>里程表</dt><dd class="font-telemetry">{{#if odometerKm}}{{num odometerKm 0}} km{{else}}—{{/if}}</dd></div>
+      <div><dt>生成时间</dt><dd>{{date geradaEm}}</dd></div>
+      <div><dt>应用</dt><dd>{{#if device.appVersion}}{{device.appVersion}}{{else}}—{{/if}}</dd></div>
     </dl>
-    <p class="small text-body-secondary mt-2 mb-0">Dados lidos pelo app no carro (OBD-II e rede do painel). São indícios para o diagnóstico, não um laudo. A localização do veículo não faz parte desta ficha.</p>
+    <p class="small text-body-secondary mt-2 mb-0">数据由应用从车辆读取（OBD-II 与仪表网络）。这些是诊断线索，并非鉴定报告。本档案不包含车辆位置。</p>
   </header>
 
   <section class="ficha-bloco mb-3" aria-labelledby="ficha-falhas">
-    <h2 class="h6" id="ficha-falhas">Códigos de falha</h2>
+    <h2 class="h6" id="ficha-falhas">故障码</h2>
     {{#if faults.length}}
     <table class="table table-sm table-striped table-hover align-middle mb-0">
-      <thead class="table-dark"><tr><th scope="col">Código</th><th scope="col">Descrição</th><th scope="col">Situação</th><th scope="col">Primeira vez</th><th scope="col">Última vez</th></tr></thead>
+      <thead class="table-dark"><tr><th scope="col">故障码</th><th scope="col">说明</th><th scope="col">状态</th><th scope="col">首次</th><th scope="col">最近</th></tr></thead>
       <tbody>
-        {{#each faultsActive}}<tr><td class="font-monospace fw-semibold">{{code}}</td><td data-dtc-describe="{{code}}">—</td><td><span class="badge text-bg-danger">Ativa</span></td><td>{{date firstSeen}}</td><td>{{date lastSeen}}</td></tr>{{/each}}
-        {{#each faultsOld}}<tr><td class="font-monospace fw-semibold">{{code}}</td><td data-dtc-describe="{{code}}">—</td><td><span class="badge text-bg-secondary">Não aparece mais</span></td><td>{{date firstSeen}}</td><td>{{date lastSeen}}</td></tr>{{/each}}
+        {{#each faultsActive}}<tr><td class="font-monospace fw-semibold">{{code}}</td><td data-dtc-describe="{{code}}">—</td><td><span class="badge text-bg-danger">活跃</span></td><td>{{date firstSeen}}</td><td>{{date lastSeen}}</td></tr>{{/each}}
+        {{#each faultsOld}}<tr><td class="font-monospace fw-semibold">{{code}}</td><td data-dtc-describe="{{code}}">—</td><td><span class="badge text-bg-secondary">已消失</span></td><td>{{date firstSeen}}</td><td>{{date lastSeen}}</td></tr>{{/each}}
       </tbody>
     </table>
     {{else}}
-    <p class="mb-0">Nenhum código de falha enviado pelo app.</p>
+    <p class="mb-0">应用尚未发送任何故障码。</p>
     {{/if}}
   </section>
 
   <section class="ficha-bloco mb-3" aria-labelledby="ficha-prontidao">
-    <h2 class="h6" id="ficha-prontidao">Monitores de prontidão{{#if readiness}} <span class="badge {{#if readiness.allComplete}}text-bg-success{{else}}text-bg-warning{{/if}}">{{readiness.label}}</span>{{/if}}</h2>
+    <h2 class="h6" id="ficha-prontidao">就绪监测项{{#if readiness}} <span class="badge {{#if readiness.allComplete}}text-bg-success{{else}}text-bg-warning{{/if}}">{{readiness.label}}</span>{{/if}}</h2>
     {{#if readiness}}
     {{#if readiness.monitors.length}}
-    <p class="mb-1">{{#each readiness.monitors}}{{#unless @first}} · {{/unless}}{{name}}: {{#if complete}}completo{{else}}em teste{{/if}}{{/each}}</p>
+    <p class="mb-1">{{#each readiness.monitors}}{{#unless @first}} · {{/unless}}{{name}}：{{#if complete}}已完成{{else}}检测中{{/if}}{{/each}}</p>
     {{else}}
-    <p class="mb-1">A ECU não informa monitores.</p>
+    <p class="mb-1">ECU 未报告监测项。</p>
     {{/if}}
-    <p class="small text-body-secondary mb-0">Lidos (0101) em {{date readiness.at}}.</p>
+    <p class="small text-body-secondary mb-0">读取时间（0101）：{{date readiness.at}}。</p>
     {{else}}
-    <p class="mb-0">Ainda sem leitura dos monitores.</p>
+    <p class="mb-0">尚无监测项读数。</p>
     {{/if}}
   </section>
 
   <section class="ficha-bloco mb-3" aria-labelledby="ficha-saude">
-    <h2 class="h6" id="ficha-saude">Saúde do carro</h2>
+    <h2 class="h6" id="ficha-saude">车辆健康</h2>
     {{#if appHealth.length}}
-    <p class="small text-body-secondary mb-1">Pré-diagnóstico do app (repetido em 3 das últimas 5 viagens):</p>
+    <p class="small text-body-secondary mb-1">应用预诊断（最近 5 次行程中出现 3 次）：</p>
     <ul class="list-unstyled mb-2">
-      {{#each appHealth}}<li><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}Normal{{/if}}{{#if (eq level "warn")}}Atenção{{/if}}{{#if (eq level "bad")}}Verificar{{/if}}</span> {{topic}}</li>{{/each}}
+      {{#each appHealth}}<li><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}正常{{/if}}{{#if (eq level "warn")}}注意{{/if}}{{#if (eq level "bad")}}需检查{{/if}}</span> {{topic}}</li>{{/each}}
     </ul>
     {{/if}}
     {{#if health.findings.length}}
-    <p class="small text-body-secondary mb-1">Últimos 14 dias, comparados com os limites do pré-diagnóstico, e o desgaste lento:</p>
+    <p class="small text-body-secondary mb-1">最近 14 天与预诊断限值的对比，以及缓慢劣化：</p>
     <ul class="list-unstyled mb-0">
-      {{#each health.findings}}<li><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}Normal{{/if}}{{#if (eq level "warn")}}Atenção{{/if}}{{#if (eq level "bad")}}Verificar{{/if}}{{#if (eq level "info")}}Mudança{{/if}}</span> <b>{{topic}}:</b> {{text}}</li>{{/each}}
+      {{#each health.findings}}<li><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}正常{{/if}}{{#if (eq level "warn")}}注意{{/if}}{{#if (eq level "bad")}}需检查{{/if}}{{#if (eq level "info")}}变化{{/if}}</span> <b>{{topic}}:</b> {{text}}</li>{{/each}}
     </ul>
     {{else}}{{#unless appHealth.length}}
-    <p class="mb-0">Ainda sem dias suficientes de captura para um resumo.</p>
+    <p class="mb-0">采集天数不足，尚无法生成摘要。</p>
     {{/unless}}{{/if}}
   </section>
 
   <section class="ficha-bloco mb-3" aria-labelledby="ficha-leituras">
-    <h2 class="h6" id="ficha-leituras">Últimas leituras válidas (24 h)</h2>
+    <h2 class="h6" id="ficha-leituras">最近有效读数（24 小时）</h2>
     {{#if readings.length}}
     <table class="table table-sm table-striped table-hover align-middle mb-0">
-      <thead class="table-dark"><tr><th scope="col">Sinal</th><th scope="col" class="text-end">Valor</th><th scope="col">Lido em</th></tr></thead>
+      <thead class="table-dark"><tr><th scope="col">信号</th><th scope="col" class="text-end">数值</th><th scope="col">读取时间</th></tr></thead>
       <tbody>
         {{#each readings}}<tr><td>{{label}}</td><td class="text-end">{{num value digits}} {{unit}}</td><td>{{date at}}</td></tr>{{/each}}
       </tbody>
     </table>
     {{else}}
-    <p class="mb-0">Sem leituras nas últimas 24 horas.</p>
+    <p class="mb-0">最近 24 小时无读数。</p>
     {{/if}}
   </section>
 
   <section class="ficha-bloco mb-3" aria-labelledby="ficha-manutencao">
-    <h2 class="h6" id="ficha-manutencao">Manutenção{{#if maintenanceAttention.length}} <span class="badge text-bg-danger">{{maintenanceAttention.length}} pede atenção</span>{{/if}}</h2>
+    <h2 class="h6" id="ficha-manutencao">保养{{#if maintenanceAttention.length}} <span class="badge text-bg-danger">{{maintenanceAttention.length}} 项需注意</span>{{/if}}</h2>
     {{#if maintenance.items.length}}
     <table class="table table-sm table-striped table-hover align-middle mb-0">
-      <thead class="table-dark"><tr><th scope="col">Item</th><th scope="col">Situação</th><th scope="col">Próxima</th><th scope="col">Última vez</th></tr></thead>
+      <thead class="table-dark"><tr><th scope="col">项目</th><th scope="col">状态</th><th scope="col">下次</th><th scope="col">上次</th></tr></thead>
       <tbody>
         {{#each maintenance.items}}<tr><td>{{name}}{{#if notes}}<div class="small text-body-secondary">{{notes}}</div>{{/if}}</td><td><span class="badge health-badge health-{{tone}}">{{label}}</span></td><td>{{when}}</td><td>{{#if last}}{{last}}{{else}}—{{/if}}</td></tr>{{/each}}
       </tbody>
     </table>
     {{else}}
-    <p class="mb-0">Nenhum item de manutenção registrado no app.</p>
+    <p class="mb-0">应用中未记录任何保养项目。</p>
     {{/if}}
   </section>
 
   <section class="ficha-bloco mb-3" aria-labelledby="ficha-viagens">
-    <h2 class="h6" id="ficha-viagens">Últimas viagens</h2>
+    <h2 class="h6" id="ficha-viagens">最近行程</h2>
     {{#if trips.length}}
     <table class="table table-sm table-striped table-hover align-middle mb-0">
-      <thead class="table-dark"><tr><th scope="col">Início</th><th scope="col" class="text-end">Duração</th><th scope="col" class="text-end">Distância</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">Vel. máx.</th><th scope="col" class="text-end">Temp. máx.</th></tr></thead>
+      <thead class="table-dark"><tr><th scope="col">开始</th><th scope="col" class="text-end">时长</th><th scope="col" class="text-end">距离</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">最高车速</th><th scope="col" class="text-end">最高温度</th></tr></thead>
       <tbody>
         {{#each trips}}<tr><td>{{date start}}</td><td class="text-end">{{minutes}} min</td><td class="text-end">{{num km 1}} km</td><td class="text-end">{{num kmPerL 1}}</td><td class="text-end">{{num maxSpeed 0}} km/h</td><td class="text-end">{{num maxCoolant 0}} °C</td></tr>{{/each}}
       </tbody>
     </table>
     {{else}}
-    <p class="mb-0">Nenhuma viagem enviada ainda.</p>
+    <p class="mb-0">尚未发送任何行程。</p>
     {{/if}}
   </section>
 
   <section class="ficha-bloco ficha-anotacoes" aria-labelledby="ficha-notas">
-    <h2 class="h6" id="ficha-notas">Anotações da oficina</h2>
+    <h2 class="h6" id="ficha-notas">维修厂备注</h2>
     <div class="ficha-linhas" aria-hidden="true"></div>
   </section>
 </div>

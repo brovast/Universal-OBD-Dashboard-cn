@@ -18,7 +18,7 @@ data class UserAlarm(
         id = "user_$id",
         level = if (critical) "critical" else "warning",
         condition = "$output ${if (above) ">" else "<"} ${BigDecimal.valueOf(value).toPlainString()}",
-        message = "${meta.name}: {$output} ${meta.unit}".trim(),
+        message = "${meta.name}：{$output} ${meta.unit}".trim(),
         sustainMs = SUSTAIN_MS,
     )
 

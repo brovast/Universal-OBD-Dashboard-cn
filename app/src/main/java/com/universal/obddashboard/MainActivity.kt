@@ -81,12 +81,12 @@ class MainActivity : ComponentActivity() {
             val result = try {
                 val text = contentResolver.openInputStream(uri)?.use { input ->
                     val bytes = input.readNBytesCompat(MAX_CSV_BYTES + 1)
-                    if (bytes.size > MAX_CSV_BYTES) throw IllegalArgumentException("Arquivo grande demais para um CSV de abastecimentos")
+                    if (bytes.size > MAX_CSV_BYTES) throw IllegalArgumentException("加油记录 CSV 文件过大")
                     String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
-                } ?: throw IllegalArgumentException("Não foi possível abrir o arquivo")
+                } ?: throw IllegalArgumentException("无法打开文件")
                 JSONObject().put("ok", true).put("text", text)
             } catch (e: Exception) {
-                JSONObject().put("ok", false).put("error", e.message ?: "erro")
+                JSONObject().put("ok", false).put("error", e.message ?: "错误")
             }
             pushJs("window.onFuelCsvPicked && window.onFuelCsvPicked($result)")
         }
@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
                 } catch (e: BackupArchive.BackupException) {
                     JSONObject().put("ok", false).put("error", e.message)
                 } catch (e: Exception) {
-                    JSONObject().put("ok", false).put("error", "Falha ao restaurar: ${e.message}")
+                    JSONObject().put("ok", false).put("error", "恢复失败：${e.message}")
                 }
                 refreshTotalKm()
                 pushJs("window.onBackupRestored && window.onBackupRestored($result)")
@@ -179,7 +179,7 @@ class MainActivity : ComponentActivity() {
                 override fun onJsAlert(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
                     AlertDialog.Builder(this@MainActivity)
                         .setMessage(message)
-                        .setPositiveButton("OK") { _, _ -> result.confirm() }
+                        .setPositiveButton("确定") { _, _ -> result.confirm() }
                         .setOnCancelListener { result.confirm() }
                         .show()
                     return true
@@ -188,8 +188,8 @@ class MainActivity : ComponentActivity() {
                 override fun onJsConfirm(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
                     AlertDialog.Builder(this@MainActivity)
                         .setMessage(message)
-                        .setPositiveButton("Confirmar") { _, _ -> result.confirm() }
-                        .setNegativeButton("Cancelar") { _, _ -> result.cancel() }
+                        .setPositiveButton("确认") { _, _ -> result.confirm() }
+                        .setNegativeButton("取消") { _, _ -> result.cancel() }
                         .setOnCancelListener { result.cancel() }
                         .show()
                     return true
@@ -383,7 +383,7 @@ class MainActivity : ComponentActivity() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                o.put("ok", false).put("error", e.message ?: "erro")
+                o.put("ok", false).put("error", e.message ?: "错误")
             }
             pushJs("window.onBridgeResult && window.onBridgeResult($o)")
         }

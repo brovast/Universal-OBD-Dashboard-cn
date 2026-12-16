@@ -23,7 +23,7 @@ export default function vehicleRoutes(app, { api, requireUser, context }) {
       prefs = data.device.dashPrefs ?? null;
     }
     return reply.view('modules/vehicle/views/panel.hbs', context(request, {
-      title: 'Painel do veículo',
+      title: '车辆仪表盘',
       devices: usable.map((d) => ({ ...d, selected: d.id === id })),
       deviceId: id,
       replayTrip,

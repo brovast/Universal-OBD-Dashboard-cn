@@ -15,10 +15,10 @@ import kotlin.math.roundToInt
  * jeito de dirigir: não entra no aprendizado nem na nota ([MOTION] são os que entram).
  */
 enum class DriveEventType(val code: Int, val label: String) {
-    BRAKE(1, "Frenagem brusca"),
-    ACCEL(2, "Aceleração brusca"),
-    TURN(3, "Curva brusca"),
-    IMPACT(4, "Impacto");
+    BRAKE(1, "急刹车"),
+    ACCEL(2, "急加速"),
+    TURN(3, "急转弯"),
+    IMPACT(4, "碰撞");
 
     companion object {
         fun of(code: Int): DriveEventType? = entries.firstOrNull { it.code == code }

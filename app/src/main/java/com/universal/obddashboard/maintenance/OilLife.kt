@@ -30,9 +30,9 @@ object OilLife {
     data class Base(val id: String, val label: String, val km: Double, val months: Int)
 
     val BASES = listOf(
-        Base("mineral", "Mineral", 5_000.0, 6),
-        Base("semissintetico", "Semissintético", 10_000.0, 12),
-        Base("sintetico", "Sintético", 15_000.0, 12),
+        Base("mineral", "矿物油", 5_000.0, 6),
+        Base("semissintetico", "半合成", 10_000.0, 12),
+        Base("sintetico", "全合成", 15_000.0, 12),
     )
 
     /** Viscosidades da SAE J300 vendidas para carros (multigrau e grau único). */

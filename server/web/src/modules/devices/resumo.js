@@ -2,8 +2,8 @@
 // /internal/devices/:id/summary (contas em server/api/src/consumo.js, iguais às do ConsumptionReport.kt).
 
 const TZ = 'America/Sao_Paulo';
-const FUEL = { gasoline: 'Gasolina', ethanol: 'Etanol' };
-const FUEL_TYPE = { gasoline: 'Gasolina', gasoline_premium: 'Gasolina aditivada', ethanol: 'Etanol', mix: 'Mistura' };
+const FUEL = { gasoline: '汽油', ethanol: '乙醇燃料' };
+const FUEL_TYPE = { gasoline: '汽油', gasoline_premium: '含添加剂汽油', ethanol: '乙醇燃料', mix: '混合燃料' };
 const DAY = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit' });
 const WHEN = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -20,9 +20,9 @@ export function buildResumo(r) {
   const usageRow = (label, u, note) => ({
     label,
     parts: [
-      `${num(u.km)} km`, plural(u.trips, 'viagem', 'viagens'), `dirigindo ${hours(u.drivingS)}`, `${num(u.litersEst, 1)} L estimados`,
+      `${num(u.km)} km`, plural(u.trips, '次行程', '次行程'), `行驶 ${hours(u.drivingS)}`, `估算 ${num(u.litersEst, 1)} L`,
       u.km > 0 && u.litersEst > 0.5 ? `${num(u.km / u.litersEst, 1)} km/l` : null,
-      u.spent > 0 ? `${brl(u.spent)} abastecidos` : null,
+      u.spent > 0 ? `加油花费 ${brl(u.spent)}` : null,
     ].filter(Boolean),
     note,
   });
@@ -34,50 +34,50 @@ export function buildResumo(r) {
   const c = r.current;
   let current = null;
   if (c) {
-    const other = c.fuel === 'ethanol' ? 'gasolina' : 'etanol';
+    const other = c.fuel === 'ethanol' ? '汽油' : '乙醇燃料';
     current = {
       fuel: FUEL[c.fuel],
       tone: c.fuel === 'ethanol' ? 'warning' : 'success',
-      since: `Desde o abastecimento de ${WHEN.format(new Date(c.since))} (${FUEL_TYPE[c.fuelType] ?? c.fuelType}).`,
+      since: `自 ${WHEN.format(new Date(c.since))} 加油以来（${FUEL_TYPE[c.fuelType] ?? c.fuelType}）。`,
       km: med(c.km, 'km'),
-      kmSub: c.kmSource === 'odometer' ? 'pelo hodômetro' : 'pelas viagens enviadas',
-      kmPerL: c.kmPerL != null ? med(c.kmPerL, 'km/l', 1) : txt('poucos km ainda'),
-      liters: `${num(c.litersEst, 1)} L estimados`,
-      cost: c.costEst != null ? med(brl(c.costEst)) : txt('sem o preço'),
+      kmSub: c.kmSource === 'odometer' ? '按里程表' : '按已发送行程',
+      kmPerL: c.kmPerL != null ? med(c.kmPerL, 'km/l', 1) : txt('里程尚少'),
+      liters: `估算 ${num(c.litersEst, 1)} L`,
+      cost: c.costEst != null ? med(brl(c.costEst)) : txt('无价格'),
       price: c.pricePerL != null ? `${brl(c.pricePerL)}/L` : '',
-      fullTank: c.fullTankKm != null ? med(c.fullTankKm, 'km') : txt('poucos km ainda'),
-      fullTankSub: c.fullTankKm != null ? `${num(r.capacityL)} L nesta média` : '',
+      fullTank: c.fullTankKm != null ? med(c.fullTankKm, 'km') : txt('里程尚少'),
+      fullTankSub: c.fullTankKm != null ? `按此平均油耗 ${num(r.capacityL)} L` : '',
       compare: c.ratioToOther != null
-        ? `Rendendo ${num(c.ratioToOther * 100)}% do que a ${other} rendeu (${num(c.otherKmPerL, 1)} km/l nos tanques fechados).`
-        : c.otherKmPerL != null ? `A ${other} rendeu ${num(c.otherKmPerL, 1)} km/l nos tanques fechados; a comparação aparece depois de 50 km.` : '',
+        ? `达到${other}的 ${num(c.ratioToOther * 100)}%（完整油箱 ${num(c.otherKmPerL, 1)} km/l）。`
+        : c.otherKmPerL != null ? `${other}在完整油箱中为 ${num(c.otherKmPerL, 1)} km/l；行驶 50 km 后显示对比。` : '',
     };
   }
 
   const side = (s) => ({
-    kmPerL: s.kmPerL != null ? med(s.kmPerL, 'km/l', 1) : txt('sem tanque medido'),
-    sub: s.kmPerL == null ? '' : [s.estimated ? 'estimado (tanque atual)' : plural(s.tanks, 'tanque', 'tanques'),
+    kmPerL: s.kmPerL != null ? med(s.kmPerL, 'km/l', 1) : txt('无完整油箱数据'),
+    sub: s.kmPerL == null ? '' : [s.estimated ? '估算（当前油箱）' : plural(s.tanks, '个完整油箱', '个完整油箱'),
       s.costPerKm != null ? `${brl(s.costPerKm)}/km` : null].filter(Boolean).join(' · '),
   });
   const verdict = [];
   if (r.ratio != null) {
-    verdict.push(`Neste carro o etanol rende ${num(r.ratio * 100)}% da gasolina${r.ratioEstimated ? ' (estimativa, falta fechar um tanque)' : ''}.`);
-    if (r.ethanolMaxPrice != null) verdict.push(`Com a gasolina a ${brl(r.gasoline.lastPricePerL)}, o etanol compensa até ${brl(r.ethanolMaxPrice)}/L.`);
-    if (r.cheaper) verdict.push(`Pelos últimos preços pagos, ${r.cheaper === 'ethanol' ? 'o etanol' : 'a gasolina'} sai ${num(r.savingPct * 100)}% mais barato por km.`);
+    verdict.push(`本车乙醇燃料的续航为汽油的 ${num(r.ratio * 100)}%${r.ratioEstimated ? '（估算值，尚需跑完一个完整油箱）' : ''}。`);
+    if (r.ethanolMaxPrice != null) verdict.push(`汽油为 ${brl(r.gasoline.lastPricePerL)} 时，乙醇燃料在 ${brl(r.ethanolMaxPrice)}/L 以内更划算。`);
+    if (r.cheaper) verdict.push(`按最近支付价格，${r.cheaper === 'ethanol' ? '乙醇燃料' : '汽油'}每公里便宜 ${num(r.savingPct * 100)}%。`);
   } else {
-    verdict.push('Para comparar, falta medir os dois: um tanque de cada combustível (ou 50 km do tanque atual).');
+    verdict.push('如需对比，还差两种燃料各一个完整油箱的数据（或当前油箱行驶 50 km）。');
   }
 
   return {
     // Mesmo card numérico da Visão geral: número grande e unidade à parte
     tiles: [
-      { label: '7 dias', value: num(r.week.km), unit: 'km', sub: plural(r.week.trips, 'viagem', 'viagens') },
-      { label: 'No mês', value: num(r.month.km), unit: 'km', sub: r.month.spent > 0 ? `${brl(r.month.spent)} abastecidos` : 'nenhum abastecimento' },
-      { label: 'Por dia', value: r.kmPerDay30 != null ? num(r.kmPerDay30) : '--', unit: r.kmPerDay30 != null ? 'km' : '', sub: 'média de 30 dias' },
+      { label: '7 天', value: num(r.week.km), unit: 'km', sub: plural(r.week.trips, '次行程', '次行程') },
+      { label: '本月', value: num(r.month.km), unit: 'km', sub: r.month.spent > 0 ? `加油花费 ${brl(r.month.spent)}` : '无加油记录' },
+      { label: '日均', value: r.kmPerDay30 != null ? num(r.kmPerDay30) : '--', unit: r.kmPerDay30 != null ? 'km' : '', sub: '30 天平均' },
     ],
     usage: [
-      usageRow('Últimos 7 dias', r.week),
-      usageRow('No mês', r.month),
-      usageRow('Tudo', r.total, `Viagens e tempo dirigindo: dos últimos ${r.retentionDays} dias guardados no painel.`),
+      usageRow('最近 7 天', r.week),
+      usageRow('本月', r.month),
+      usageRow('全部', r.total, `行程与行驶时间：面板中保存的最近 ${r.retentionDays} 天数据。`),
     ],
     current,
     gasoline: side(r.gasoline),

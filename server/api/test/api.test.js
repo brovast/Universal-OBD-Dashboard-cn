@@ -681,8 +681,8 @@ describe('API', () => {
       // Aviso por e-mail e registro na auditoria, com quantos restam; o código nunca vai no texto
       const { rows: mails } = await pool.query('SELECT subject, body FROM mail_outbox');
       assert.equal(mails.length, 1);
-      assert.match(mails[0].subject, /Código de recuperação usado/);
-      assert.match(mails[0].body, /restam 9 códigos/);
+      assert.match(mails[0].subject, /使用了恢复代码/);
+      assert.match(mails[0].body, /还剩 9 个恢复代码/);
       assert.ok(!mails[0].body.includes(recovery[0]));
       assert.equal((await pool.query(`SELECT 1 FROM audit_log WHERE action = 'codigo_recuperacao_usado' AND actor = $1`, [NAME])).rowCount, 1);
       const a2 = (await log(NAME)).json().mfaToken;
@@ -921,8 +921,8 @@ describe('API', () => {
       assert.equal(await entrou('bloqespalhado', USER_PASSWORD, '127.0.0.5'), true);      // rede conhecida: abre e zera
       assert.equal(await entrou('bloqespalhado', USER_PASSWORD, '198.18.99.1'), true);    // depois do login certo, reabre
       const assuntos = (await pool.query(`SELECT subject FROM mail_outbox WHERE recipient = 'bloqespalhado@exemplo.test'`)).rows.map((r) => r.subject);
-      assert.equal(assuntos.filter((x) => /fechada para redes novas/.test(x)).length, 1);
-      assert.equal(assuntos.filter((x) => /bloqueada por tentativas/.test(x)).length, 0);
+      assert.equal(assuntos.filter((x) => /已对陌生网络关闭登录/.test(x)).length, 1);
+      assert.equal(assuntos.filter((x) => /因密码尝试次数过多已被锁定/.test(x)).length, 0);
     });
 
     test('redefinir a senha (tela ou servidor) limpa os bloqueios', async () => {
@@ -1019,7 +1019,7 @@ describe('API', () => {
       const acoes = (await pool.query(`SELECT action FROM audit_log WHERE target = 'trocamfa' AND action LIKE '2fa_%' ORDER BY id`)).rows.map((r) => r.action);
       assert.deepEqual(acoes, ['2fa_ativado', '2fa_trocado']);
       const mails = (await pool.query(`SELECT subject FROM mail_outbox WHERE recipient = 'trocamfa@exemplo.test'`)).rows;
-      assert.equal(mails.filter((m) => /autenticador trocado/.test(m.subject)).length, 1);
+      assert.equal(mails.filter((m) => /更换了身份验证器应用/.test(m.subject)).length, 1);
     });
 
     test('Super Admin com 2FA obrigatório também troca', async () => {
@@ -1048,7 +1048,7 @@ describe('API', () => {
       for (let i = 0; i < 7; i += 1) await tryLogin('alertabloq', 'senha errada de propósito', '203.0.113.5');
       const mails = await outbox('alertabloq@exemplo.test');
       assert.equal(mails.length, 1);
-      assert.match(mails[0].subject, /bloqueada/);
+      assert.match(mails[0].subject, /已被锁定/);
       assert.ok(mails[0].body.includes('203.0.113.5'));
       assert.ok(!mails[0].body.includes('senha errada de propósito'));
     });
@@ -1078,7 +1078,7 @@ describe('API', () => {
       assert.ok((await tryLogin('alertaip', USER_PASSWORD, '::ffff:198.51.100.30')).json().token);
       const mails = await outbox('alertaip@exemplo.test');
       assert.equal(mails.length, 1);
-      assert.match(mails[0].subject, /endereço novo/);
+      assert.match(mails[0].subject, /从新地址登录/);
       assert.ok(mails[0].body.includes('198.51.100.10'));
 
       const dono = await userToken(app, admin, 'alertaip2');
@@ -1100,14 +1100,14 @@ describe('API', () => {
       }
       let mails = await outbox('alertamfa@exemplo.test');
       assert.equal(mails.length, 1);
-      assert.match(mails[0].subject, /código errado/);
+      assert.match(mails[0].subject, /验证码错误/);
       const off = await internal(app, 'POST', '/internal/account/mfa/disable', {
         token: tok, body: { currentPassword: USER_PASSWORD, code: codeForStep(secret, stepAt(Date.now()) + 1) },
       });
       assert.equal(off.statusCode, 200);
       mails = await outbox('alertamfa@exemplo.test');
       assert.equal(mails.length, 2);
-      assert.match(mails[1].subject, /desligada/);
+      assert.match(mails[1].subject, /两步验证已关闭/);
     });
 
     test('2FA desligado pela linha de comando avisa só se estava ligado', async () => {
@@ -1121,7 +1121,7 @@ describe('API', () => {
       await resetPassword(pool, 'alertacli', 'senha nova pelo terminal 2', { disableMfa: true });
       const mails = await outbox('alertacli@exemplo.test');
       assert.equal(mails.length, 1);
-      assert.ok(mails[0].body.includes('administrador do servidor'));
+      assert.ok(mails[0].body.includes('服务器管理员'));
       assert.ok(tok);
     });
 
@@ -1131,7 +1131,7 @@ describe('API', () => {
       await pairDevice(app, tok, '0b6d2c3b-4a59-4e6f-8a7b-0c1d2e3f4a5c');
       const mails = await outbox('alertapar@exemplo.test');
       assert.equal(mails.length, 1);
-      assert.match(mails[0].subject, /aparelho pareado/);
+      assert.match(mails[0].subject, /新增了配对设备/);
       assert.ok(mails[0].body.includes('Celular de teste'));
     });
   });
@@ -1835,7 +1835,7 @@ describe('API', () => {
       await pool.query('DELETE FROM email_changes');
       assert.equal((await askEmail('quarta@exemplo.test')).statusCode, 200);
       await internal(app, 'POST', '/internal/account/email/confirm', { body: { token: tokenOf(await lastMail('quarta@exemplo.test')) } });
-      assert.match(await lastMail('nova@exemplo.test'), /foi alterado/);
+      assert.match(await lastMail('nova@exemplo.test'), /邮箱已被更改/);
     });
 
     test('pedidos seguidos são barrados', async () => {
@@ -1908,27 +1908,27 @@ describe('API', () => {
 
     test('modelo do e-mail: parágrafos, botão do link, rodapé e texto escapado', () => {
       const body = [
-        'Foi pedida a inclusão deste e-mail na conta "<b>x</b>" & outra.',
+        '已请求将此邮箱添加到 Telemetria OBD 的账户 "<b>x</b>" & 其他内容。',
         '',
-        'Para confirmar, abra este link em até 1 hora:',
+        '如需确认，请在 1 小时内打开此链接：',
         'https://painel.exemplo.test/meus-dados/email/confirmar?token=abc&x=1',
         '',
-        'Endereço de origem: 192.0.2.10',
+        '来源地址：192.0.2.10',
         '',
-        'Este é um aviso automático de segurança da Telemetria OBD.',
+        '本邮件为 Telemetria OBD 自动发送的安全提醒。如果确实是您本人操作，无需进行任何处理。',
       ].join('\n');
       const html = renderMailHtml('Assunto <script>', body);
       assert.ok(!html.includes('<script>'));
       assert.ok(!html.includes('<b>x</b>'));
-      assert.match(html, /&quot;&lt;b&gt;x&lt;\/b&gt;&quot; &amp; outra/);
+      assert.match(html, /&quot;&lt;b&gt;x&lt;\/b&gt;&quot; &amp; 其他内容/);
       assert.match(html, /<title>Assunto &lt;script&gt;<\/title>/);
-      assert.match(html, /href="https:\/\/painel\.exemplo\.test\/meus-dados\/email\/confirmar\?token=abc&amp;x=1"[^>]*>Abrir o link<\/a>/);
-      assert.match(html, /Endereço de origem:<\/span> <span[^>]*>192\.0\.2\.10<\/span>/);
-      assert.match(html, /class="muted"[^]*Este é um aviso automático de segurança/);
+      assert.match(html, /href="https:\/\/painel\.exemplo\.test\/meus-dados\/email\/confirmar\?token=abc&amp;x=1"[^>]*>打开链接<\/a>/);
+      assert.match(html, /来源地址：<\/span> <span[^>]*>192\.0\.2\.10<\/span>/);
+      assert.match(html, /class="muted"[^]*本邮件为 Telemetria OBD 自动发送的安全提醒/);
       assert.match(html, new RegExp(`src="cid:${LOGO_CID}"`));
       // Só http(s) vira botão; outro esquema fica como texto.
       assert.ok(!renderMailHtml('s', 'javascript:alert(1)').includes('href="javascript'));
-      assert.deepEqual(splitBody('a\n\n\nb\r\n\r\nEste é um aviso automático.'), { paragraphs: ['a', 'b'], footer: 'Este é um aviso automático.' });
+      assert.deepEqual(splitBody('a\n\n\nb\r\n\r\n本邮件为 Telemetria OBD 自动发送的安全提醒。'), { paragraphs: ['a', 'b'], footer: '本邮件为 Telemetria OBD 自动发送的安全提醒。' });
       assert.deepEqual(splitBody(''), { paragraphs: [], footer: null });
       const mail = renderMail('s', 'corpo');
       assert.equal(mail.text, 'corpo');

@@ -34,18 +34,18 @@ function fwCompare(a, b) {
 
 /** Situação do cartão: [tipo da marca (ok, warn, bad, wait), texto]. */
 function fwSituation(s) {
-  if (s.emAndamento) return ['wait', 'Atualização em andamento…'];
-  if (s.invalida) return ['bad', `A versão ${s.invalida} não subiu; o ESP32 voltou para a ${s.voltouPara || 'anterior'}.`];
-  if (s.voltou) return ['bad', 'A última atualização não subiu; o ESP32 voltou para a versão anterior.'];
+  if (s.emAndamento) return ['wait', '正在更新…'];
+  if (s.invalida) return ['bad', `版本 ${s.invalida} 烧录失败；ESP32 已回退到 ${s.voltouPara || '上一版本'}。`];
+  if (s.voltou) return ['bad', '上次更新失败；ESP32 已回退到上一版本。'];
   if (s.problema) return ['bad', s.problema];
-  if (!s.noApp) return ['wait', 'Este app não traz firmware para gravar no ESP32.'];
-  if (!s.conhecido || !s.noEsp32) return ['wait', 'O app ainda não viu a versão do ESP32: ela aparece depois de uma captura. O botão confere antes de gravar.'];
-  if (!s.aceitaOta) return ['warn', 'Gravação só pelo cabo USB: este firmware não aceita atualização pelo app.'];
+  if (!s.noApp) return ['wait', '此应用未内置可烧录到 ESP32 的固件。'];
+  if (!s.conhecido || !s.noEsp32) return ['wait', '应用尚未读取到 ESP32 版本：完成一次采集后显示。点击按钮会在烧录前先核对。'];
+  if (!s.aceitaOta) return ['warn', '仅可通过 USB 线烧录：此固件不支持通过应用更新。'];
   const cmp = fwCompare(s.noApp, s.noEsp32);
-  if (cmp == null) return ['wait', 'Versão do ESP32 desconhecida.'];
-  if (cmp > 0) return ['warn', 'Versão nova disponível.'];
-  if (cmp === 0) return ['ok', 'Atualizado.'];
-  return ['ok', 'O ESP32 tem uma versão mais nova que a do app.'];
+  if (cmp == null) return ['wait', 'ESP32 版本未知。'];
+  if (cmp > 0) return ['warn', '有新版本可用。'];
+  if (cmp === 0) return ['ok', '已更新。'];
+  return ['ok', 'ESP32 的版本比应用内置版本更新。'];
 }
 
 function renderFirmwareCard() {
@@ -60,7 +60,7 @@ function renderFirmwareCard() {
   const btn = $('fw-update');
   $('fw-row').hidden = !s.podeAtualizar && !fwBusy;
   // Mesma versão: "Gravar de novo" (teste de bancada); versão do app mais antiga não chega aqui (podeAtualizar falso)
-  if (!fwBusy) setFwButtonLabel(btn, fwCompare(s.noApp, s.noEsp32) === 0 ? 'Gravar de novo' : 'Atualizar o firmware');
+  if (!fwBusy) setFwButtonLabel(btn, fwCompare(s.noApp, s.noEsp32) === 0 ? '重新烧录' : '更新固件');
   $('fw-captura').hidden = !s.capturando || fwBusy;
   fwUpdateButtonState();
   if (s.emAndamento && !fwPollTimer) fwStartPoll();
@@ -81,7 +81,7 @@ function fwShowProgress(p) {
   bar.hidden = !p.ativo && p.ok == null;
   if (p.pct != null) bar.value = p.pct; else bar.removeAttribute('value'); // sem número: barra indeterminada
   let text = p.mensagem || '';
-  if (p.fase === 'enviando' && p.total > 0) text += ` ${fmt(p.enviados / 1024)} de ${fmt(p.total / 1024)} KB (${fmt(p.pct)} %).`;
+  if (p.fase === 'enviando' && p.total > 0) text += ` ${fmt(p.enviados / 1024)} / ${fmt(p.total / 1024)} KB（${fmt(p.pct)} %）。`;
   $('fw-msg').textContent = text;
 }
 
@@ -104,7 +104,7 @@ function fwStopPoll() {
 
 /** A mesma frase do app (FirmwareUpdate.sameVersionMessage). */
 function fwSameText(version) {
-  return `O ESP32 já está com o firmware ${version}, a versão deste app. Gravar de novo mesmo assim?`;
+  return `ESP32 已安装固件 ${version}，与应用内置版本相同。仍要重新烧录吗？`;
 }
 
 /** O ESP32 já tem a versão do app: só grava de novo se a pessoa confirmar. */
@@ -116,8 +116,8 @@ function fwAskSame(version) {
 /** [overwrite]: a pessoa já confirmou gravar de novo a mesma versão. */
 async function fwStart(overwrite = false) {
   const s = fwLoadStatus();
-  if (!s || !s.podeAtualizar) { toast('Atualização do firmware indisponível agora.', true); return; }
-  if (driveMoving) { toast('Com o carro andando, não dá para gravar o firmware.', true); return; }
+  if (!s || !s.podeAtualizar) { toast('当前无法更新固件。', true); return; }
+  if (driveMoving) { toast('车辆行驶时无法烧录固件。', true); return; }
   // Versão já conhecida e igual à do app: pergunta antes de conectar (a sessão confere de novo depois de conectar)
   if (!overwrite && fwCompare(s.noApp, s.noEsp32) === 0) { fwAskSame(s.noApp); return; }
   $('fw-update').classList.remove('fw-attention');
@@ -128,7 +128,7 @@ async function fwStart(overwrite = false) {
   // Segurar o botão já é a confirmação; com a captura rodando, o aviso no cartão diz que ela será encerrada
   const raw = await nativeAsync((id) => bridge.startFirmwareUpdate(id, !!s.capturando, !!overwrite))
     .catch((e) => JSON.stringify({ ok: false, mensagem: e.message }));
-  const r = parse(raw, { ok: false, mensagem: 'Resposta inválida do app.' });
+  const r = parse(raw, { ok: false, mensagem: '应用响应无效。' });
   fwBusy = false;
   fwStopPoll();
   // A sessão conectou e viu a mesma versão (o app ainda não a conhecia): nada foi enviado; pergunta
@@ -149,7 +149,7 @@ holdToConfirm($('fw-update'), () => fwStart(false));
 $('fw-same-dialog-cancel').addEventListener('click', () => $('fw-same-dialog').close());
 $('fw-same-dialog-go').addEventListener('click', () => {
   $('fw-same-dialog').close();
-  if (driveMoving) { toast('Com o carro andando, não dá para gravar o firmware.', true); return; }
+  if (driveMoving) { toast('车辆行驶时无法烧录固件。', true); return; }
   fwStart(true);
 });
 
@@ -173,7 +173,7 @@ function fwMaybeAsk(tries = 0) {
     if (tries < FW_RETRY_MAX) fwRetryTimer = setTimeout(() => fwMaybeAsk(tries + 1), FW_RETRY_MS);
     return;
   }
-  $('fw-dialog-text').textContent = `Firmware novo para a escuta CAN (${s.noEsp32} → ${s.noApp}). Atualizar agora?`;
+  $('fw-dialog-text').textContent = `CAN 监听有新固件（${s.noEsp32} → ${s.noApp}）。立即更新？`;
   fwAsked = true;
   if (typeof $('fw-dialog').showModal === 'function') $('fw-dialog').showModal();
 }
@@ -200,6 +200,6 @@ $('fw-dialog-go').addEventListener('click', () => {
   setTimeout(() => {
     btn.classList.add('fw-attention');
     btn.focus({ preventScroll: true });
-    $('fw-msg').textContent = `Segure “${btn.textContent.trim()}” por 3 segundos para começar.`;
+    $('fw-msg').textContent = `长按“${btn.textContent.trim()}”3 秒以开始。`;
   }, 120);
 });

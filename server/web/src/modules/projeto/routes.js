@@ -29,16 +29,16 @@ export function loadPerfis() {
 export default function projetoRoutes(app) {
   const perfis = loadPerfis();
   app.get('/projeto', async (_request, reply) => reply.view('modules/projeto/views/projeto.hbs', {
-    ...PAGE, title: 'O projeto', activeTab: 'projeto',
+    ...PAGE, title: '项目', activeTab: 'projeto',
   }));
 
   app.get('/sobre', async (_request, reply) => reply.view('modules/projeto/views/sobre.hbs', {
-    ...PAGE, title: 'Sobre', activeTab: 'sobre',
+    ...PAGE, title: '关于', activeTab: 'sobre',
   }));
 
   app.get('/projeto/perfis', async (_request, reply) => reply.view('modules/projeto/views/perfis.hbs', {
     ...PAGE,
-    title: 'Perfis de carro',
+    title: '车辆配置档案',
     activeTab: 'perfis',
     pageCss: ['/modules/projeto/projeto.css', '/modules/notas/notas.css'],
     perfis,
@@ -60,7 +60,7 @@ export default function projetoRoutes(app) {
     if (kicad) {
       return reply.view('modules/projeto/views/placa.hbs', {
         ...PAGE,
-        title: 'Placa em 3D',
+        title: '3D 电路板',
         activeTab: 'placa',
         kicad,
         transceptor: 'TJA1050',
@@ -70,7 +70,7 @@ export default function projetoRoutes(app) {
     }
     return reply.view('modules/projeto/views/placa.hbs', {
       ...PAGE,
-      title: 'Placa em 3D',
+      title: '3D 电路板',
       activeTab: 'placa',
       sn65,
       pcb,

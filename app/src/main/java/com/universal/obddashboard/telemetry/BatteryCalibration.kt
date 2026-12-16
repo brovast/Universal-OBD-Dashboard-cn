@@ -31,10 +31,10 @@ data class BatteryCalibration(val factor: Double, val multimeterV: Double, val e
         /** Por que não dá para calibrar com esses valores; null quando dá. */
         fun problem(multimeterV: Double, espV: Double): String? = when {
             !multimeterV.isFinite() || multimeterV !in 8.0..16.0 ->
-                "Digite a tensão do multímetro entre 8 e 16 V (a bateria fica perto de 12,6 V desligada e de 14 V com o motor ligado)."
-            !espV.isFinite() || espV !in 3.0..20.0 -> "O ESP32 não mandou uma leitura válida da bateria agora."
+                "请输入 8 至 16 V 的万用表电压（蓄电池静止时约为 12.6 V，发动机运转时约为 14 V）。"
+            !espV.isFinite() || espV !in 3.0..20.0 -> "ESP32 当前未发送有效的蓄电池读数。"
             multimeterV / espV !in MIN_FACTOR..MAX_FACTOR ->
-                "A diferença é grande demais para calibrar (fator ${"%.2f".format(multimeterV / espV)}). Confira a fiação do divisor, o fusível e o terra da placa."
+                "差异过大，无法校准（系数 ${"%.2f".format(multimeterV / espV)}）。请检查分压器接线、保险丝和电路板接地。"
             else -> null
         }
 

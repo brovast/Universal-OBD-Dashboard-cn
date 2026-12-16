@@ -91,7 +91,7 @@ class FirmwareBridge(private val activity: MainActivity) {
         val vid = Vehicles.selectedId(activity)
         AppSettings.setEsp32Senha(activity, vid, senha)
         CanListenLink.esquecerRecusa(vid)
-        return JSONObject().put("ok", true).put("mensagem", "Senha salva. O app usa esta senha na próxima conexão com a escuta.").toString()
+        return JSONObject().put("ok", true).put("mensagem", "密码已保存。应用将在下次连接监听设备时使用此密码。").toString()
     }
 
     /** Troca a senha no ESP32 pela conexão da escuta em andamento e responde no fim (window.onBridgeResult): {ok, mensagem}. */
@@ -101,7 +101,7 @@ class FirmwareBridge(private val activity: MainActivity) {
         val link = CanListenLink.ativa?.takeIf { it.vehicleId == Vehicles.selectedId(activity) }
         val (ok, mensagem) = when {
             problema != null -> false to problema
-            link == null -> false to "Para trocar, a escuta precisa estar conectada com a senha aceita."
+            link == null -> false to "如需更换密码，监听设备必须已使用当前密码成功连接。"
             else -> link.trocarSenha(nova)
         }
         JSONObject().put("ok", ok).put("mensagem", mensagem).toString()

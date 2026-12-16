@@ -30,26 +30,26 @@ object EscutaSenha {
 
     /** Problema da senha digitada, em texto para a tela; null se serve. */
     fun problema(senha: String?): String? = when {
-        senha.isNullOrEmpty() -> "Digite a senha."
-        senha.length < MIN -> "A senha precisa ter pelo menos $MIN caracteres."
-        senha.length > MAX -> "A senha pode ter no máximo $MAX caracteres."
-        !FORMATO.matches(senha) -> "Use só letras sem acento e números (sem espaço nem símbolo)."
+        senha.isNullOrEmpty() -> "请输入密码。"
+        senha.length < MIN -> "密码至少需要 $MIN 个字符。"
+        senha.length > MAX -> "密码最多 $MAX 个字符。"
+        !FORMATO.matches(senha) -> "只能使用不含重音符号的字母和数字（不能有空格或符号）。"
         else -> null
     }
 
     /** Problema da troca (nova e repetida); null se pode mandar. */
     fun problemaTroca(nova: String?, repetida: String?): String? =
-        problema(nova) ?: if (nova != repetida) "As duas senhas não são iguais." else null
+        problema(nova) ?: if (nova != repetida) "两次输入的密码不一致。" else null
 
     /** Linha que manda a senha ao ESP32. @throws IllegalArgumentException senha fora do formato */
     fun linhaSenha(senha: String): String {
-        require(valida(senha)) { "Senha fora do formato" }
+        require(valida(senha)) { "密码格式无效" }
         return "SENHA $senha\r\n"
     }
 
     /** Linha que pede a troca da senha. @throws IllegalArgumentException senha fora do formato */
     fun linhaNova(nova: String): String {
-        require(valida(nova)) { "Senha fora do formato" }
+        require(valida(nova)) { "密码格式无效" }
         return "SENHA-NOVA $nova\r\n"
     }
 
@@ -82,17 +82,17 @@ object EscutaSenha {
 
     /** Mensagem da tela para `# senha erro motivo=...`. */
     fun mensagemErro(motivo: String?): String = when (motivo) {
-        "formato" -> "O ESP32 não aceitou a senha nova: use de 4 a 16 letras sem acento ou números."
-        "gravacao" -> "O ESP32 não conseguiu gravar a senha nova. A senha anterior continua valendo."
-        else -> "O ESP32 não trocou a senha${motivo?.let { " ($it)" }.orEmpty()}. A senha anterior continua valendo."
+        "formato" -> "ESP32 不接受新密码：请使用 4 至 16 位字母或数字（不含重音符号）。"
+        "gravacao" -> "ESP32 无法保存新密码。原密码仍然有效。"
+        else -> "ESP32 未更改密码${motivo?.let { "（$it）" }.orEmpty()}。原密码仍然有效。"
     }
 
     /** Texto do estado da conexão para a tela e para a gravação de diagnóstico (nunca a senha). */
     fun statusTexto(r: Resposta): String? = when (r) {
-        is Resposta.Pedida -> "Escuta CAN: conferindo a senha do Bluetooth…"
-        Resposta.Ok -> "Escuta CAN conectada"
-        Resposta.Errada -> "Senha do Bluetooth da escuta recusada"
-        is Resposta.Espera -> "Escuta CAN: muitas senhas erradas; o ESP32 recusa novas tentativas${r.segundos?.let { " por $it s" }.orEmpty()}"
+        is Resposta.Pedida -> "CAN 监听：正在校验蓝牙密码…"
+        Resposta.Ok -> "CAN 监听已连接"
+        Resposta.Errada -> "监听设备的蓝牙密码被拒绝"
+        is Resposta.Espera -> "CAN 监听：密码错误次数过多；ESP32 拒绝新的尝试${r.segundos?.let { "，请等待 $it 秒" }.orEmpty()}"
         else -> null
     }
 

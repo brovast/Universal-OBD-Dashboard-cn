@@ -2,20 +2,20 @@
 // quais autodiagnósticos a central suporta e se já completaram desde a última vez que os códigos foram apagados.
 
 /** Byte B: bits 0–2 = suportado, bits 4–6 = incompleto (1) para os monitores contínuos. */
-export const CONTINUOUS = [['misfire', 'Falha de ignição'], ['fuel_system', 'Sistema de combustível'], ['components', 'Componentes']];
+export const CONTINUOUS = [['misfire', '失火'], ['fuel_system', '燃油系统'], ['components', '组件']];
 
 /** Bytes C (suportado) e D (incompleto), motor a gasolina/etanol. */
 export const SPARK = [
-  ['catalyst', 'Catalisador'], ['heated_catalyst', 'Catalisador aquecido'], ['evap', 'Sistema evaporativo (cânister)'],
-  ['secondary_air', 'Ar secundário'], ['ac_refrigerant', 'Gás do ar-condicionado'], ['o2_sensor', 'Sonda lambda'],
-  ['o2_heater', 'Aquecimento da sonda'], ['egr', 'Recirculação de gases (EGR)'],
+  ['catalyst', '催化器'], ['heated_catalyst', '加热催化器'], ['evap', '蒸发排放系统（碳罐）'],
+  ['secondary_air', '二次空气系统'], ['ac_refrigerant', '空调制冷剂'], ['o2_sensor', '氧传感器'],
+  ['o2_heater', '氧传感器加热器'], ['egr', '废气再循环（EGR）'],
 ];
 
 /** Bytes C e D, motor diesel. */
 export const COMPRESSION = [
-  ['nmhc_catalyst', 'Catalisador NMHC'], ['nox_scr', 'NOx/SCR'], ['reserved2', 'Reservado'],
-  ['boost', 'Pressão do turbo'], ['reserved4', 'Reservado'], ['exhaust_sensor', 'Sensor de gases de escape'],
-  ['pm_filter', 'Filtro de partículas'], ['egr_vvt', 'EGR/VVT'],
+  ['nmhc_catalyst', 'NMHC 催化器'], ['nox_scr', 'NOx/SCR'], ['reserved2', '保留'],
+  ['boost', '涡轮增压压力'], ['reserved4', '保留'], ['exhaust_sensor', '排气传感器'],
+  ['pm_filter', '颗粒捕集器'], ['egr_vvt', 'EGR/VVT'],
 ];
 
 const isByte = (v) => Number.isInteger(v) && v >= 0 && v <= 255;
@@ -36,7 +36,7 @@ export function decodeReadiness(b, c, d) {
   });
   const pending = monitors.filter((m) => !m.complete).length;
   const allComplete = monitors.length > 0 && pending === 0;
-  return { diesel, monitors, pending, allComplete, label: allComplete ? 'Todos completos' : `${pending} em teste` };
+  return { diesel, monitors, pending, allComplete, label: allComplete ? '全部完成' : `${pending} 项检测中` };
 }
 
 /** A prontidão que a API manda ({ b, c, d, at }) pronta para a tela, ou null. */

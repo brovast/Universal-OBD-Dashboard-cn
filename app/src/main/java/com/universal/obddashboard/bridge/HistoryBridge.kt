@@ -53,7 +53,7 @@ class HistoryBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun getTripSummary(requestId: String, tripId: Long) = activity.answerAsync(requestId) {
         val db = AppDatabase.get(activity)
-        val trip = db.tripDao().getTrip(tripId) ?: return@answerAsync JSONObject().put("ok", false).put("error", "Viagem não encontrada.").toString()
+        val trip = db.tripDao().getTrip(tripId) ?: return@answerAsync JSONObject().put("ok", false).put("error", "未找到行程。").toString()
         val logs = db.tripDao().telemetryForTrip(tripId)
         val ecoMid = activity.currentProfile().profile.fuel?.ecoMidLPer100km ?: TripStats.DEFAULT_ECO_MID
         val st = TripStats.fromLogs(logs, ecoMid)
@@ -97,9 +97,9 @@ class HistoryBridge(private val activity: MainActivity) {
             activity.runOnUiThread { activity.startActivity(TripExportFiles.shareIntent(activity, file, f)) }
             "ok"
         } catch (e: TripExportFiles.ExportException) {
-            e.message ?: "erro"
+            e.message ?: "错误"
         } catch (e: Exception) {
-            "Falha ao exportar: ${e.message}"
+            "导出失败：${e.message}"
         }
     }
 
@@ -111,9 +111,9 @@ class HistoryBridge(private val activity: MainActivity) {
             activity.runOnUiThread { activity.startActivity(TripExportFiles.shareIntent(activity, file, "application/zip")) }
             "ok"
         } catch (e: TripExportFiles.ExportException) {
-            e.message ?: "erro"
+            e.message ?: "错误"
         } catch (e: Exception) {
-            "Falha ao exportar: ${e.message}"
+            "导出失败：${e.message}"
         }
     }
 
@@ -122,7 +122,7 @@ class HistoryBridge(private val activity: MainActivity) {
     fun deleteTrip(requestId: String, tripId: Long) = activity.answerAsync(requestId) {
         try {
             if (tripId == activity.activeTripId()) {
-                "Esta viagem está em andamento: encerre a captura antes de apagar."
+                "此行正在进行中：删除前请先结束采集。"
             } else {
                 val db = AppDatabase.get(activity)
                 db.withTransaction {
@@ -133,7 +133,7 @@ class HistoryBridge(private val activity: MainActivity) {
                 "ok"
             }
         } catch (e: Exception) {
-            "Falha ao apagar: ${e.message}"
+            "删除失败：${e.message}"
         }
     }
 
@@ -155,9 +155,9 @@ class HistoryBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun deleteVehicle(requestId: String, id: String) = activity.answerAsync(requestId) {
         when {
-            ObdForegroundService.isRunning -> "Encerre a captura antes de excluir um veículo."
-            Vehicles.selectedId(activity) == id -> "Selecione outro veículo antes de excluir este."
-            Vehicles.get(activity, id) == null -> "Veículo não encontrado."
+            ObdForegroundService.isRunning -> "删除车辆前请先结束采集。"
+            Vehicles.selectedId(activity) == id -> "删除此车辆前请先选择另一辆车。"
+            Vehicles.get(activity, id) == null -> "未找到车辆。"
             else -> {
                 val db = AppDatabase.get(activity)
                 db.withTransaction {
@@ -187,7 +187,7 @@ class HistoryBridge(private val activity: MainActivity) {
             }
             if (keep >= 0) "ok:keep" else "ok"
         } catch (e: Exception) {
-            "Falha ao apagar: ${e.message}"
+            "删除失败：${e.message}"
         }
     }
 
@@ -199,7 +199,7 @@ class HistoryBridge(private val activity: MainActivity) {
             db.withTransaction { HistoryKeeper.clear(db, Vehicles.selectedId(activity)) }
             "ok"
         } catch (e: Exception) {
-            "Falha ao zerar: ${e.message}"
+            "清零失败：${e.message}"
         }
     }
 
@@ -216,9 +216,9 @@ class HistoryBridge(private val activity: MainActivity) {
     fun clearKeptPart(requestId: String, part: String) = activity.answerAsync(requestId) {
         try {
             val db = AppDatabase.get(activity)
-            if (db.withTransaction { HistoryKeeper.clearPart(db, Vehicles.selectedId(activity), part) }) "ok" else "Essa parte não existe."
+            if (db.withTransaction { HistoryKeeper.clearPart(db, Vehicles.selectedId(activity), part) }) "ok" else "该部分不存在。"
         } catch (e: Exception) {
-            "Falha ao zerar: ${e.message}"
+            "清零失败：${e.message}"
         }
     }
 

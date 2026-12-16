@@ -1,67 +1,67 @@
 <div class="page-header device-head">
   <div class="page-header-text">
-    <h1 class="page-title"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-road"></i></span><span class="text-break">Viagem {{trip.id}}</span></h1>
-    <p class="page-subtitle"><a href="/dispositivos/{{device.id}}#viagens">{{device.name}}</a> · {{date trip.start}} até {{date trip.end}}</p>
+    <h1 class="page-title"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-road"></i></span><span class="text-break">行程 {{trip.id}}</span></h1>
+    <p class="page-subtitle"><a href="/dispositivos/{{device.id}}#viagens">{{device.name}}</a> · {{date trip.start}} 至 {{date trip.end}}</p>
   </div>
   <div class="page-header-actions">
 {{#unless trip.stored}}
-    <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{device.id}}&amp;viagem={{trip.id}}"><i class="fa-solid fa-circle-play me-1" aria-hidden="true"></i>Simular no painel</a>
-    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/csv" download><i class="fa-solid fa-file-csv me-1" aria-hidden="true"></i>Exportar (.csv)</a>
-    {{#if locationAllowed}}<a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/gpx" download><i class="fa-solid fa-map-location-dot me-1" aria-hidden="true"></i>Exportar (.gpx)</a>
-    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/vbo" download><i class="fa-solid fa-video me-1" aria-hidden="true"></i>Exportar (.vbo)</a>
-    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/kml" download><i class="fa-solid fa-earth-americas me-1" aria-hidden="true"></i>Exportar (.kml)</a>{{/if}}
+    <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{device.id}}&amp;viagem={{trip.id}}"><i class="fa-solid fa-circle-play me-1" aria-hidden="true"></i>在仪表盘中模拟</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/csv" download><i class="fa-solid fa-file-csv me-1" aria-hidden="true"></i>导出（.csv）</a>
+    {{#if locationAllowed}}<a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/gpx" download><i class="fa-solid fa-map-location-dot me-1" aria-hidden="true"></i>导出（.gpx）</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/vbo" download><i class="fa-solid fa-video me-1" aria-hidden="true"></i>导出（.vbo）</a>
+    <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/viagens/{{trip.id}}/kml" download><i class="fa-solid fa-earth-americas me-1" aria-hidden="true"></i>导出（.kml）</a>{{/if}}
     {{/unless}}
   </div>
 </div>
 
-<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-3" aria-label="Resumo da viagem">
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Duração</div><div class="h4 mb-0 font-telemetry">{{trip.minutes}} <small class="fs-6 text-body-secondary">min</small></div></div></div>
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Distância</div><div class="h4 mb-0 font-telemetry">{{num trip.km 1}} <small class="fs-6 text-body-secondary">km</small></div></div></div>
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Combustível</div><div class="h4 mb-0 font-telemetry">{{num trip.liters 2}} <small class="fs-6 text-body-secondary">L</small></div></div></div>
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Consumo</div><div class="h4 mb-0 font-telemetry">{{#if trip.kmPerL}}{{num trip.kmPerL 1}} <small class="fs-6 text-body-secondary">km/l</small>{{else}}—{{/if}}</div></div></div>
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Custo estimado</div><div class="h4 mb-0 font-telemetry">{{#if trip.cost}}{{brl trip.cost}}{{else}}—{{/if}}</div></div></div>
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Vel. média</div><div class="h4 mb-0 font-telemetry">{{#if trip.avgSpeed}}{{num trip.avgSpeed 0}} <small class="fs-6 text-body-secondary">km/h</small>{{else}}—{{/if}}</div></div></div>
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Vel. máxima</div><div class="h4 mb-0 font-telemetry">{{num trip.maxSpeed 0}} <small class="fs-6 text-body-secondary">km/h</small></div></div></div>
-  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">Temp. máxima</div><div class="h4 mb-0 font-telemetry">{{num trip.maxCoolant 0}} <small class="fs-6 text-body-secondary">°C</small></div></div></div>
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-3" aria-label="行程摘要">
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">时长</div><div class="h4 mb-0 font-telemetry">{{trip.minutes}} <small class="fs-6 text-body-secondary">min</small></div></div></div>
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">距离</div><div class="h4 mb-0 font-telemetry">{{num trip.km 1}} <small class="fs-6 text-body-secondary">km</small></div></div></div>
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">燃油</div><div class="h4 mb-0 font-telemetry">{{num trip.liters 2}} <small class="fs-6 text-body-secondary">L</small></div></div></div>
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">油耗</div><div class="h4 mb-0 font-telemetry">{{#if trip.kmPerL}}{{num trip.kmPerL 1}} <small class="fs-6 text-body-secondary">km/l</small>{{else}}—{{/if}}</div></div></div>
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">估算费用</div><div class="h4 mb-0 font-telemetry">{{#if trip.cost}}{{brl trip.cost}}{{else}}—{{/if}}</div></div></div>
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">平均车速</div><div class="h4 mb-0 font-telemetry">{{#if trip.avgSpeed}}{{num trip.avgSpeed 0}} <small class="fs-6 text-body-secondary">km/h</small>{{else}}—{{/if}}</div></div></div>
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">最高车速</div><div class="h4 mb-0 font-telemetry">{{num trip.maxSpeed 0}} <small class="fs-6 text-body-secondary">km/h</small></div></div></div>
+  <div class="col"><div class="stat-panel h-100"><div class="small text-body-secondary">最高温度</div><div class="h4 mb-0 font-telemetry">{{num trip.maxCoolant 0}} <small class="fs-6 text-body-secondary">°C</small></div></div></div>
 </div>
-<p class="small text-body-secondary mb-3">Distância e combustível estimados pela velocidade e pelo consumo instantâneo; custo pelo último preço por litro registrado.{{#if trip.stored}} As leituras completas desta viagem já foram apagadas (ficam 90 dias): sobram o resumo e o percurso simplificado, sem simulação nem exportação.{{/if}}</p>
+<p class="small text-body-secondary mb-3">距离和燃油按车速与瞬时油耗估算；费用按最近记录的每升价格计算。{{#if trip.stored}} 本次行程的完整读数已清除（保留 90 天）：仅剩摘要和简化轨迹，不支持模拟和导出。{{/if}}</p>
 
 {{#if driving.side}}
 <div class="row g-3 mb-3">
   {{#if driving.score}}
   <div class="{{driving.col}} d-flex">
     <section class="stat-panel stat-panel-fill w-100" aria-labelledby="drive-score-title">
-      <h2 class="h6 mb-2" id="drive-score-title"><i class="fa-solid fa-leaf me-1" aria-hidden="true"></i>Direção econômica</h2>
+      <h2 class="h6 mb-2" id="drive-score-title"><i class="fa-solid fa-leaf me-1" aria-hidden="true"></i>经济驾驶</h2>
       <div class="d-flex align-items-baseline gap-1 mb-2"><span class="display-6 font-telemetry text-{{driving.score.tone}}-emphasis">{{driving.score.value}}</span><small class="text-body-secondary">/100</small></div>
       {{#if driving.score.motives.length}}
       <div class="table-responsive">
         <table class="table table-sm table-striped table-hover table-stack align-middle mb-2">
-          <thead class="table-dark"><tr><th scope="col">Motivo</th><th scope="col">Valor</th><th scope="col" class="text-end">Desconto</th></tr></thead>
+          <thead class="table-dark"><tr><th scope="col">原因</th><th scope="col">数值</th><th scope="col" class="text-end">扣分</th></tr></thead>
           <tbody data-nums>
-            {{#each driving.score.motives}}<tr><td data-label="Motivo">{{name}}</td><td data-label="Valor">{{value}}</td><td data-label="Desconto" class="text-end">−{{num minus 0}}</td></tr>{{/each}}
+            {{#each driving.score.motives}}<tr><td data-label="原因">{{name}}</td><td data-label="数值">{{value}}</td><td data-label="扣分" class="text-end">−{{num minus 0}}</td></tr>{{/each}}
           </tbody>
         </table>
       </div>
       {{else}}
-      <p class="small mb-2">Motivos: nenhum desconto.</p>
+      <p class="small mb-2">原因：无扣分。</p>
       {{/if}}
-      <p class="small text-body-secondary mb-0">Começa em 100 e perde pontos por acelerações fortes (aceleração positiva relativa, RPA, como no ensaio RDE), tempo parado com o motor ligado, rotação alta, eventos bruscos e consumo pior que a mediana das viagens recentes deste carro. Calculada pelo app durante a viagem.</p>
+      <p class="small text-body-secondary mb-0">满分 100，因急加速（相对正加速度 RPA，如 RDE 试验）、怠速停留、高转速、剧烈事件以及油耗高于本车最近行程中位数而扣分。由应用在行程中计算。</p>
     </section>
   </div>
   {{/if}}
   {{#if driving.runs.length}}
   <div class="{{driving.col}} d-flex">
     <section class="stat-panel stat-panel-fill w-100" aria-labelledby="trip-runs-title">
-      <h2 class="h6 mb-2" id="trip-runs-title"><i class="fa-solid fa-stopwatch me-1" aria-hidden="true"></i>Desempenho nesta viagem</h2>
+      <h2 class="h6 mb-2" id="trip-runs-title"><i class="fa-solid fa-stopwatch me-1" aria-hidden="true"></i>本次行程表现</h2>
       <div class="table-responsive">
         <table class="table table-sm table-striped table-hover table-stack align-middle mb-2">
-          <thead class="table-dark"><tr><th scope="col">Faixa</th><th scope="col" class="text-end">Tempo</th><th scope="col" class="text-end">Distância</th></tr></thead>
+          <thead class="table-dark"><tr><th scope="col">区间</th><th scope="col" class="text-end">时间</th><th scope="col" class="text-end">距离</th></tr></thead>
           <tbody data-nums>
-            {{#each driving.runs}}<tr><td data-label="Faixa">{{label}}</td><td data-label="Tempo" class="text-end">{{num s 1}} s</td><td data-label="Distância" class="text-end">{{#if m}}{{num m 0}} m{{else}}—{{/if}}</td></tr>{{/each}}
+            {{#each driving.runs}}<tr><td data-label="区间">{{label}}</td><td data-label="时间" class="text-end">{{num s 1}} s</td><td data-label="距离" class="text-end">{{#if m}}{{num m 0}} m{{else}}—{{/if}}</td></tr>{{/each}}
           </tbody>
         </table>
       </div>
-      <p class="small text-body-secondary mb-0">Medidas sozinhas pelo app: só valem corridas limpas (sem falha de leitura, sem troca de fonte da velocidade e em lugar quase plano). A distância é a da frenagem de 100 a 0 km/h.</p>
+      <p class="small text-body-secondary mb-0">由应用自动测量：仅计入干净的成绩（无读数失败、未切换车速来源且路面基本平坦）。距离为 100 至 0 km/h 刹车距离。</p>
     </section>
   </div>
   {{/if}}
@@ -71,16 +71,16 @@
 {{#if locationAllowed}}
 <section class="stat-panel mb-3" id="route-card" data-device-id="{{device.id}}" data-trip="{{trip.id}}" data-has-map="{{hasMap}}" data-map-file="{{mapFile}}" data-map-version="{{mapVersion}}" aria-labelledby="route-title">
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <h2 class="h6 mb-0 me-auto" id="route-title">Percurso <span class="small fw-normal text-body-secondary" id="route-summary"></span></h2>
-    <span class="route-live" id="route-live" data-state="live" role="status" hidden><span class="route-live-dot" aria-hidden="true"></span><span id="route-live-text">Ao vivo</span></span>
-    <button type="button" class="btn btn-sm btn-outline-primary" id="route-snap" aria-pressed="true" title="Encaixar o traço nas ruas do mapa" hidden><i class="fa-solid fa-road me-1" aria-hidden="true"></i>Ajustar às ruas</button>
-    <button type="button" class="btn btn-sm btn-outline-primary" id="route-follow" aria-pressed="true" hidden><i class="fa-solid fa-location-crosshairs me-1" aria-hidden="true"></i>Seguir</button>
-    <label class="visually-hidden" for="route-color">Colorir o percurso por</label>
+    <h2 class="h6 mb-0 me-auto" id="route-title">轨迹 <span class="small fw-normal text-body-secondary" id="route-summary"></span></h2>
+    <span class="route-live" id="route-live" data-state="live" role="status" hidden><span class="route-live-dot" aria-hidden="true"></span><span id="route-live-text">实时</span></span>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="route-snap" aria-pressed="true" title="将轨迹贴合到地图街道" hidden><i class="fa-solid fa-road me-1" aria-hidden="true"></i>贴合街道</button>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="route-follow" aria-pressed="true" hidden><i class="fa-solid fa-location-crosshairs me-1" aria-hidden="true"></i>跟随</button>
+    <label class="visually-hidden" for="route-color">轨迹着色依据</label>
     <select id="route-color" class="form-select form-select-sm w-auto">
-      <option value="speed">Cor: velocidade</option>
-      <option value="kmpl">Cor: consumo (km/l)</option>
-      <option value="rpm">Cor: rotação</option>
-      <option value="coolant">Cor: temperatura do motor</option>
+      <option value="speed">颜色：车速</option>
+      <option value="kmpl">颜色：油耗（km/l）</option>
+      <option value="rpm">颜色：转速</option>
+      <option value="coolant">颜色：发动机温度</option>
     </select>
     <select id="route-trip" class="d-none" aria-hidden="true" tabindex="-1"><option value=""></option></select>
     <div class="d-none" id="route-range"><button type="button" data-minutes="10080" class="active"></button></div>
@@ -89,24 +89,24 @@
   <div class="skeleton route-skeleton" id="route-loading" aria-hidden="true"></div>
   <div class="route-map" id="route-map" hidden></div>
   <p class="route-legend small text-body-secondary mt-2 mb-0" id="route-legend">
-    <span class="route-dot route-slow"></span>até 30 km/h <span class="route-dot route-mid"></span>até 60 <span class="route-dot route-fast"></span>até 90 <span class="route-dot route-top"></span>acima de 90
+    <span class="route-dot route-slow"></span>≤ 30 km/h <span class="route-dot route-mid"></span>≤ 60 <span class="route-dot route-fast"></span>≤ 90 <span class="route-dot route-top"></span>> 90
   </p>
   <p class="route-legend small text-body-secondary mt-1 mb-0" id="route-events-legend" hidden>
-    <span class="route-event route-event-1"></span>Frenagem brusca <span class="route-event route-event-2"></span>Aceleração brusca <span class="route-event route-event-3"></span>Curva brusca <span class="route-event route-event-4"></span>Impacto
+    <span class="route-event route-event-1"></span>急刹车 <span class="route-event route-event-2"></span>急加速 <span class="route-event route-event-3"></span>急转弯 <span class="route-event route-event-4"></span>碰撞
   </p>
   {{#if zoneFromTrip}}
   <details class="mt-3" id="zone-from-trip">
-    <summary class="small fw-semibold"><i class="fa-solid fa-eye-slash me-1" aria-hidden="true"></i>Zona de privacidade no início desta viagem</summary>
+    <summary class="small fw-semibold"><i class="fa-solid fa-eye-slash me-1" aria-hidden="true"></i>本次行程起点的隐私区域</summary>
     <form method="post" action="/meus-dados/zona-de-privacidade/viagem" class="row g-2 align-items-end mt-1" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <input type="hidden" name="deviceId" value="{{device.id}}">
       <input type="hidden" name="tripId" value="{{trip.id}}">
       <div class="col-sm-5">
-        <label class="form-label small fw-semibold required-mark" for="zoneTripName">Nome</label>
-        <input class="form-control form-control-sm" id="zoneTripName" name="name" maxlength="40" placeholder="Ex.: Casa" required>
+        <label class="form-label small fw-semibold required-mark" for="zoneTripName">名称</label>
+        <input class="form-control form-control-sm" id="zoneTripName" name="name" maxlength="40" placeholder="例如：家" required>
       </div>
       <div class="col-sm-3">
-        <label class="form-label small fw-semibold" for="zoneTripRadius">Raio</label>
+        <label class="form-label small fw-semibold" for="zoneTripRadius">半径</label>
         <select class="form-select form-select-sm" id="zoneTripRadius" name="radiusM">
           <option value="100">100 m</option>
           <option value="200">200 m</option>
@@ -116,32 +116,32 @@
           <option value="2000">2000 m</option>
         </select>
       </div>
-      <div class="col-sm-4"><button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>Usar o início desta viagem</button></div>
-      <div class="col-12 form-text">Em volta do ponto de partida, o percurso deixa de aparecer no painel (todas as viagens). As zonas ficam em Meus Dados.</div>
+      <div class="col-sm-4"><button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>使用本次行程起点</button></div>
+      <div class="col-12 form-text">起点周围区域将不再在面板中显示轨迹（所有行程）。隐私区域可在“我的数据”中管理。</div>
     </form>
   </details>
   {{/if}}
   <div class="route-profile mt-3" id="route-profile" hidden>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-      <h3 class="h6 mb-0 me-auto">Ao longo do trajeto</h3>
-      <span class="small text-body-secondary" id="route-cursor" aria-live="polite">Passe o mouse ou toque no gráfico ou no mapa</span>
+      <h3 class="h6 mb-0 me-auto">沿途数据</h3>
+      <span class="small text-body-secondary" id="route-cursor" aria-live="polite">将鼠标悬停或点击图表/地图</span>
     </div>
-    <div class="route-chart-box"><canvas id="route-chart" role="img" aria-label="Velocidade e rotação ao longo do trajeto"></canvas></div>
+    <div class="route-chart-box"><canvas id="route-chart" role="img" aria-label="沿途车速与转速"></canvas></div>
   </div>
 </section>
 {{else}}
-<p class="small text-body-secondary"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>{{#if (eq user.role "mechanic")}}O percurso não é compartilhado com a oficina.{{else}}O percurso de outras contas só fica disponível no modo suporte, registrado na auditoria.{{/if}}</p>
+<p class="small text-body-secondary"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>{{#if (eq user.role "mechanic")}}轨迹不会与维修厂共享。{{else}}其他账户的轨迹仅在支持模式下可用，并记录审计日志。{{/if}}</p>
 {{/if}}
 
 {{#if driving.events.length}}
 <section class="stat-panel mb-3" aria-labelledby="trip-events-title">
-  <h2 class="h6 mb-2" id="trip-events-title"><i class="fa-solid fa-car-burst me-1" aria-hidden="true"></i>Eventos de direção</h2>
-  <p class="small text-body-secondary">Frenagens, acelerações e curvas bruscas medidas pelo sensor de movimento (ESP32 ou celular). O limite é aprendido no jeito de dirigir deste carro, por faixa de velocidade, e a rampa não conta.</p>
+  <h2 class="h6 mb-2" id="trip-events-title"><i class="fa-solid fa-car-burst me-1" aria-hidden="true"></i>驾驶事件</h2>
+  <p class="small text-body-secondary">由运动传感器（ESP32 或手机）测量的急刹车、急加速和急转弯。阈值按车速区间根据本车驾驶习惯学习，坡道不计入。</p>
   <div class="table-responsive">
     <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-      <thead class="table-dark"><tr><th scope="col">Hora</th><th scope="col">Evento</th><th scope="col" class="text-end">Intensidade</th><th scope="col" class="text-end">Velocidade</th></tr></thead>
+      <thead class="table-dark"><tr><th scope="col">时间</th><th scope="col">事件</th><th scope="col" class="text-end">强度</th><th scope="col" class="text-end">车速</th></tr></thead>
       <tbody data-nums>
-        {{#each driving.events}}<tr><td data-label="Hora">{{time}}</td><td data-label="Evento"><span class="route-event route-event-{{type}}" aria-hidden="true"></span>{{label}}</td><td data-label="Intensidade" class="text-end">{{num g 2}} g</td><td data-label="Velocidade" class="text-end">{{#if kmh}}{{num kmh 0}} km/h{{else}}—{{/if}}</td></tr>{{/each}}
+        {{#each driving.events}}<tr><td data-label="时间">{{time}}</td><td data-label="事件"><span class="route-event route-event-{{type}}" aria-hidden="true"></span>{{label}}</td><td data-label="强度" class="text-end">{{num g 2}} g</td><td data-label="车速" class="text-end">{{#if kmh}}{{num kmh 0}} km/h{{else}}—{{/if}}</td></tr>{{/each}}
       </tbody>
     </table>
   </div>
@@ -149,17 +149,17 @@
 {{/if}}
 
 <section class="stat-panel mb-3" aria-labelledby="trip-faults-title">
-  <h2 class="h6 mb-3" id="trip-faults-title"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Falhas lidas nesta viagem</h2>
+  <h2 class="h6 mb-3" id="trip-faults-title"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>本次行程读取的故障</h2>
   {{#if dtcs.length}}
   <div class="table-responsive">
     <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-      <thead class="table-dark"><tr><th scope="col">Código</th><th scope="col">Descrição</th></tr></thead>
+      <thead class="table-dark"><tr><th scope="col">故障码</th><th scope="col">说明</th></tr></thead>
       <tbody>
-        {{#each dtcs}}<tr><td data-label="Código" class="font-monospace fw-semibold">{{this}}</td><td data-label="Descrição" data-dtc-describe="{{this}}">—</td></tr>{{/each}}
+        {{#each dtcs}}<tr><td data-label="故障码" class="font-monospace fw-semibold">{{this}}</td><td data-label="说明" data-dtc-describe="{{this}}">—</td></tr>{{/each}}
       </tbody>
     </table>
   </div>
   {{else}}
-  {{> emptyState icon="fa-circle-check" tone="ok" title="Nenhuma falha" text="O app não leu nenhum código de falha durante esta viagem."}}
+  {{> emptyState icon="fa-circle-check" tone="ok" title="无故障" text="应用在本次行程中未读取到故障码。"}}
   {{/if}}
 </section>

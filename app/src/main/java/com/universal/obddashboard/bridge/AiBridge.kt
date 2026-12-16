@@ -56,7 +56,7 @@ class AiBridge(private val activity: MainActivity) {
         o.optString("apiKey").takeIf { it.isNotBlank() }?.let { AiSettings.setApiKey(activity, it) }
         "ok"
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     /**
@@ -70,14 +70,14 @@ class AiBridge(private val activity: MainActivity) {
             val baseUrl = o.optString("baseUrl").trim()
             val key = o.optString("apiKey").trim().ifEmpty { AiSettings.apiKey(activity) }
             when {
-                key.isNullOrEmpty() -> throw IllegalArgumentException("Cole a chave de API para buscar os modelos")
-                !baseUrl.startsWith("https://") -> throw IllegalArgumentException("Informe o endereço da API (https://…)")
-                !activity.isOnline() -> throw IllegalStateException("Sem internet: conecte para buscar os modelos")
+                key.isNullOrEmpty() -> throw IllegalArgumentException("请粘贴 API 密钥以获取模型")
+                !baseUrl.startsWith("https://") -> throw IllegalArgumentException("请输入 API 地址（https://…）")
+                !activity.isOnline() -> throw IllegalStateException("无网络：请联网后获取模型")
             }
             val models = AiClient(baseUrl, key!!, "").listModels()
             JSONObject().put("ok", true).put("models", JSONArray(models)).toString()
         } catch (e: Exception) {
-            JSONObject().put("ok", false).put("error", e.message ?: "erro").toString()
+            JSONObject().put("ok", false).put("error", e.message ?: "错误").toString()
         }
     }
 
@@ -123,7 +123,7 @@ class AiBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun aiTest(requestId: String) = runAi(requestId, null, maxTokens = 50) {
-        listOf(AiClient.Message("user", "Responda apenas: Conexão OK"))
+        listOf(AiClient.Message("user", "请仅回复：连接正常"))
     }
 
     /**
@@ -141,9 +141,9 @@ class AiBridge(private val activity: MainActivity) {
         val c = AiSettings.config(activity)
         val key = AiSettings.apiKey(activity)
         when {
-            !c.ready || key == null -> return pushAiResult(requestId, null, "Configure o assistente em Ajustes → Dados e backup → Assistente IA")
-            consentKind != null && consentKind !in c.consents -> return pushAiResult(requestId, null, "Confira o texto que será enviado e toque em Enviar")
-            !activity.isOnline() -> return pushAiResult(requestId, null, "Sem internet: o assistente IA só funciona online")
+            !c.ready || key == null -> return pushAiResult(requestId, null, "请在“设置 → 数据与备份 → AI 助手”中配置助手")
+            consentKind != null && consentKind !in c.consents -> return pushAiResult(requestId, null, "请确认将要发送的内容并点击发送")
+            !activity.isOnline() -> return pushAiResult(requestId, null, "无网络：AI 助手仅支持在线使用")
         }
         activity.lifecycleScope.launch(Dispatchers.IO) {
             val result = runCatching { AiClient(c.baseUrl, key!!, c.model).chat(build(), maxTokens) }
@@ -164,7 +164,7 @@ class AiBridge(private val activity: MainActivity) {
             val m = build()
             JSONObject().put("ok", true).put("text", m.joinToString("\n\n") { "[${it.role}]\n${it.content}" }).toString()
         } catch (e: Exception) {
-            JSONObject().put("ok", false).put("error", e.message ?: "erro").toString()
+            JSONObject().put("ok", false).put("error", e.message ?: "错误").toString()
         }
     }
 
@@ -172,10 +172,10 @@ class AiBridge(private val activity: MainActivity) {
 
     private suspend fun tripMessages(tripId: Long): List<AiClient.Message> {
         val dao = AppDatabase.get(activity).tripDao()
-        val trip = dao.getTrip(tripId) ?: throw IllegalArgumentException("Viagem não encontrada")
+        val trip = dao.getTrip(tripId) ?: throw IllegalArgumentException("未找到行程")
         val p = aiProfile()
         val digest = TripDigest.compute(trip, dao.telemetryForTrip(tripId), p, dao.dtcsForTrip(tripId).map { it.code })
-        if (digest.distanceKm < 0.5) throw IllegalArgumentException("Viagem curta demais para analisar")
+        if (digest.distanceKm < 0.5) throw IllegalArgumentException("行程过短，无法分析")
         return TripDigest.messages(digest, p, ethanolNow(p))
     }
 
@@ -196,7 +196,7 @@ class AiBridge(private val activity: MainActivity) {
 
     private fun pushAiResult(requestId: String, text: String?, error: String?) {
         val o = JSONObject().put("id", requestId).put("ok", text != null)
-        if (text != null) o.put("text", text) else o.put("error", error ?: "erro")
+        if (text != null) o.put("text", text) else o.put("error", error ?: "错误")
         activity.pushJs("window.onAiResult && window.onAiResult($o)")
     }
 

@@ -73,7 +73,7 @@ class OtaProtocol(
             sent = end
             val ack = expect("recebido")
             val got = RECEIVED.find(ack)?.groupValues?.get(1)?.toLongOrNull()
-            if (got != sent.toLong()) throw OtaException("O ESP32 recebeu um pedaço fora de ordem. Tente de novo; a versão atual continua.")
+            if (got != sent.toLong()) throw OtaException("ESP32 收到了顺序错误的数据片段。请重试；当前版本仍保持不变。")
             onProgress(Step.SENDING, sent, total)
         }
 
@@ -102,8 +102,8 @@ class OtaProtocol(
     }
 
     private fun timeout(word: String) = OtaException(
-        if (word == "pronto") "O ESP32 não respondeu ao pedido de atualização. A versão atual continua."
-        else "O ESP32 parou de responder durante a gravação. A versão atual continua.",
+        if (word == "pronto") "ESP32 未响应更新请求。当前版本仍保持不变。"
+        else "ESP32 在写入过程中停止响应。当前版本仍保持不变。",
     )
 
     private suspend fun <T> io(block: suspend () -> T): T = try {
@@ -111,7 +111,7 @@ class OtaProtocol(
     } catch (e: CancellationException) {
         throw e
     } catch (e: IOException) {
-        throw OtaException("A conexão com o ESP32 caiu durante a gravação. A versão atual continua; tente de novo mais perto do carro.")
+        throw OtaException("写入过程中与 ESP32 的连接已断开。当前版本仍保持不变；请靠近车辆后重试。")
     }
 
     companion object {
@@ -129,16 +129,16 @@ class OtaProtocol(
 
         /** Mensagem da tela para o motivo dado pelo ESP32. */
         fun reasonMessage(reason: String): String = when (reason) {
-            "cabecalho" -> "O ESP32 não entendeu o pedido de atualização."
-            "tamanho" -> "O firmware é grande demais para o ESP32."
-            "particao" -> "O ESP32 não achou onde gravar a versão nova."
-            "gravacao" -> "Falhou a gravação na memória do ESP32."
-            "tempo" -> "O ESP32 esperou demais pelos dados."
-            "sha" -> "O firmware chegou corrompido (o SHA-256 não confere)."
-            "assinatura" -> "A assinatura do firmware não confere: o ESP32 recusou a gravação."
-            "imagem" -> "O ESP32 recusou a imagem: não é um firmware válido."
-            "ocupado" -> "O ESP32 já está recebendo uma atualização."
-            else -> "O ESP32 recusou a atualização ($reason)."
-        } + " A versão atual continua."
+            "cabecalho" -> "ESP32 无法理解更新请求。"
+            "tamanho" -> "固件对于 ESP32 过大。"
+            "particao" -> "ESP32 找不到写入新版本的位置。"
+            "gravacao" -> "写入 ESP32 内存失败。"
+            "tempo" -> "ESP32 等待数据超时。"
+            "sha" -> "收到的固件已损坏（SHA-256 不匹配）。"
+            "assinatura" -> "固件签名不匹配：ESP32 拒绝了写入。"
+            "imagem" -> "ESP32 拒绝了镜像：不是有效的固件。"
+            "ocupado" -> "ESP32 已在接收更新。"
+            else -> "ESP32 拒绝了更新（$reason）。"
+        } + " 当前版本仍保持不变。"
     }
 }

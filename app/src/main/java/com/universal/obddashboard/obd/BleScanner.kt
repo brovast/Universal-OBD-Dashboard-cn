@@ -30,10 +30,10 @@ class BleScanner(private val context: Context) {
     /** @throws IOException com a mensagem para a tela (sem permissão, Bluetooth desligado, busca recusada) */
     @SuppressLint("MissingPermission")
     suspend fun scan(durationMs: Long = SCAN_MS): List<Found> {
-        if (missingPermission() != null) throw IOException("Permita \"Aparelhos por perto\" (ou a localização, no Android 11 ou mais antigo) para buscar adaptadores BLE.")
-        val bt = context.getSystemService(BluetoothManager::class.java)?.adapter ?: throw IOException("Este celular não tem Bluetooth.")
-        if (!bt.isEnabled) throw IOException("Ligue o Bluetooth do celular.")
-        val scanner = bt.bluetoothLeScanner ?: throw IOException("Este celular não busca aparelhos BLE.")
+        if (missingPermission() != null) throw IOException("请允许“附近的设备”权限（Android 11 及更早版本为位置权限）以搜索 BLE 适配器。")
+        val bt = context.getSystemService(BluetoothManager::class.java)?.adapter ?: throw IOException("此手机不支持蓝牙。")
+        if (!bt.isEnabled) throw IOException("请打开手机的蓝牙。")
+        val scanner = bt.bluetoothLeScanner ?: throw IOException("此手机不支持搜索 BLE 设备。")
         val found = LinkedHashMap<String, Found>()
         var failed: Int? = null
         val cb = object : ScanCallback() {
@@ -55,14 +55,14 @@ class BleScanner(private val context: Context) {
             scanner.startScan(null, settings, cb)
             delay(durationMs)
         } catch (e: SecurityException) {
-            throw IOException("Permita \"Aparelhos por perto\" para buscar adaptadores BLE.")
+            throw IOException("请允许“附近的设备”权限以搜索 BLE 适配器。")
         } finally {
             try {
                 scanner.stopScan(cb)
             } catch (_: Exception) {
             }
         }
-        failed?.let { throw IOException("O Android recusou a busca BLE (código $it). Desligue e ligue o Bluetooth e tente de novo.") }
+        failed?.let { throw IOException("Android 拒绝了 BLE 搜索（代码 $it）。请关闭并重新打开蓝牙后重试。") }
         return synchronized(found) { found.values.sortedByDescending { it.rssi } }
     }
 

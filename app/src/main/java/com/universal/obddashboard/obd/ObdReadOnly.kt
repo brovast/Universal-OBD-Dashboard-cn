@@ -29,6 +29,6 @@ object ObdReadOnly {
 
     /** @throws SecurityException se o comando não estiver na lista */
     fun require(raw: String) {
-        if (!isAllowed(raw)) throw SecurityException("Comando '$raw' bloqueado: o app só consulta o carro (modos 01, 02, 03, 07, 09 e 0A)")
+        if (!isAllowed(raw)) throw SecurityException("命令 '$raw' 已被阻止：应用仅查询车辆（模式 01、02、03、07、09 和 0A）")
     }
 }

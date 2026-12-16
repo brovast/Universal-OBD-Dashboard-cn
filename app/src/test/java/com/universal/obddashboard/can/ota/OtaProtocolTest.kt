@@ -103,22 +103,22 @@ class OtaProtocolTest {
         val esp = FakeEsp32(errorAfterBytes = 8192)
         val e = failure { OtaProtocol(esp).send(pkg) }
         assertEquals("gravacao", e.espReason)
-        assertTrue(e.message!!, e.message!!.startsWith("Falhou a gravação na memória do ESP32."))
-        assertTrue(e.message!!.endsWith("A versão atual continua."))
+        assertTrue(e.message!!, e.message!!.startsWith("写入 ESP32 内存失败。"))
+        assertTrue(e.message!!.endsWith("当前版本仍保持不变。"))
         assertEquals(8192, esp.data.size()) // parou: não mandou o terceiro bloco
     }
 
     @Test fun signatureRefusedAtTheEnd() {
         val e = failure { OtaProtocol(FakeEsp32(errorAfterBytes = 10_240, errorReason = "assinatura")).send(pkg) }
         assertEquals("assinatura", e.espReason)
-        assertTrue(e.message!!.contains("assinatura"))
+        assertEquals("固件签名不匹配：ESP32 拒绝了写入。 当前版本仍保持不变。", e.message)
     }
 
     @Test fun timeoutWhenTheEspStopsAnswering() {
         val esp = FakeEsp32(silentAfterBytes = 4096)
         val e = failure { OtaProtocol(esp).send(pkg) }
         assertEquals(null, e.espReason)
-        assertTrue(e.message!!, e.message!!.contains("parou de responder"))
+        assertTrue(e.message!!, e.message!!.contains("停止响应"))
         assertEquals(4096, esp.data.size())
     }
 
@@ -128,7 +128,7 @@ class OtaProtocolTest {
             override suspend fun nextLine(timeoutMs: Long): String? = null
         }
         val e = failure { OtaProtocol(silent).send(pkg) }
-        assertTrue(e.message!!, e.message!!.contains("não respondeu"))
+        assertTrue(e.message!!, e.message!!.contains("未响应更新请求"))
     }
 
     @Test fun connectionLostWhileSending() {
@@ -138,13 +138,13 @@ class OtaProtocolTest {
             override suspend fun nextLine(timeoutMs: Long): String? = "# ota pronto bloco=4096"
         }
         val e = failure { OtaProtocol(broken).send(pkg) }
-        assertTrue(e.message!!, e.message!!.contains("caiu"))
+        assertTrue(e.message!!, e.message!!.contains("连接已断开"))
     }
 
     @Test fun everyEspReasonHasAMessage() {
         listOf("cabecalho", "tamanho", "particao", "gravacao", "tempo", "sha", "assinatura", "imagem", "ocupado").forEach {
             val m = OtaProtocol.reasonMessage(it)
-            assertTrue(m, !m.contains("($it)") && m.endsWith("A versão atual continua."))
+            assertTrue(m, !m.contains("（$it）") && m.endsWith("当前版本仍保持不变。"))
         }
     }
 }

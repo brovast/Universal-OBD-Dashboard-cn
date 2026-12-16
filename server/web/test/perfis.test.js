@@ -80,7 +80,7 @@ describe('formato oficial dos perfis', () => {
     assert.deepEqual(readdirSync(PASTA_COPIAS).sort(), Object.keys(copias).sort());
     for (const [nome, texto] of Object.entries(copias)) assert.equal(readFileSync(join(PASTA_COPIAS, nome), 'utf8'), texto, nome);
     const uno = resumo.find((p) => p.id === 'fiat_uno_vivace_7gf');
-    assert.ok(uno.can.confirmados > 0 && uno.pids > 0 && uno.luzes.some((l) => l.nome === 'Pressão do óleo'));
+    assert.ok(uno.can.confirmados > 0 && uno.pids > 0 && uno.luzes.some((l) => l.nome === '机油压力'));
     assert.equal(resumo.at(-1).id, 'generic_obd2');
   });
 
@@ -109,7 +109,7 @@ describe('galeria de perfis (/projeto/perfis)', () => {
     const res = await web.inject({ method: 'GET', url: '/projeto/perfis' });
     assert.equal(res.statusCode, 200);
     const html = res.body;
-    assert.match(html, /Perfis de carro/);
+    assert.match(html, /车辆配置档案/);
     assert.match(html, /class="table table-sm table-striped table-hover/);
     assert.match(html, /thead class="table-dark"/);
     assert.match(html, /class="font-telemetry"/);
@@ -125,7 +125,7 @@ describe('galeria de perfis (/projeto/perfis)', () => {
       assert.equal(dl.statusCode, 200, p.arquivo);
       assert.equal(dl.body, readFileSync(join(PASTA_PERFIS, p.arquivo), 'utf8'), p.arquivo);
     }
-    assert.match(html, /prováveis/);
+    assert.match(html, /<span class="font-telemetry">\d+<\/span> 可能/);
     assert.equal((await web.inject({ method: 'GET', url: '/modules/projeto/perfis/perfil.schema.json' })).statusCode, 200);
   });
 

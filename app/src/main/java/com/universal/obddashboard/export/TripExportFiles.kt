@@ -31,9 +31,9 @@ object TripExportFiles {
     /** @throws ExportException se a viagem não existir ou não tiver dados para o formato pedido. */
     suspend fun write(context: Context, tripId: Long, format: Format): File {
         val dao = AppDatabase.get(context).tripDao()
-        val trip = dao.getTrip(tripId) ?: throw ExportException("Viagem $tripId não encontrada")
+        val trip = dao.getTrip(tripId) ?: throw ExportException("未找到行程 $tripId")
         val all = dao.telemetryForTrip(tripId)
-        if (all.isEmpty()) throw ExportException("Viagem sem amostras gravadas")
+        if (all.isEmpty()) throw ExportException("行程没有已记录的样本")
         // Zona de privacidade: o arquivo que sai do celular não leva a posição de dentro dela (o histórico fica completo)
         val zones = AppSettings.privacyZones(context)
         val samples = PrivacyZones.hideSamples(all, zones)
@@ -42,7 +42,7 @@ object TripExportFiles {
         val content = when (format) {
             Format.CSV -> TripExporter.csv(samples)
             Format.GPX, Format.VBO, Format.KML -> {
-                if (!TripExporter.hasGps(samples)) throw ExportException("Viagem sem pontos de GPS")
+                if (!TripExporter.hasGps(samples)) throw ExportException("行程没有 GPS 轨迹点")
                 when (format) {
                     Format.VBO -> TripExporter.vbo(trip, samples)
                     Format.KML -> TripExporter.kml(trip, samples, breakBefore = breaks)
@@ -62,7 +62,7 @@ object TripExportFiles {
     suspend fun writeAll(context: Context, vehicleId: String, zone: ZoneId = ZoneId.systemDefault()): File {
         val dao = AppDatabase.get(context).tripDao()
         val trips = dao.recentTrips(Int.MAX_VALUE, vehicleId)
-        if (trips.isEmpty()) throw ExportException("Nenhuma viagem gravada neste veículo")
+        if (trips.isEmpty()) throw ExportException("此车辆没有已记录的行程")
         val out = File(exportDir(context), "historico_${stamp(zone)}.zip")
         val zones = AppSettings.privacyZones(context)
         val written = ZipExport.write(out) { zip ->
@@ -83,7 +83,7 @@ object TripExportFiles {
         }
         if (written == 0) {
             out.delete()
-            throw ExportException("Nenhuma viagem com amostras gravadas")
+            throw ExportException("没有包含已记录样本的行程")
         }
         return out
     }
@@ -109,6 +109,6 @@ object TripExportFiles {
             .putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, file.name)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        return Intent.createChooser(send, "Exportar ${file.name}")
+        return Intent.createChooser(send, "导出 ${file.name}")
     }
 }

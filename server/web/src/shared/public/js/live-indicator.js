@@ -15,13 +15,13 @@
     if (count) {
       count.hidden = !n;
       count.textContent = n > 1 ? String(n) : '';
-      count.setAttribute('aria-label', n + (n === 1 ? ' veículo ao vivo' : ' veículos ao vivo'));
+      count.setAttribute('aria-label', n + ' 辆车实时在线');
     }
     if (link) {
       link.hidden = !n;
       link.href = n === 1 ? '/dispositivos/' + encodeURIComponent(live[0].id) : '/painel';
-      text.textContent = n === 1 ? live[0].name : n + ' ao vivo';
-      link.title = n === 1 ? live[0].name + ' ao vivo' : n + ' veículos ao vivo';
+      text.textContent = n === 1 ? live[0].name : n + ' 辆实时在线';
+      link.title = n === 1 ? live[0].name + ' 实时在线' : n + ' 辆车实时在线';
     }
   }
   function refresh() {

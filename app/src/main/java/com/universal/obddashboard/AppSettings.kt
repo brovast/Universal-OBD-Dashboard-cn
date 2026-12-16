@@ -263,7 +263,7 @@ private const val KEY_ALERT_VOICE = "alert_voice"
 
     /** Grava a senha do veículo (gravação síncrona: logo depois da troca no ESP32, o app pode cair). */
     fun setEsp32Senha(context: Context, vehicleId: String, senha: String) {
-        require(com.universal.obddashboard.can.EscutaSenha.valida(senha)) { "Senha fora do formato" }
+        require(com.universal.obddashboard.can.EscutaSenha.valida(senha)) { "密码格式无效" }
         prefs(context).edit(commit = true) { putString(Vehicles.scopedKey(KEY_ESP32_SENHA, vehicleId), senha) }
     }
 

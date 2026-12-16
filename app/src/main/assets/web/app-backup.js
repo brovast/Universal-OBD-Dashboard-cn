@@ -10,17 +10,17 @@ function webSettingsSnapshot() {
 const BACKUP_MSG_KEY = 'backup-restored-message';
 $('backup-export').addEventListener('click', () => {
   const r = bridge.exportBackup(webSettingsSnapshot());
-  $('backup-result').textContent = r === 'ok' ? 'Backup gerado: escolha onde guardar.' : r;
+  $('backup-result').textContent = r === 'ok' ? '备份已生成：请选择保存位置。' : r;
   $('backup-result').style.color = r === 'ok' ? 'var(--accent)' : 'var(--red)';
 });
 $('backup-restore').addEventListener('click', () => {
-  if (!confirm('Restaurar um backup substitui TODAS as viagens, abastecimentos e ajustes atuais deste celular. Continuar?')) return;
-  $('backup-result').textContent = 'Escolha o arquivo de backup…';
+  if (!confirm('恢复备份将替换本手机当前的所有行程、加油记录和设置。是否继续？')) return;
+  $('backup-result').textContent = '请选择备份文件…';
   $('backup-result').style.color = '';
   bridge.pickBackup();
 });
 window.onBackupRestored = (r) => {
-  $('backup-result').textContent = r.ok ? r.message : 'Erro: ' + r.error;
+  $('backup-result').textContent = r.ok ? r.message : '错误：' + r.error;
   $('backup-result').style.color = r.ok ? 'var(--accent)' : 'var(--red)';
   if (!r.ok) return;
   // Preferências da tela: grava e recarrega para o tema e os mostradores já abrirem como no backup.

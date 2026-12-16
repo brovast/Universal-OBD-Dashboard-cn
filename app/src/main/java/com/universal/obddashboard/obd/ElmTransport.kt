@@ -1,7 +1,7 @@
 package com.universal.obddashboard.obd
 
 /** O adaptador não devolveu o prompt '>' dentro do prazo. O link continua válido. */
-class ElmTimeoutException(command: String) : Exception("Timeout aguardando resposta de '$command'")
+class ElmTimeoutException(command: String) : Exception("等待命令 '$command' 响应超时")
 
 /**
  * Canal serial com um ELM327: um comando em voo por vez, resposta lida até o prompt '>'.

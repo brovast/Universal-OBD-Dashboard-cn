@@ -31,11 +31,11 @@ class VehicleYearsTest {
 
     @Test fun parseYearsRefusesNonsense() {
         fun msg(fab: String, mod: String) = Vehicles.parseYears(fab, mod, thisYear = 2026).exceptionOrNull()?.message.orEmpty()
-        assertTrue(msg("12", "") .contains("entre 1950"))
-        assertTrue(msg("dois mil", "").contains("quatro dígitos"))
-        assertTrue(msg("", "2028").contains("entre 1950 e 2027"))
-        assertTrue(msg("2013", "2012").contains("mesmo da fabricação ou o seguinte"))
-        assertTrue(msg("2010", "2013").contains("mesmo da fabricação ou o seguinte"))
+        assertTrue(msg("12", "").contains("生产年份") && msg("12", "").contains("1950 至 2027"))
+        assertTrue(msg("dois mil", "").contains("四位数字"))
+        assertTrue(msg("", "2028").contains("车型年份") && msg("", "2028").contains("1950 至 2027"))
+        assertTrue(msg("2013", "2012").contains("相同或晚一年"))
+        assertTrue(msg("2010", "2013").contains("相同或晚一年"))
     }
 
     @Test fun yearsGoToThePanelWithoutThePlate() {

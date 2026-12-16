@@ -40,7 +40,7 @@ object DtcPrompt {
             fun fromJson(o: JsonObject): Request {
                 fun num(k: String) = o[k]?.jsonPrimitive?.doubleOrNull?.takeIf { it.isFinite() }
                 val code = o["code"]?.jsonPrimitive?.contentOrNull?.trim()?.uppercase(Locale.ROOT).orEmpty()
-                require(CODE.matches(code)) { "Código de falha inválido: $code" }
+                require(CODE.matches(code)) { "故障码无效：$code" }
                 val kind = o["kind"]?.jsonPrimitive?.contentOrNull.orEmpty()
                 val frame = (o["ecuFrame"] as? JsonObject).orEmpty().entries
                     .filter { OUTPUT_ID.matches(it.key) }
@@ -53,38 +53,38 @@ object DtcPrompt {
         }
     }
 
-    const val SYSTEM = "Você é um mecânico automotivo experiente que explica falhas de forma clara para o dono do carro, " +
-        "em português do Brasil. Responda em no máximo 250 palavras, em texto simples (sem tabelas), com estas partes: " +
-        "1) O que o código significa; 2) Causas mais prováveis neste motor, da mais comum para a menos comum; " +
-        "3) Gravidade: se dá para seguir viagem ou se é melhor parar; 4) O que verificar primeiro. " +
-        "Se não tiver certeza sobre algo específico deste modelo, diga isso. " +
-        "Termine lembrando que o diagnóstico deve ser confirmado por um mecânico."
+    const val SYSTEM = "你是经验丰富的汽车维修技师，要用清晰易懂的简体中文向车主解释故障。" +
+        "请用简体中文回答，不超过 250 字，使用纯文本（不要表格），包含以下部分：" +
+        "1）该故障码的含义；2）该发动机最可能的原因，按可能性从高到低排列；" +
+        "3）严重程度：是否可以继续行驶，或是否应停车；4）首先应检查什么。" +
+        "如果对这款车型的具体情况不确定，请明确说明。" +
+        "最后提醒：诊断结果需由维修技师确认。"
 
     fun userText(r: Request, profile: VehicleProfile): String = buildString {
-        appendLine("Veículo: ${profile.vehicleName}${profile.yearLabel?.let { " ($it)" } ?: ""}")
-        if (profile.engine.isNotBlank()) appendLine("Motor: ${profile.engine}")
-        if (profile.ecuModel.isNotBlank()) appendLine("Injeção/ECU: ${profile.ecuModel}")
-        appendLine("Código de falha: ${r.code} (${if (r.pending) "pendente" else "confirmado"})")
+        appendLine("车辆：${profile.vehicleName}${profile.yearLabel?.let { "（$it）" } ?: ""}")
+        if (profile.engine.isNotBlank()) appendLine("发动机：${profile.engine}")
+        if (profile.ecuModel.isNotBlank()) appendLine("喷射/ECU：${profile.ecuModel}")
+        appendLine("故障码：${r.code}（${if (r.pending) "待处理" else "已确认"}）")
         val own = profile.describeDtc(r.code)
-        if (own != null) appendLine("Descrição no manual do veículo: $own")
-        else r.description?.let { appendLine("Descrição genérica do código (norma SAE): $it") }
+        if (own != null) appendLine("车辆手册中的描述：$own")
+        else r.description?.let { appendLine("故障码通用描述（SAE 标准）：$it") }
         val frame = listOfNotNull(
-            r.rpm?.let { "rotação ${fmt(it, 0)} rpm" },
-            r.speedKmh?.let { "velocidade ${fmt(it, 0)} km/h" },
-            r.engineLoadPct?.let { "carga do motor ${fmt(it, 0)}%" },
-            r.coolantC?.let { "temperatura do motor ${fmt(it, 0)} °C" },
+            r.rpm?.let { "转速 ${fmt(it, 0)} rpm" },
+            r.speedKmh?.let { "车速 ${fmt(it, 0)} km/h" },
+            r.engineLoadPct?.let { "发动机负荷 ${fmt(it, 0)}%" },
+            r.coolantC?.let { "发动机温度 ${fmt(it, 0)} °C" },
         )
-        if (frame.isNotEmpty()) appendLine("Leituras do app quando a falha apareceu: ${frame.joinToString(", ")}")
+        if (frame.isNotEmpty()) appendLine("故障出现时应用的读数：${frame.joinToString("，")}")
         val meta = outputMeta(profile)
         // Só saídas que existem no perfil (nunca um campo qualquer vindo da tela, como coordenadas)
         val ecu = r.ecuFrame.filterKeys { it in meta && it !in HIDDEN_FROM_PROMPT }
         if (ecu.isNotEmpty()) {
-            appendLine("Congelamento de quadro gravado pela ECU: " + ecu.entries.joinToString(", ") { (id, v) ->
+            appendLine("ECU 记录的定格数据：" + ecu.entries.joinToString("，") { (id, v) ->
                 val (name, unit) = meta.getValue(id)
                 "$name ${fmt(v, if (abs(v) < 10) 1 else 0)}${if (unit.isNotBlank()) " $unit" else ""}"
             })
         }
-        append("Explique esta falha.")
+        append("请解释该故障。")
     }
 
     fun messages(r: Request, profile: VehicleProfile) = listOf(

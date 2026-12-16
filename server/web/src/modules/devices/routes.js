@@ -26,21 +26,21 @@ const DAY = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', da
  * Relatórios da tela do dispositivo: km/l de cada tanque (entre tanques cheios) para o gráfico e o resumo
  * dos últimos 6 meses (km das viagens enviadas, litros e gasto dos abastecimentos, km/l dos tanques fechados no mês).
  */
-const MT_LABEL = { DUE: ['Vencido', 'bad', 'fa-circle-exclamation'], SOON: ['Perto de vencer', 'warn', 'fa-triangle-exclamation'], OK: ['Em dia', 'ok', 'fa-circle-check'], UNKNOWN: ['Sem registro', 'info', 'fa-circle-info'] };
+const MT_LABEL = { DUE: ['已逾期', 'bad', 'fa-circle-exclamation'], SOON: ['即将到期', 'warn', 'fa-triangle-exclamation'], OK: ['正常', 'ok', 'fa-circle-check'], UNKNOWN: ['无记录', 'info', 'fa-circle-info'] };
 /** Leituras da ficha da oficina: último valor válido das últimas 24 h, na ordem em que o mecânico olha. */
 const FICHA_LEITURAS = [
-  ['rpm', 'Rotação', 'RPM', 0], ['coolant_temp', 'Arrefecimento', '°C', 0], ['intake_temp', 'Ar admitido', '°C', 0],
-  ['battery_volts', 'Tensão da bateria', 'V', 2], ['map', 'Pressão do coletor (MAP)', 'kPa', 0],
-  ['derived.vacuumKpa', 'Vácuo do coletor', 'kPa', 0], ['throttle', 'Borboleta', '%', 1], ['engine_load', 'Carga', '%', 0],
-  ['timing_advance', 'Avanço de ignição', '°', 1], ['stft_b1', 'Correção curta (STFT)', '%', 1], ['ltft_b1', 'Correção longa (LTFT)', '%', 1],
-  ['lambda_v', 'Sonda lambda', 'V', 2], ['can_coolant_temp', 'Temperatura do motor (painel)', '°C', 0],
-  ['can_voltage', 'Tensão (painel)', 'V', 1], ['derived.instantKmPerL', 'Consumo instantâneo', 'km/l', 1],
+  ['rpm', '转速', 'RPM', 0], ['coolant_temp', '冷却液', '°C', 0], ['intake_temp', '进气温度', '°C', 0],
+  ['battery_volts', '蓄电池电压', 'V', 2], ['map', '进气歧管压力（MAP）', 'kPa', 0],
+  ['derived.vacuumKpa', '进气歧管真空度', 'kPa', 0], ['throttle', '节气门', '%', 1], ['engine_load', '负荷', '%', 0],
+  ['timing_advance', '点火提前角', '°', 1], ['stft_b1', '短期修正（STFT）', '%', 1], ['ltft_b1', '长期修正（LTFT）', '%', 1],
+  ['lambda_v', '氧传感器', 'V', 2], ['can_coolant_temp', '发动机温度（仪表）', '°C', 0],
+  ['can_voltage', '电压（仪表）', 'V', 1], ['derived.instantKmPerL', '瞬时油耗', 'km/l', 1],
 ];
 const ptDate = (ms) => new Date(ms).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 const ptNum = (v) => Math.round(v).toLocaleString('pt-BR');
 
 /** Bases do óleo com os nomes do app (oil-life.json). */
-export const OIL_BASE_LABEL = { mineral: 'Mineral', semissintetico: 'Semissintético', sintetico: 'Sintético' };
+export const OIL_BASE_LABEL = { mineral: '矿物油', semissintetico: '半合成', sintetico: '全合成' };
 const BAR_TONE = { bad: 'danger', warn: 'warning', ok: 'success', info: 'secondary' };
 
 /**
@@ -53,19 +53,19 @@ export function buildOil(item, tone) {
   const hasLife = typeof o.lifePct === 'number';
   const factor = typeof o.factor === 'number' ? o.factor : null;
   const wanted = String(item.oilViscosity ?? '').split(',').map((v) => v.trim()).filter(Boolean);
-  const spec = [wanted.join(' ou '), item.oilApiMin ? `API ${item.oilApiMin} ou superior` : ''].filter(Boolean).join(' ');
+  const spec = [wanted.join(' 或 '), item.oilApiMin ? `API ${item.oilApiMin} 或以上` : ''].filter(Boolean).join(' ');
   return {
     hasLife,
     lifePct: hasLife ? o.lifePct : null,
     pct: hasLife ? Math.round(o.lifePct) : 0,
     barTone: BAR_TONE[tone] ?? 'secondary',
     usedKm: o.usedKm, realKm: o.realKm, factor,
-    factorLabel: factor == null ? null : factor >= 1.3 ? 'Uso severo' : factor > 1.05 ? 'Uso moderado' : 'Uso normal',
+    factorLabel: factor == null ? null : factor >= 1.3 ? '严苛工况' : factor > 1.05 ? '中等工况' : '正常工况',
     intervalKm: o.intervalKm, intervalMonths: o.intervalMonths,
     viscosity: o.viscosity, api: o.api, base: o.base ? OIL_BASE_LABEL[o.base] ?? o.base : null,
     hasOil: Boolean(o.viscosity || o.base || o.api),
     specOk: o.specOk !== false,
-    specText: spec ? `O manual pede ${spec}.` : 'O óleo colocado não é o que o manual pede.',
+    specText: spec ? `手册要求 ${spec}。` : '所加机油不符合手册要求。',
   };
 }
 
@@ -77,14 +77,14 @@ export function buildMaintenance(m) {
   const all = m.items.map((it) => {
     const s = it.status;
     const parts = [];
-    if (s.remainingKm != null) parts.push(s.remainingKm <= 0 ? `vencido há ${ptNum(-s.remainingKm)} km (era aos ${ptNum(s.nextKm)} km)` : `faltam ${ptNum(s.remainingKm)} km (aos ${ptNum(s.nextKm)} km)`);
-    else if (s.nextKm != null) parts.push(`aos ${ptNum(s.nextKm)} km`);
-    if (s.remainingDays != null) parts.push(s.remainingDays < 0 ? `vencido há ${-s.remainingDays} dias` : `até ${ptDate(s.nextAt)} (${s.remainingDays} dias)`);
+    if (s.remainingKm != null) parts.push(s.remainingKm <= 0 ? `已逾期 ${ptNum(-s.remainingKm)} km（应在 ${ptNum(s.nextKm)} km）` : `还剩 ${ptNum(s.remainingKm)} km（${ptNum(s.nextKm)} km）`);
+    else if (s.nextKm != null) parts.push(`在 ${ptNum(s.nextKm)} km`);
+    if (s.remainingDays != null) parts.push(s.remainingDays < 0 ? `已逾期 ${-s.remainingDays} 天` : `至 ${ptDate(s.nextAt)}（${s.remainingDays} 天）`);
     const [label, tone, icon] = MT_LABEL[s.level] ?? MT_LABEL.UNKNOWN;
     const last = it.records[0];
     return {
       ...it, label, tone, icon, oil: buildOil(it, tone),
-      when: parts.join(' · ') || 'Sem próxima troca anotada.',
+      when: parts.join(' · ') || '未记录下次更换。',
       last: last ? `${ptDate(last.ts)}${last.odometerKm != null ? ' · ' + ptNum(last.odometerKm) + ' km' : ''}` : null,
       history: it.records.map((r) => ({ ...r, dateText: ptDate(r.ts) })),
       spent: it.records.reduce((sum, r) => sum + (r.cost ?? 0), 0),
@@ -183,12 +183,12 @@ export default function devicesRoutes(app, {
 
   // "Ao vivo" com leitura há menos de 1 minuto; depois, há quanto tempo chegou a última.
   const freshness = (ts, now = Date.now()) => {
-    if (!ts) return { label: 'Sem dados ainda', tone: 'secondary' };
+    if (!ts) return { label: '尚无数据', tone: 'secondary' };
     const s = Math.max(0, Math.round((now - new Date(ts).getTime()) / 1000));
-    if (s < 60) return { label: 'Ao vivo', tone: 'success', live: true };
-    if (s < 3600) return { label: `Há ${Math.round(s / 60)} min`, tone: 'warning' };
-    if (s < 86400) return { label: `Há ${Math.round(s / 3600)} h`, tone: 'secondary' };
-    return { label: `Há ${Math.round(s / 86400)} dias`, tone: 'secondary' };
+    if (s < 60) return { label: '实时', tone: 'success', live: true };
+    if (s < 3600) return { label: `${Math.round(s / 60)} 分钟前`, tone: 'warning' };
+    if (s < 86400) return { label: `${Math.round(s / 3600)} 小时前`, tone: 'secondary' };
+    return { label: `${Math.round(s / 86400)} 天前`, tone: 'secondary' };
   };
 
   // Indicador global "Ao vivo" (menu e barra de cima): veículos com leitura no último minuto.
@@ -208,12 +208,12 @@ export default function devicesRoutes(app, {
     ]);
     const vehicles = overview.vehicles.map((v) => ({
       ...v, status: freshness(v.latestTs ?? v.lastSeenAt), dtcCount: v.dtcs.length,
-      maintenanceLabel: v.maintenanceDue ? `Manutenção: ${v.maintenanceDue} vencido${v.maintenanceDue > 1 ? 's' : ''}`
-        : v.maintenanceSoon ? `Manutenção: ${v.maintenanceSoon} perto de vencer` : null,
-      computerAgo: v.computer?.at ? `atualizado ${ago(v.computer.at)}` : '',
+      maintenanceLabel: v.maintenanceDue ? `保养：${v.maintenanceDue} 项已逾期`
+        : v.maintenanceSoon ? `保养：${v.maintenanceSoon} 项即将到期` : null,
+      computerAgo: v.computer?.at ? `更新于 ${ago(v.computer.at)}` : '',
     }));
     return reply.code(status).view('modules/devices/views/devices.hbs', context(request, {
-      title: 'Dispositivos', devices, error, vehicles, monthLabel: overview.month.split('-').reverse().join('/'), serverUrl: config.publicOrigin, pager: pagerFor(pagination, request, { path: '/painel' }), pageScripts: ['/modules/devices/devices.js'], ...DEVICE_ASSETS,
+      title: '设备', devices, error, vehicles, monthLabel: overview.month.split('-').reverse().join('/'), serverUrl: config.publicOrigin, pager: pagerFor(pagination, request, { path: '/painel' }), pageScripts: ['/modules/devices/devices.js'], ...DEVICE_ASSETS,
     }));
   };
 
@@ -225,7 +225,7 @@ export default function devicesRoutes(app, {
     try {
       const created = await api(request, 'POST', '/internal/devices', { body: { name: String(request.body?.name ?? '').trim() } });
       if (wantsJson) return created;
-      return reply.view('modules/devices/views/pairing.hbs', context(request, { title: 'Parear dispositivo', ...created, ...DEVICE_ASSETS }));
+      return reply.view('modules/devices/views/pairing.hbs', context(request, { title: '配对设备', ...created, ...DEVICE_ASSETS }));
     } catch (error) {
       if (!(error instanceof ApiError) || error.status >= 500 || error.status === 401) throw error;
       if (wantsJson) return reply.code(error.status).send({ error: message(error.code) });
@@ -381,7 +381,7 @@ export default function devicesRoutes(app, {
   app.post('/dispositivos/:id/novo-codigo', { preHandler: requireUser }, async (request, reply) => {
     try {
       const created = await api(request, 'POST', `/internal/devices/${requireUuid(request)}/pairing-code`);
-      return reply.view('modules/devices/views/pairing.hbs', context(request, { title: 'Novo código de pareamento', ...created, ...DEVICE_ASSETS }));
+      return reply.view('modules/devices/views/pairing.hbs', context(request, { title: '新配对码', ...created, ...DEVICE_ASSETS }));
     } catch (error) {
       if (!(error instanceof ApiError) || error.status >= 500 || error.status === 401 || error.code === 'reauth_required') throw error;
       return panelView(request, reply, error.status, message(error.code));
@@ -409,7 +409,7 @@ export default function devicesRoutes(app, {
     const odo = valid['app.odometer_km'] ?? valid.odometer_km ?? null;
     const maint = buildMaintenance(maintenance);
     return reply.view('modules/devices/views/ficha.hbs', context(request, {
-      title: `Ficha para a oficina · ${data.device.name}`,
+      title: `维修厂车辆档案 · ${data.device.name}`,
       device: data.device,
       geradaEm: new Date(),
       odometerKm: odo ? odo.v : maint.odometerKm ?? null,
@@ -452,7 +452,7 @@ export default function devicesRoutes(app, {
     const price = priced ? priced.totalPrice / priced.liters : null;
     const allowed = data.locationAllowed;
     return reply.view('modules/devices/views/trip.hbs', context(request, {
-      title: `Viagem ${trip.id} · ${data.device.name}`,
+      title: `行程 ${trip.id} · ${data.device.name}`,
       device: data.device,
       trip: {
         ...trip,
@@ -508,9 +508,9 @@ export default function devicesRoutes(app, {
       body: { days: SHARE_DAYS.includes(days) ? days : 7, ...(label ? { label } : {}) },
     });
     const url = `${config.publicOrigin}/oficina/${token}`;
-    const texto = `Acesso ao painel do veículo (só leitura, vale até ${new Date(link.expiresAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}): ${url}`;
+    const texto = `车辆仪表盘访问链接（只读，有效期至 ${new Date(link.expiresAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}）：${url}`;
     return reply.view('modules/devices/views/share.hbs', context(request, {
-      title: 'Link para a oficina', url, link, deviceId: id,
+      title: '维修厂链接', url, link, deviceId: id,
       whatsapp: `https://wa.me/?text=${encodeURIComponent(texto)}`,
       ...DEVICE_ASSETS, pageScripts: ['/modules/devices/share.js'],
     }));

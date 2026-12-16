@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,11 +16,11 @@
     <div class="title">
       <h1 id="vehicle">Universal OBD</h1>
       <div class="status-pills">
-        <span id="status" class="pill pill-idle">OBD · Parado</span>
+        <span id="status" class="pill pill-idle">OBD · 已停止</span>
         <span id="can-pill" class="pill" hidden>CAN</span>
       </div>
     </div>
-    <button id="toggle" class="btn btn-primary">Iniciar</button>
+    <button id="toggle" class="btn btn-primary">启动</button>
   </header>
 
 
@@ -29,34 +29,34 @@
     <section id="drive-lock" class="drive-lock" hidden>
       <div class="card drive-lock-card">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M10.2 11.2 3.6 9.8M13.8 11.2l6.6-1.4"/></svg>
-        <h2>Com o carro andando, esta tela fica travada</h2>
-        <p class="muted">Ela volta sozinha quando o carro fica parado por alguns segundos. Os avisos continuam no Painel e falados.</p>
-        <button id="drive-lock-dash" class="btn btn-primary drive-lock-btn">Ir para o Painel</button>
-        <button id="drive-lock-passenger" class="btn drive-lock-btn">Sou passageiro</button>
+        <h2>车辆行驶时此页面已锁定</h2>
+        <p class="muted">车辆停稳几秒后会自动恢复。警报仍会在仪表盘显示并语音播报。</p>
+        <button id="drive-lock-dash" class="btn btn-primary drive-lock-btn">前往仪表盘</button>
+        <button id="drive-lock-passenger" class="btn drive-lock-btn">我是乘客</button>
       </div>
     </section>
     <div id="notices">
       <div id="mt-aviso" class="card notice mt-aviso" role="status" hidden>
-        <div class="row-between"><b id="mt-aviso-titulo"></b><button id="mt-aviso-fechar" class="btn btn-small" type="button" aria-label="Fechar aviso">✕</button></div>
+        <div class="row-between"><b id="mt-aviso-titulo"></b><button id="mt-aviso-fechar" class="btn btn-small" type="button" aria-label="关闭提示">✕</button></div>
         <p id="mt-aviso-texto" class="small"></p>
-        <button id="mt-aviso-ver" class="btn btn-small btn-primary" type="button">Ver na Manutenção</button>
+        <button id="mt-aviso-ver" class="btn btn-small btn-primary" type="button">在保养中查看</button>
         <div id="mt-aviso-barra" class="aviso-barra" aria-hidden="true"></div>
       </div>
       <div id="notif-warning" class="card notice" hidden>
-        <b>Notificações desativadas</b>
-        <p class="small">Sem elas você não vê o aviso de que a captura está rodando em segundo plano, nem os alertas do motor.</p>
-        <button id="notif-fix" class="btn btn-small btn-primary">Ativar notificações</button>
+        <b>通知已关闭</b>
+        <p class="small">关闭后，您将看不到采集正在后台运行的提示，也收不到发动机警报。</p>
+        <button id="notif-fix" class="btn btn-small btn-primary">开启通知</button>
       </div>
       <div id="bgloc-warning" class="card notice" hidden>
-        <b>GPS pode parar em segundo plano</b>
-        <p class="small">Quando a captura começa sozinha (Bluetooth do carro ou Android Auto), o Android só mantém o GPS com a localização liberada "o tempo todo".</p>
-        <button id="bgloc-fix" class="btn btn-small btn-primary">Permitir o tempo todo</button>
+        <b>GPS 可能在后台停止</b>
+        <p class="small">当采集自动开始时（车辆蓝牙或 Android Auto），Android 只有在定位权限设为“始终允许”时才会保持 GPS 运行。</p>
+        <button id="bgloc-fix" class="btn btn-small btn-primary">始终允许</button>
       </div>
     </div>
 
     <!-- ===================== PAINEL (temas Minimal, Cápsula, HUD — dash.js) ===================== -->
     <section id="tab-dash" class="tab-page active">
-      <div id="dash-host" aria-label="Painel de instrumentos"></div>
+      <div id="dash-host" aria-label="仪表盘"></div>
     </section>
 
     <!-- ===================== DETALHES ===================== -->
@@ -66,7 +66,7 @@
       <div class="col">
       <div class="gauge-row">
         <div class="card gauge-card">
-          <svg id="rpm-gauge" viewBox="0 0 200 130" aria-label="Conta-giros">
+          <svg id="rpm-gauge" viewBox="0 0 200 130" aria-label="转速表">
             <path id="rpm-track" class="arc-track" />
             <path id="rpm-red" class="arc-red" />
             <path id="rpm-value" class="arc-value" />
@@ -85,17 +85,17 @@
 
       <div class="card temp-card">
         <div class="row-between">
-          <span class="label">Motor</span>
+          <span class="label">发动机</span>
           <span><b id="coolant">--</b> °C <span id="temp-band" class="band"></span></span>
         </div>
         <div class="thermo"><div id="thermo-fill"></div><div id="thermo-marks"></div></div>
       </div>
 
       <div class="tiles">
-        <div class="card tile"><span class="label">Consumo</span><b id="kml">--</b><small id="lph">-- L/h</small></div>
-        <div class="card tile"><span class="label">Média viagem</span><b id="avg-kml">--</b><small id="fuel-used">0,00 L</small></div>
-        <div class="card tile"><span class="label">Tanque (estim.)</span><b id="fuel-left">--</b><small>litros</small></div>
-        <div class="card tile"><span class="label">Bateria</span><b id="volts">--</b><small>V</small></div>
+        <div class="card tile"><span class="label">油耗</span><b id="kml">--</b><small id="lph">-- L/h</small></div>
+        <div class="card tile"><span class="label">本次行程平均油耗</span><b id="avg-kml">--</b><small id="fuel-used">0,00 L</small></div>
+        <div class="card tile"><span class="label">油箱（估算）</span><b id="fuel-left">--</b><small>升</small></div>
+        <div class="card tile"><span class="label">蓄电池</span><b id="volts">--</b><small>V</small></div>
         <div class="card tile"><span class="label">TPS</span><b id="tps">--</b><small>%</small></div>
         <div class="card tile"><span class="label">MAP</span><b id="map">--</b><small>kPa</small></div>
       </div>
@@ -103,29 +103,29 @@
 
       <div class="col">
       <div class="card computer" id="computer">
-        <div class="row-between"><span class="label">Computador de bordo</span><span id="pc-eco" class="eco-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.4 2C20.2 4.8 20.6 10.4 16.6 13.3C14.3 15 10.7 15.2 7.8 16.2C5.4 17 3.5 19.4 2.4 22.6C2.7 18.6 4.6 15.8 7.9 14.4C10.9 13.3 14 13.5 15.9 11.8C18.2 9.7 18.4 5.9 16.6 3.1Z"/><path d="M17.4 2C13.6 3.3 10 3.4 7.6 5.5C6.1 6.8 4.9 8.6 4.4 10.6C5.5 9 7 7.8 8.7 7C11.4 5.7 14.5 5.4 16.6 3.1Z"/><path d="M15.2 7.4C14 10 11.7 10.9 9.3 12C6.9 13.1 5 14.9 3.8 17.6C5.5 15.9 7.4 14.8 9.8 13.9C12.6 12.8 14.8 10.6 15.2 7.4Z"/></svg><span id="pc-eco-text">--</span></span></div>
+        <div class="row-between"><span class="label">行车电脑</span><span id="pc-eco" class="eco-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.4 2C20.2 4.8 20.6 10.4 16.6 13.3C14.3 15 10.7 15.2 7.8 16.2C5.4 17 3.5 19.4 2.4 22.6C2.7 18.6 4.6 15.8 7.9 14.4C10.9 13.3 14 13.5 15.9 11.8C18.2 9.7 18.4 5.9 16.6 3.1Z"/><path d="M17.4 2C13.6 3.3 10 3.4 7.6 5.5C6.1 6.8 4.9 8.6 4.4 10.6C5.5 9 7 7.8 8.7 7C11.4 5.7 14.5 5.4 16.6 3.1Z"/><path d="M15.2 7.4C14 10 11.7 10.9 9.3 12C6.9 13.1 5 14.9 3.8 17.6C5.5 15.9 7.4 14.8 9.8 13.9C12.6 12.8 14.8 10.6 15.2 7.4Z"/></svg><span id="pc-eco-text">--</span></span></div>
         <div class="pc-now">
           <div><b id="pc-now-value">--</b> <small id="pc-now-unit">km/l</small></div>
           <div class="small muted" id="pc-now-sub">--</div>
         </div>
         <div class="pc-grid">
-          <div class="pc-cell"><span class="label">Viagem</span><b id="pc-trip-kml">--</b><small id="pc-trip-sub">--</small></div>
-          <div class="pc-cell"><span class="label">Desde o abastecimento</span><b id="pc-fuel-kml">--</b><small id="pc-fuel-sub">--</small></div>
-          <div class="pc-cell"><span class="label">Parcial A <button id="pc-reset-a" class="btn btn-small">Zerar</button></span><b id="pc-a-kml">--</b><small id="pc-a-sub">--</small></div>
-          <div class="pc-cell"><span class="label">Últimas viagens</span><b id="pc-recent-kml">--</b><small id="pc-recent-sub">--</small></div>
+          <div class="pc-cell"><span class="label">行程</span><b id="pc-trip-kml">--</b><small id="pc-trip-sub">--</small></div>
+          <div class="pc-cell"><span class="label">自上次加油以来</span><b id="pc-fuel-kml">--</b><small id="pc-fuel-sub">--</small></div>
+          <div class="pc-cell"><span class="label">分段 A <button id="pc-reset-a" class="btn btn-small">清零</button></span><b id="pc-a-kml">--</b><small id="pc-a-sub">--</small></div>
+          <div class="pc-cell"><span class="label">最近行程</span><b id="pc-recent-kml">--</b><small id="pc-recent-sub">--</small></div>
         </div>
         <div class="pc-range">
-          <div><span class="label">Até a reserva</span><b id="pc-to-reserve">--</b></div>
-          <div><span class="label">Até vazio</span><b id="pc-to-empty">--</b></div>
+          <div><span class="label">到备用油量</span><b id="pc-to-reserve">--</b></div>
+          <div><span class="label">到燃油耗尽</span><b id="pc-to-empty">--</b></div>
         </div>
         <div class="small muted" id="pc-range-basis"></div>
         <div class="kv small" id="pc-stats"></div>
-        <p class="small muted pc-note">Consumo estimado pelo motor (MAP e rotação), calibrado com os seus abastecimentos. Km/l e médias só aparecem com dados suficientes.</p>
+        <p class="small muted pc-note">油耗由发动机数据（MAP 和转速）估算，并根据您的加油记录校准。只有在数据充足时才会显示 km/l 和平均值。</p>
       </div>
       <div class="card">
-        <div class="row-between"><span class="label">Falhas (DTC)</span><span id="mil" class="pill">MIL --</span></div>
-        <div id="dtcs" class="dtc-list muted">Nenhuma falha lida ainda.</div>
-        <p class="small"><a href="#" data-goto="faults">Ver na aba Falhas</a></p>
+        <div class="row-between"><span class="label">故障（DTC）</span><span id="mil" class="pill">MIL --</span></div>
+        <div id="dtcs" class="dtc-list muted">尚未读取到故障。</div>
+        <p class="small"><a href="#" data-goto="faults">在故障标签页中查看</a></p>
       </div>
       </div>
     </section>
@@ -133,64 +133,64 @@
     <!-- ===================== RESUMO ===================== -->
     <section id="tab-summary" class="tab-page split">
       <div class="tiles span">
-        <div class="card tile"><span class="label">7 dias</span><b id="rs-week-km">--</b><small id="rs-week-sub">&nbsp;</small></div>
-        <div class="card tile"><span class="label">No mês</span><b id="rs-month-km">--</b><small id="rs-month-sub">&nbsp;</small></div>
-        <div class="card tile"><span class="label">Por dia</span><b id="rs-day-km">--</b><small>média de 30 dias</small></div>
+        <div class="card tile"><span class="label">7 天</span><b id="rs-week-km">--</b><small id="rs-week-sub">&nbsp;</small></div>
+        <div class="card tile"><span class="label">本月</span><b id="rs-month-km">--</b><small id="rs-month-sub">&nbsp;</small></div>
+        <div class="card tile"><span class="label">日均</span><b id="rs-day-km">--</b><small>30 天平均</small></div>
       </div>
       <!-- Em pares (tablet e celular deitado): os dois cards de cada linha ficam com a mesma altura -->
       <div class="card">
-        <div class="row-between"><span class="label">Tanque atual</span><span id="rs-cur-fuel" class="pill"></span></div>
+        <div class="row-between"><span class="label">当前油箱</span><span id="rs-cur-fuel" class="pill"></span></div>
         <p id="rs-cur-since" class="small muted"></p>
         <div class="pc-grid">
-          <div class="pc-cell"><span class="label">Rodados</span><b id="rs-cur-km">--</b><small id="rs-cur-km-sub">&nbsp;</small></div>
-          <div class="pc-cell"><span class="label">Consumo até agora</span><b id="rs-cur-kml">--</b><small id="rs-cur-l">&nbsp;</small></div>
-          <div class="pc-cell"><span class="label">Gasto até agora</span><b id="rs-cur-cost">--</b><small id="rs-cur-price">&nbsp;</small></div>
-          <div class="pc-cell"><span class="label">Tanque inteiro daria</span><b id="rs-cur-full">--</b><small id="rs-cur-full-sub">&nbsp;</small></div>
+          <div class="pc-cell"><span class="label">已行驶</span><b id="rs-cur-km">--</b><small id="rs-cur-km-sub">&nbsp;</small></div>
+          <div class="pc-cell"><span class="label">截至目前油耗</span><b id="rs-cur-kml">--</b><small id="rs-cur-l">&nbsp;</small></div>
+          <div class="pc-cell"><span class="label">截至目前花费</span><b id="rs-cur-cost">--</b><small id="rs-cur-price">&nbsp;</small></div>
+          <div class="pc-cell"><span class="label">整箱可行驶</span><b id="rs-cur-full">--</b><small id="rs-cur-full-sub">&nbsp;</small></div>
         </div>
         <p id="rs-cur-compare" class="small"></p>
-        <p class="small muted card-foot">Litros estimados pelo app (motor, calibrado com os abastecimentos). O número fechado sai ao completar o tanque de novo.</p>
+        <p class="small muted card-foot">升数由应用估算（基于发动机数据，并经加油记录校准）。再次加满油箱后即可得出准确数值。</p>
       </div>
       <div class="card">
-        <span class="label">Gasolina × etanol</span>
+        <span class="label">汽油 × 乙醇燃料</span>
         <div class="pc-grid">
-          <div class="pc-cell"><span class="label">Gasolina</span><b id="rs-g-kml">--</b><small id="rs-g-sub">&nbsp;</small></div>
-          <div class="pc-cell"><span class="label">Etanol</span><b id="rs-e-kml">--</b><small id="rs-e-sub">&nbsp;</small></div>
+          <div class="pc-cell"><span class="label">汽油</span><b id="rs-g-kml">--</b><small id="rs-g-sub">&nbsp;</small></div>
+          <div class="pc-cell"><span class="label">乙醇燃料</span><b id="rs-e-kml">--</b><small id="rs-e-sub">&nbsp;</small></div>
         </div>
         <p id="rs-verdict" class="small"></p>
         <div class="row">
-          <label class="grow">Gasolina no posto (R$/L) <input id="rs-price-g" type="number" min="0" step="0.01" inputmode="decimal"></label>
-          <label class="grow">Etanol no posto (R$/L) <input id="rs-price-e" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label class="grow">加油站汽油价格（R$/L） <input id="rs-price-g" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label class="grow">加油站乙醇燃料价格（R$/L） <input id="rs-price-e" type="number" min="0" step="0.01" inputmode="decimal"></label>
         </div>
         <p id="rs-price-result" class="small"></p>
-        <p class="small muted card-foot">Consumo medido entre tanques cheios, separado pelo combustível do tanque (metade ou mais da bomba de etanol conta como etanol). Sem tanque fechado de um deles, entra o tanque atual como estimativa.</p>
+        <p class="small muted card-foot">实测油耗按加满油箱之间的区间计算，并按油箱中的燃油类型区分（来自乙醇燃料加油枪的比例达到一半或以上即计为乙醇燃料）。如果其中一种没有加满区间，则用当前油箱数据作为估算。</p>
       </div>
       <div class="card">
-        <span class="label">Uso</span>
+        <span class="label">使用情况</span>
         <div id="rs-usage" class="list small"></div>
       </div>
       <div class="card">
-        <span class="label">Consumo de cada tanque</span>
+        <span class="label">各箱油耗</span>
         <div id="rs-chart" class="rs-chart"></div>
-        <p class="small muted"><span class="rs-dot rs-gasoline"></span> Gasolina <span class="rs-dot rs-ethanol"></span> Etanol</p>
+        <p class="small muted"><span class="rs-dot rs-gasoline"></span> 汽油 <span class="rs-dot rs-ethanol"></span> 乙醇燃料</p>
       </div>
     </section>
 
     <!-- ===================== SENSORES ===================== -->
     <section id="tab-sensors" class="tab-page">
       <div id="esp-card" class="card esp-card" hidden>
-        <div class="esp-head"><span class="label">Escuta CAN (ESP32)</span><span id="esp-pill" class="pill"></span></div>
+        <div class="esp-head"><span class="label">CAN 监听（ESP32）</span><span id="esp-pill" class="pill"></span></div>
         <div class="kv" id="esp-kv"></div>
         <p id="esp-note" class="small muted" hidden></p>
       </div>
       <div id="cross-card" class="card esp-card" hidden>
-        <div class="esp-head"><span class="label">Fontes cruzadas</span><span id="cross-pill" class="pill"></span></div>
+        <div class="esp-head"><span class="label">交叉数据源</span><span id="cross-pill" class="pill"></span></div>
         <div id="cross-values" class="list small"></div>
       </div>
       <div id="adapter-card" class="card esp-card" hidden>
-        <div class="esp-head"><span class="label">Adaptador (ESP32) e app</span><span id="adapter-pill" class="pill"></span></div>
-        <p class="small muted">Última falha do adaptador</p>
+        <div class="esp-head"><span class="label">适配器（ESP32）与应用</span><span id="adapter-pill" class="pill"></span></div>
+        <p class="small muted">适配器最近一次故障</p>
         <p id="adapter-fault" class="small"></p>
-        <p class="small muted">Fechamentos do app pelo Android</p>
+        <p class="small muted">Android 关闭应用的情况</p>
         <div id="adapter-exits" class="list small"></div>
       </div>
       <div id="sensor-grid" class="sensor-grid"></div>
@@ -201,96 +201,96 @@
     <!-- ===================== ABASTECIMENTOS ===================== -->
     <section id="tab-fuel" class="tab-page split">
       <div class="tiles fuel-tiles span">
-        <div class="card tile"><span class="label">Consumo</span><b id="fu-kml">--</b><small id="fu-kml-note">entre tanques cheios</small></div>
-        <div class="card tile"><span class="label">Custo/km</span><b id="fu-rkm">--</b><small id="fu-rkm-note">&nbsp;</small></div>
-        <div class="card tile"><span class="label">No mês</span><b id="fu-month">--</b><small id="fu-month-note">&nbsp;</small></div>
+        <div class="card tile"><span class="label">油耗</span><b id="fu-kml">--</b><small id="fu-kml-note">加满油箱之间</small></div>
+        <div class="card tile"><span class="label">每公里成本</span><b id="fu-rkm">--</b><small id="fu-rkm-note">&nbsp;</small></div>
+        <div class="card tile"><span class="label">本月</span><b id="fu-month">--</b><small id="fu-month-note">&nbsp;</small></div>
       </div>
-      <p class="muted small span"><span id="fu-breakeven"></span> <a href="#" data-goto="summary">Ver o Resumo</a></p>
+      <p class="muted small span"><span id="fu-breakeven"></span> <a href="#" data-goto="summary">查看总览</a></p>
       <p class="muted small span" id="fu-reference" hidden></p>
 
       <div class="col col-sticky">
       <div class="card form">
-        <span class="label">Registrar abastecimento</span>
-        <label>Data e hora <input id="fu-when" type="datetime-local"></label>
+        <span class="label">记录加油</span>
+        <label>日期和时间 <input id="fu-when" type="datetime-local"></label>
         <div class="row">
-          <label class="grow">Hodômetro (km) <input id="fu-odo" type="number" min="0" step="1" inputmode="numeric" placeholder="52300"></label>
-          <label class="grow">Litros <input id="fu-liters" type="number" min="0" step="0.001" inputmode="decimal" placeholder="32,203"></label>
+          <label class="grow">里程表（km） <input id="fu-odo" type="number" min="0" step="1" inputmode="numeric" placeholder="52300"></label>
+          <label class="grow">升数 <input id="fu-liters" type="number" min="0" step="0.001" inputmode="decimal" placeholder="32,203"></label>
         </div>
         <div class="row">
-          <label class="grow">Valor pago (R$) <input id="fu-total" type="number" min="0" step="0.01" inputmode="decimal" placeholder="209,00"></label>
-          <label class="grow">Preço por litro (R$) <input id="fu-ppl" type="number" min="0" step="0.001" inputmode="decimal" placeholder="6,49"></label>
+          <label class="grow">支付金额（R$） <input id="fu-total" type="number" min="0" step="0.01" inputmode="decimal" placeholder="209,00"></label>
+          <label class="grow">每升价格（R$） <input id="fu-ppl" type="number" min="0" step="0.001" inputmode="decimal" placeholder="6,49"></label>
         </div>
-        <p class="muted small">Preencha dois entre litros, valor pago e preço por litro: o terceiro é calculado. Os dois últimos que você digitar mandam.</p>
-        <label>Combustível
+        <p class="muted small">在升数、支付金额和每升价格中填写两项，第三项会自动计算。以您最后输入的两项为准。</p>
+        <label>燃油
           <select id="fu-type">
-            <option value="gasoline">Gasolina</option><option value="gasoline_premium">Gasolina aditivada / premium</option>
-            <option value="ethanol">Etanol</option><option value="mix">Mistura (gasolina + etanol)</option>
+            <option value="gasoline">汽油</option><option value="gasoline_premium">含添加剂汽油 / 高级汽油</option>
+            <option value="ethanol">乙醇燃料</option><option value="mix">混合燃料（汽油 + 乙醇燃料）</option>
           </select>
         </label>
-        <label id="fu-eth-wrap" hidden>% de etanol no que foi colocado <input id="fu-eth" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+        <label id="fu-eth-wrap" hidden>所加燃油中的乙醇比例（%） <input id="fu-eth" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
         <fieldset class="fu-fill" id="fu-fill">
-          <legend>Completou o tanque?</legend>
-          <label class="check"><input type="radio" name="fu-fill" id="fu-fill-full" value="full"> Sim, tanque cheio (a bomba desarmou)</label>
-          <label class="check"><input type="radio" name="fu-fill" id="fu-fill-partial" value="partial"> Não, abastecimento parcial</label>
+          <legend>是否加满油箱？</legend>
+          <label class="check"><input type="radio" name="fu-fill" id="fu-fill-full" value="full"> 是，加满（加油枪跳停）</label>
+          <label class="check"><input type="radio" name="fu-fill" id="fu-fill-partial" value="partial"> 否，部分加油</label>
         </fieldset>
-        <label>Posto / observação <input id="fu-station" type="text" placeholder="Auto Posto ..., cidade"></label>
+        <label>加油站 / 备注 <input id="fu-station" type="text" placeholder="例如：XX 加油站，城市"></label>
         <div class="row">
-          <button id="fu-save" class="btn btn-primary">Salvar abastecimento</button>
-          <button id="fu-cancel" class="btn" hidden>Cancelar edição</button>
+          <button id="fu-save" class="btn btn-primary">保存加油记录</button>
+          <button id="fu-cancel" class="btn" hidden>取消编辑</button>
         </div>
-        <p id="fu-result" class="small muted">Com tanque cheio registrado na hora, o nível do tanque e o hodômetro do app são atualizados.</p>
+        <p id="fu-result" class="small muted">及时记录加满油箱后，应用中的油箱液位和里程表会自动更新。</p>
       </div>
       </div>
 
       <div class="col">
-      <h2>Consumo medido</h2>
+      <h2>实测油耗</h2>
       <div id="fu-intervals" class="list"></div>
 
       <div class="card form" id="fu-calibration">
-        <span class="label">Calibração do consumo: gasolina</span>
+        <span class="label">油耗校准：汽油</span>
         <p id="fu-cal-text" class="small"></p>
         <div class="row">
-          <button id="fu-cal-apply" class="btn btn-primary" hidden>Aplicar correção</button>
-          <button id="fu-cal-reset" class="btn" hidden>Voltar ao padrão do perfil</button>
+          <button id="fu-cal-apply" class="btn btn-primary" hidden>应用修正</button>
+          <button id="fu-cal-reset" class="btn" hidden>恢复配置档案默认值</button>
         </div>
-        <p class="muted small">Compara os litros de cada intervalo entre tanques cheios com o que o app estimou. Intervalos com diferença acima de 25% (tanque não completado, % de etanol errado) ficam de fora. A correção vale para as próximas leituras; os intervalos seguintes servem para conferir. Cada combustível tem a sua: aqui entram os intervalos com menos da metade do tanque vindo da bomba de etanol.</p>
+        <p class="muted small">将每个加满油箱区间的升数与应用的估算值进行比较。差异超过 25% 的区间（油箱未加满、乙醇比例错误）不参与计算。修正仅对之后的读数生效；后续区间用于验证。每种燃油各有独立校准：此处仅统计来自乙醇燃料加油枪的比例低于一半的区间。</p>
       </div>
 
       <div class="card form" id="fu-ethanol-hint" hidden>
-        <span class="label">Etanol no tanque: pista da central</span>
+        <span class="label">油箱中的乙醇比例：ECU 提示</span>
         <p id="fu-hint-text" class="small"></p>
-        <div class="row"><button id="fu-hint-apply" class="btn btn-primary" hidden>Usar no tanque</button></div>
-        <p class="muted small">A central não informa o % de etanol. Nos primeiros minutos depois de abastecer, enquanto ela aprende o combustível novo, a correção da mistura salta; comparando o salto com o esperado pelo que foi informado, dá uma estimativa. É uma pista: confirme pelo que foi colocado.</p>
+        <div class="row"><button id="fu-hint-apply" class="btn btn-primary" hidden>用于油箱</button></div>
+        <p class="muted small">ECU 不会报告乙醇比例。加油后的最初几分钟里，ECU 在学习新燃油期间，混合气修正会突然跳变；将跳变幅度与根据所填比例预期的幅度进行比较，即可得出估算值。这只是一个提示：请以实际加入的燃油为准。</p>
       </div>
 
       <div class="card form" id="fu-calibration-e" hidden>
-        <span class="label">Calibração do consumo: etanol</span>
+        <span class="label">油耗校准：乙醇燃料</span>
         <p id="fu-cal-text-e" class="small"></p>
         <div class="row">
-          <button id="fu-cal-apply-e" class="btn btn-primary" hidden>Aplicar correção</button>
-          <button id="fu-cal-reset-e" class="btn" hidden>Voltar a seguir a gasolina</button>
+          <button id="fu-cal-apply-e" class="btn btn-primary" hidden>应用修正</button>
+          <button id="fu-cal-reset-e" class="btn" hidden>恢复跟随汽油校准</button>
         </div>
-        <p class="muted small">Intervalos com metade ou mais do tanque vindo da bomba de etanol. Enquanto não houver correção própria, o etanol usa a da gasolina.</p>
+        <p class="muted small">统计来自乙醇燃料加油枪的比例达到或超过一半的油箱区间。在尚未有独立修正之前，乙醇燃料沿用汽油的修正。</p>
       </div>
 
       <div class="row-between history-head">
-        <h2>Abastecimentos</h2>
-        <button id="fu-export" class="btn btn-small">Exportar (.csv)</button>
+        <h2>加油记录</h2>
+        <button id="fu-export" class="btn btn-small">导出（.csv）</button>
       </div>
       <div class="row-between fu-sync">
         <span id="fu-sync-status" class="small muted"></span>
-        <button id="fu-sync" class="btn btn-small" disabled>Enviar ao painel</button>
+        <button id="fu-sync" class="btn btn-small" disabled>发送到面板</button>
       </div>
       <div id="fu-list" class="list"></div>
 
       <div class="card form">
-        <span class="label">Importar CSV (mesmo formato do exportado)</span>
-        <button id="fu-pick" class="btn">Escolher arquivo (.csv)</button>
-        <label>Conteúdo (do arquivo ou colado)
+        <span class="label">导入 CSV（与导出格式相同）</span>
+        <button id="fu-pick" class="btn">选择文件（.csv）</button>
+        <label>内容（来自文件或粘贴）
           <textarea id="fu-csv" rows="4" placeholder="data_hora,hodometro_km,litros,valor_total,preco_litro,combustivel,etanol_pct,tanque_cheio,posto,observacao"></textarea>
         </label>
-        <label class="check"><input id="fu-replace" type="checkbox"> Substituir os abastecimentos deste veículo pelos do CSV</label>
-        <button id="fu-import" class="btn">Importar</button>
+        <label class="check"><input id="fu-replace" type="checkbox"> 用 CSV 中的记录替换本车的加油记录</label>
+        <button id="fu-import" class="btn">导入</button>
         <p id="fu-import-result" class="small"></p>
       </div>
       </div>
@@ -298,134 +298,134 @@
 
     <section id="tab-maint" class="tab-page split">
       <div class="tiles span">
-        <div class="card tile"><span class="label">Hodômetro</span><b id="mt-km">--</b><small>km (Total do app)</small></div>
-        <div class="card tile"><span class="label">Vencidos</span><b id="mt-due">0</b><small>itens</small></div>
-        <div class="card tile"><span class="label">Perto de vencer</span><b id="mt-soon">0</b><small>itens</small></div>
+        <div class="card tile"><span class="label">里程表</span><b id="mt-km">--</b><small>km（应用总计）</small></div>
+        <div class="card tile"><span class="label">已逾期</span><b id="mt-due">0</b><small>项</small></div>
+        <div class="card tile"><span class="label">即将到期</span><b id="mt-soon">0</b><small>项</small></div>
       </div>
 
       <div class="card span health-card" id="hl-card">
-        <div class="esp-head"><span class="label">Saúde do carro</span><span id="hl-pill" class="pill"></span></div>
-        <p class="small muted" id="hl-note">Pré-diagnóstico com o que o app já lê. Um sinal só vira aviso depois de se repetir em várias viagens; sugere verificar, não é diagnóstico.</p>
+        <div class="esp-head"><span class="label">车辆健康</span><span id="hl-pill" class="pill"></span></div>
+        <p class="small muted" id="hl-note">基于应用已读取数据的预诊断。同一信号在多次行程中重复出现后才会转为提醒；仅建议检查，并非诊断结论。</p>
         <div id="hl-list" class="health-list"></div>
         <div class="row">
-          <button id="hl-share" class="btn btn-small">Enviar resumo ao mecânico</button>
-          <button id="hl-reset" class="btn btn-small">Recomeçar tudo (depois de um conserto)</button>
+          <button id="hl-share" class="btn btn-small">发送摘要给维修技师</button>
+          <button id="hl-reset" class="btn btn-small">全部重新开始（维修之后）</button>
         </div>
       </div>
 
       <div class="col col-sticky">
       <div class="card form" id="mt-rec-form" hidden>
-        <span class="label">Registrar serviço feito</span>
+        <span class="label">记录已完成的保养</span>
         <b id="mt-rec-name"></b>
         <div class="row">
-          <label class="grow">Data <input id="mt-rec-when" type="date"></label>
-          <label class="grow">Hodômetro (km) <input id="mt-rec-km" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label class="grow">日期 <input id="mt-rec-when" type="date"></label>
+          <label class="grow">里程表（km） <input id="mt-rec-km" type="number" min="0" step="1" inputmode="numeric"></label>
         </div>
-        <span class="label sub">Próxima troca (o que o mecânico passou)</span>
+        <span class="label sub">下次更换（维修技师给出的建议）</span>
         <div class="row">
-          <label class="grow">Daqui a (km) <input id="mt-rec-in-km" type="number" min="0" step="100" inputmode="numeric" placeholder="7000"></label>
-          <label class="grow">No km <input id="mt-rec-next-km" type="number" min="0" step="1" inputmode="numeric" placeholder="190000"></label>
+          <label class="grow">多少公里后（km） <input id="mt-rec-in-km" type="number" min="0" step="100" inputmode="numeric" placeholder="7000"></label>
+          <label class="grow">在里程（km） <input id="mt-rec-next-km" type="number" min="0" step="1" inputmode="numeric" placeholder="190000"></label>
         </div>
         <div class="row">
-          <label class="grow">Daqui a (meses) <input id="mt-rec-in-months" type="number" min="0" max="240" step="1" inputmode="numeric" placeholder="opcional"></label>
-          <label class="grow">Na data <input id="mt-rec-next-date" type="date"></label>
+          <label class="grow">多少个月后（月） <input id="mt-rec-in-months" type="number" min="0" max="240" step="1" inputmode="numeric" placeholder="可选"></label>
+          <label class="grow">在日期 <input id="mt-rec-next-date" type="date"></label>
         </div>
         <fieldset class="fu-fill" id="mt-rec-oil" hidden>
-          <legend>Óleo colocado</legend>
+          <legend>所加机油</legend>
           <div class="row">
-            <label class="grow">Viscosidade <select id="mt-rec-oil-visc"></select></label>
-            <label class="grow">Base <select id="mt-rec-oil-base"></select></label>
-            <label class="grow">Classificação API <select id="mt-rec-oil-api"></select></label>
+            <label class="grow">黏度 <select id="mt-rec-oil-visc"></select></label>
+            <label class="grow">基础油 <select id="mt-rec-oil-base"></select></label>
+            <label class="grow">API 等级 <select id="mt-rec-oil-api"></select></label>
           </div>
           <p class="small muted" id="mt-rec-oil-hint"></p>
         </fieldset>
         <div class="row">
-          <label class="grow">Custo (R$) <input id="mt-rec-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
-          <label class="grow">Oficina / observação <input id="mt-rec-notes" type="text"></label>
+          <label class="grow">费用（R$） <input id="mt-rec-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label class="grow">维修厂 / 备注 <input id="mt-rec-notes" type="text"></label>
         </div>
         <div class="row">
-          <button id="mt-rec-save" class="btn btn-primary">Salvar registro</button>
-          <button id="mt-rec-cancel" class="btn">Cancelar</button>
+          <button id="mt-rec-save" class="btn btn-primary">保存记录</button>
+          <button id="mt-rec-cancel" class="btn">取消</button>
         </div>
       </div>
 
       <div class="card form">
-        <span class="label" id="mt-form-title">Novo item de manutenção</span>
-        <label>Item <select id="mt-sel"></select></label>
-        <label id="mt-name-wrap" hidden>Nome <input id="mt-name" type="text" maxlength="80" placeholder="Ex.: Troca do fluido da direção"></label>
+        <span class="label" id="mt-form-title">新建保养项目</span>
+        <label>项目 <select id="mt-sel"></select></label>
+        <label id="mt-name-wrap" hidden>名称 <input id="mt-name" type="text" maxlength="80" placeholder="例如：更换转向助力油"></label>
         <div class="row" id="mt-last-wrap">
-          <label class="grow">Última vez (data) <input id="mt-last-when" type="date"></label>
-          <label class="grow">Última vez (km) <input id="mt-last-km" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label class="grow">上次（日期） <input id="mt-last-when" type="date"></label>
+          <label class="grow">上次（km） <input id="mt-last-km" type="number" min="0" step="1" inputmode="numeric"></label>
         </div>
-        <span class="label sub">Próxima troca (o que o mecânico passou)</span>
+        <span class="label sub">下次更换（维修技师给出的建议）</span>
         <div class="row">
-          <label class="grow">Daqui a (km) <input id="mt-in-km" type="number" min="0" step="100" inputmode="numeric" placeholder="7000"></label>
-          <label class="grow">No km <input id="mt-next-km" type="number" min="0" step="1" inputmode="numeric" placeholder="190000"></label>
+          <label class="grow">多少公里后（km） <input id="mt-in-km" type="number" min="0" step="100" inputmode="numeric" placeholder="7000"></label>
+          <label class="grow">在里程（km） <input id="mt-next-km" type="number" min="0" step="1" inputmode="numeric" placeholder="190000"></label>
         </div>
         <div class="row">
-          <label class="grow">Daqui a (meses) <input id="mt-in-months" type="number" min="0" max="240" step="1" inputmode="numeric" placeholder="opcional"></label>
-          <label class="grow">Na data <input id="mt-next-date" type="date"></label>
+          <label class="grow">多少个月后（月） <input id="mt-in-months" type="number" min="0" max="240" step="1" inputmode="numeric" placeholder="可选"></label>
+          <label class="grow">在日期 <input id="mt-next-date" type="date"></label>
         </div>
-        <label class="check"><input id="mt-wear" type="checkbox"> Óleo do motor: vencer também pela vida do óleo pelo uso</label>
+        <label class="check"><input id="mt-wear" type="checkbox"> 发动机机油：同时按使用中的机油寿命判定到期</label>
         <fieldset class="fu-fill" id="mt-oil" hidden>
-          <legend>Óleo do motor</legend>
+          <legend>发动机机油</legend>
           <div class="row">
-            <label class="grow">Viscosidade do manual <select id="mt-oil-spec-visc"></select></label>
-            <label class="grow">API mínima do manual <select id="mt-oil-spec-api"></select></label>
+            <label class="grow">手册规定的黏度 <select id="mt-oil-spec-visc"></select></label>
+            <label class="grow">手册规定的最低 API 等级 <select id="mt-oil-spec-api"></select></label>
           </div>
           <div class="row" id="mt-oil-placed">
-            <label class="grow">Óleo colocado: viscosidade <select id="mt-oil-visc"></select></label>
-            <label class="grow">Base <select id="mt-oil-base"></select></label>
-            <label class="grow">Classificação API <select id="mt-oil-api"></select></label>
+            <label class="grow">所加机油：黏度 <select id="mt-oil-visc"></select></label>
+            <label class="grow">基础油 <select id="mt-oil-base"></select></label>
+            <label class="grow">API 等级 <select id="mt-oil-api"></select></label>
           </div>
-          <p class="small muted">A troca vence pelo que chegar primeiro: o km e a data, a próxima troca que o mecânico passou ou a vida do óleo pelo uso (trajetos curtos, motor frio, marcha lenta e rotação alta gastam mais). O intervalo vale o menor entre o do manual e o da base do óleo: mineral 5.000 km ou 6 meses, semissintético 10.000 km ou 12 meses, sintético 15.000 km ou 12 meses (referência do mercado, não norma).</p>
+          <p class="small muted">更换以最先到达的条件为准：里程和日期、维修技师给出的下次更换建议，或按使用情况计算的机油寿命（短途、冷车、怠速和高转速会消耗更多）。更换周期取手册与机油基础油两者中较短者：矿物油 5.000 km 或 6 个月，半合成 10.000 km 或 12 个月，全合成 15.000 km 或 12 个月（市场参考值，并非标准）。</p>
         </fieldset>
-        <label>Observação <input id="mt-notes" type="text" maxlength="200" placeholder="Óleo 5W30, 2,7 L"></label>
+        <label>备注 <input id="mt-notes" type="text" maxlength="200" placeholder="机油 5W30, 2,7 L"></label>
         <div class="row">
-          <button id="mt-save" class="btn btn-primary">Salvar item</button>
-          <button id="mt-cancel" class="btn" hidden>Cancelar edição</button>
+          <button id="mt-save" class="btn btn-primary">保存项目</button>
+          <button id="mt-cancel" class="btn" hidden>取消编辑</button>
         </div>
-        <p class="small muted">O km da próxima troca é o principal; a data é opcional e só vale se for futura. Vence pelo que chegar primeiro. Os itens do manual só sugerem os valores: vale o que o mecânico passar. Avisa perto de vencer, e uma notificação por dia ao começar a captura.</p>
+        <p class="small muted">下次更换的里程是主要依据；日期为可选项，仅在为未来日期时有效。以先到者为准。手册项目仅提供建议值，以维修技师给出的为准。临近到期时会提醒，并在开始采集时每天发送一条通知。</p>
       </div>
 
       <div class="card form" id="doc-rec-form" hidden>
-        <span class="label">Documento renovado</span>
+        <span class="label">已续期证件</span>
         <b id="doc-rec-name"></b>
         <div class="row">
-          <label class="grow">Renovado em <input id="doc-rec-when" type="date"></label>
-          <label class="grow">Novo vencimento <input id="doc-rec-next" type="date"></label>
+          <label class="grow">续期日期 <input id="doc-rec-when" type="date"></label>
+          <label class="grow">新到期日 <input id="doc-rec-next" type="date"></label>
         </div>
         <div class="row">
-          <label class="grow">Custo (R$) <input id="doc-rec-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
-          <label class="grow">Observação <input id="doc-rec-notes" type="text" maxlength="200"></label>
+          <label class="grow">费用（R$） <input id="doc-rec-cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label class="grow">备注 <input id="doc-rec-notes" type="text" maxlength="200"></label>
         </div>
         <div class="row">
-          <button id="doc-rec-save" class="btn btn-primary">Salvar renovação</button>
-          <button id="doc-rec-cancel" class="btn">Cancelar</button>
+          <button id="doc-rec-save" class="btn btn-primary">保存续期</button>
+          <button id="doc-rec-cancel" class="btn">取消</button>
         </div>
       </div>
 
       <div class="card form">
-        <span class="label" id="doc-form-title">Novo documento</span>
-        <label>Documento <select id="doc-sel"></select></label>
-        <label id="doc-name-wrap" hidden>Nome <input id="doc-name" type="text" maxlength="80" placeholder="Ex.: Vistoria do GNV"></label>
+        <span class="label" id="doc-form-title">新建证件</span>
+        <label>证件 <select id="doc-sel"></select></label>
+        <label id="doc-name-wrap" hidden>名称 <input id="doc-name" type="text" maxlength="80" placeholder="例如：CNG 检验"></label>
         <div class="row">
-          <label class="grow">Vence em <input id="doc-next" type="date"></label>
-          <label class="grow">Renova a cada (meses) <input id="doc-months" type="number" min="1" max="240" step="1" inputmode="numeric" placeholder="opcional"></label>
+          <label class="grow">到期日 <input id="doc-next" type="date"></label>
+          <label class="grow">每隔多少个月续期 <input id="doc-months" type="number" min="1" max="240" step="1" inputmode="numeric" placeholder="可选"></label>
         </div>
-        <label>Observação <input id="doc-notes" type="text" maxlength="200" placeholder="Ex.: seguradora, corretor"></label>
+        <label>备注 <input id="doc-notes" type="text" maxlength="200" placeholder="例如：保险公司、代理人"></label>
         <div class="row">
-          <button id="doc-save" class="btn btn-primary">Salvar documento</button>
-          <button id="doc-cancel" class="btn" hidden>Cancelar edição</button>
+          <button id="doc-save" class="btn btn-primary">保存证件</button>
+          <button id="doc-cancel" class="btn" hidden>取消编辑</button>
         </div>
-        <p class="small muted">Vence só pela data. O app avisa 30 dias antes, como na manutenção. Na renovação, o novo vencimento vem sugerido pelo "renova a cada".</p>
+        <p class="small muted">仅按日期到期。应用会在到期前 30 天提醒，与保养相同。续期时，新到期日会根据“每隔多少个月续期”自动给出建议。</p>
       </div>
       </div>
 
       <div class="col">
-      <h2>Itens</h2>
+      <h2>项目</h2>
       <div id="mt-list" class="list"></div>
-      <h2>Documentos</h2>
+      <h2>证件</h2>
       <div id="doc-list" class="list"></div>
       </div>
     </section>
@@ -433,20 +433,20 @@
     <section id="tab-history" class="tab-page">
       <div class="col">
       <div class="row-between history-head">
-        <h2>Viagens</h2>
+        <h2>行程</h2>
         <div class="history-actions">
-          <button id="ask-ai" class="btn btn-small" hidden>Perguntar à IA</button>
-          <button id="export-history" class="btn btn-small">Exportar tudo (.zip)</button>
-          <button id="clear-history" class="btn btn-small btn-danger-outline">Apagar histórico</button>
+          <button id="ask-ai" class="btn btn-small" hidden>询问 AI</button>
+          <button id="export-history" class="btn btn-small">全部导出（.zip）</button>
+          <button id="clear-history" class="btn btn-small btn-danger-outline">删除历史记录</button>
         </div>
       </div>
       <p id="history-result" class="small muted"></p>
       <div id="trips" class="list"></div>
       <div class="kept-totals">
-        <p class="small muted">Ao apagar o histórico inteiro, o app guarda os totais das viagens: hodômetro do app, computador de bordo, consumo estimado entre tanques cheios e correção da velocidade continuam certos. Apagar uma viagem só a descarta de todas as contas.</p>
-        <p class="small muted">Zere só para recomeçar do zero, e só a parte que mudou: as viagens se este cadastro passou a ser de outro carro; o consumo depois de um conserto que muda o consumo (bicos, sensores, motor); a velocidade depois de trocar pneu ou roda. No dia a dia não precisa.</p>
+        <p class="small muted">删除全部历史记录时，应用会保留行程总计：应用里程表、行车电脑、加满油箱之间的估算油耗以及车速修正仍保持准确。删除单次行程只会将其从所有统计中排除。</p>
+        <p class="small muted">仅在需要从头开始时清零，而且只清零发生变化的部分：如果此登记改为另一辆车，则清零行程；在更换影响油耗的部件（喷油嘴、传感器、发动机）后清零油耗；更换轮胎或车轮后清零车速。日常使用无需清零。</p>
         <div id="kept-list" class="health-list"></div>
-        <button id="clear-kept" class="btn btn-small btn-danger-outline">Zerar tudo</button>
+        <button id="clear-kept" class="btn btn-small btn-danger-outline">全部清零</button>
       </div>
       </div>
     </section>
@@ -455,21 +455,21 @@
     <section id="tab-faults" class="tab-page split">
       <div class="col">
       <div class="card">
-        <div class="row-between"><span class="label">Falhas agora</span><span id="fault-mil" class="pill">MIL --</span></div>
-        <div class="row"><button id="fault-scan" class="btn btn-primary" disabled>Ler falhas agora</button></div>
+        <div class="row-between"><span class="label">当前故障</span><span id="fault-mil" class="pill">MIL --</span></div>
+        <div class="row"><button id="fault-scan" class="btn btn-primary" disabled>立即读取故障</button></div>
         <p id="fault-scan-hint" class="muted small"></p>
         <div id="fault-scan-result" class="no-num list small" hidden></div>
-        <div id="fault-now" class="no-num list muted small">Nenhuma falha lida ainda.</div>
-        <p class="muted small">Durante a captura, a injeção é lida a cada 30 s. "Ler falhas agora" consulta na hora as confirmadas, pendentes e permanentes, inclusive sem captura, com a ignição ligada. O app só consulta: ele não apaga falhas. A descrição vem do perfil do veículo ou da norma SAE, e a análise com IA usa a sua conta configurada em Ajustes.</p>
+        <div id="fault-now" class="no-num list muted small">尚未读取到故障。</div>
+        <p class="muted small">采集期间，每 30 秒读取一次喷射系统故障。“立即读取故障”会在点火开关打开时立即查询已确认、待定和永久故障，即使未在采集也可以使用。应用仅查询，不会清除故障。故障描述来自车辆配置档案或 SAE 标准，AI 分析使用您在设置中配置的账户。</p>
       </div>
       <div class="card">
-        <div class="row-between"><span class="label">Monitores de prontidão</span><span id="monitors-pill" class="pill">--</span></div>
-        <div id="monitors" class="monitors muted small">Aparecem depois da primeira leitura de diagnóstico (até 30 s após conectar).</div>
-        <p class="muted small">Autodiagnósticos que a injeção roda sozinha ao dirigir. "Em teste" é normal depois de desligar a bateria ou apagar códigos; completam após alguns dias de uso.</p>
+        <div class="row-between"><span class="label">就绪状态监测项</span><span id="monitors-pill" class="pill">--</span></div>
+        <div id="monitors" class="monitors muted small">首次诊断读取后显示（连接后最多 30 秒）。</div>
+        <p class="muted small">喷射系统在行驶时自行运行的自诊断。“检测中”在断开蓄电池或清除故障码后属于正常现象；经过几天使用后会完成。</p>
       </div>
       </div>
       <div class="col">
-      <h2>Falhas registradas (freeze frame)</h2>
+      <h2>已记录故障（定格数据）</h2>
       <div id="dtc-history" class="no-num list"></div>
       </div>
     </section>
@@ -480,46 +480,46 @@
       <div id="settings-home" class="split">
         <div class="col">
           <div class="card">
-            <div class="row-between"><span class="label">Pronto para viajar</span><span id="ready-summary" class="pill"></span></div>
+            <div class="row-between"><span class="label">出行就绪</span><span id="ready-summary" class="pill"></span></div>
             <div id="readiness" class="readiness"></div>
-            <div class="row"><button id="welcome-open" class="btn btn-small" type="button">Rever o roteiro de primeiro uso</button></div>
+            <div class="row"><button id="welcome-open" class="btn btn-small" type="button">查看首次使用向导</button></div>
           </div>
         </div>
         <div class="col">
-          <nav id="settings-menu" class="card settings-menu" aria-label="Seções dos Ajustes">
+          <nav id="settings-menu" class="card settings-menu" aria-label="设置分区">
           <button type="button" class="settings-item" data-sub="veiculo">
             <svg class="si-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/></svg>
-            <span class="si-text"><b>Veículo</b><small id="sum-veiculo" class="muted"></small></span>
+            <span class="si-text"><b>车辆</b><small id="sum-veiculo" class="muted"></small></span>
             <svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           <button type="button" class="settings-item" data-sub="conexoes">
             <svg class="si-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
-            <span class="si-text"><b>Conexões</b><small id="sum-conexoes" class="muted"></small></span>
+            <span class="si-text"><b>连接</b><small id="sum-conexoes" class="muted"></small></span>
             <svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           <button type="button" class="settings-item" data-sub="painel">
             <svg class="si-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4.2-4.2"/><circle cx="12" cy="16" r="1.3"/></svg>
-            <span class="si-text"><b>Painel e alertas</b><small id="sum-painel" class="muted"></small></span>
+            <span class="si-text"><b>仪表盘与警报</b><small id="sum-painel" class="muted"></small></span>
             <svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           <button type="button" class="settings-item" data-sub="calibracao">
             <svg class="si-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><circle cx="12" cy="12" r="1.5"/></svg>
-            <span class="si-text"><b>Calibração</b><small id="sum-calibracao" class="muted"></small></span>
+            <span class="si-text"><b>校准</b><small id="sum-calibracao" class="muted"></small></span>
             <svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           <button type="button" class="settings-item" data-sub="diagnostico">
             <svg class="si-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-            <span class="si-text"><b>Diagnóstico</b><small id="sum-diagnostico" class="muted"></small></span>
+            <span class="si-text"><b>诊断</b><small id="sum-diagnostico" class="muted"></small></span>
             <svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           <button type="button" class="settings-item" data-sub="dados">
             <svg class="si-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
-            <span class="si-text"><b>Dados e backup</b><small id="sum-dados" class="muted"></small></span>
+            <span class="si-text"><b>数据与备份</b><small id="sum-dados" class="muted"></small></span>
             <svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           <button type="button" class="settings-item" id="about-open">
             <svg class="si-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>
-            <span class="si-text"><b>Sobre</b><small id="about-version" class="muted"></small></span>
+            <span class="si-text"><b>关于</b><small id="about-version" class="muted"></small></span>
             <svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           </nav>
@@ -527,101 +527,101 @@
       </div>
       <div class="settings-sub" id="sub-veiculo" hidden>
         <div class="sub-head">
-          <button type="button" class="sub-back" aria-label="Voltar aos Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Ajustes</span></button>
-          <h2>Veículo</h2>
+          <button type="button" class="sub-back" aria-label="返回设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>设置</span></button>
+          <h2>车辆</h2>
         </div>
         <div class="sub-body split">
           <div class="col">
             <div class="card form" id="vehicle-card">
-              <span class="label">Veículo</span>
-              <label>Veículo em uso
+              <span class="label">车辆</span>
+              <label>当前车辆
                 <select id="vehicle-select"></select>
               </label>
               <div class="row">
-                <label class="grow">Nome
+                <label class="grow">名称
                   <input id="vehicle-name" type="text" maxlength="40" autocomplete="off">
                 </label>
-                <label class="grow">Placa (opcional)
+                <label class="grow">车牌（可选）
                   <input id="vehicle-plate" type="text" maxlength="10" autocomplete="off" autocapitalize="characters">
                 </label>
               </div>
               <div class="row">
-                <label class="grow">Ano de fabricação (opcional)
-                  <input id="vehicle-manufacture-year" type="text" inputmode="numeric" maxlength="4" placeholder="Ex.: 2012" autocomplete="off">
+                <label class="grow">生产年份（可选）
+                  <input id="vehicle-manufacture-year" type="text" inputmode="numeric" maxlength="4" placeholder="例如：2012" autocomplete="off">
                 </label>
-                <label class="grow">Ano do modelo (opcional)
-                  <input id="vehicle-model-year" type="text" inputmode="numeric" maxlength="4" placeholder="Ex.: 2013" autocomplete="off">
+                <label class="grow">车型年份（可选）
+                  <input id="vehicle-model-year" type="text" inputmode="numeric" maxlength="4" placeholder="例如：2013" autocomplete="off">
                 </label>
               </div>
-              <label>Perfil do modelo
+              <label>车型配置档案
                 <select id="profile-select"></select>
               </label>
               <p class="muted small" id="profile-info"></p>
               <div class="row">
-                <button id="vehicle-save" class="btn">Salvar nome</button>
-                <button id="vehicle-new" class="btn">Novo veículo</button>
-                <button id="vehicle-delete" class="btn btn-danger-outline">Apagar veículo</button>
+                <button id="vehicle-save" class="btn">保存名称</button>
+                <button id="vehicle-new" class="btn">新建车辆</button>
+                <button id="vehicle-delete" class="btn btn-danger-outline">删除车辆</button>
               </div>
               <div id="vehicle-new-form" hidden>
-                <label>Nome do novo veículo
+                <label>新车辆名称
                   <input id="vehicle-new-name" type="text" maxlength="40" autocomplete="off">
                 </label>
-                <label>Perfil do modelo
+                <label>车型配置档案
                   <select id="vehicle-new-profile"></select>
                 </label>
-                <label>Placa (opcional)
+                <label>车牌（可选）
                   <input id="vehicle-new-plate" type="text" maxlength="10" autocomplete="off" autocapitalize="characters">
                 </label>
                 <div class="row">
-                  <label class="grow">Ano de fabricação (opcional)
-                    <input id="vehicle-new-manufacture-year" type="text" inputmode="numeric" maxlength="4" placeholder="Ex.: 2012" autocomplete="off">
+                  <label class="grow">生产年份（可选）
+                    <input id="vehicle-new-manufacture-year" type="text" inputmode="numeric" maxlength="4" placeholder="例如：2012" autocomplete="off">
                   </label>
-                  <label class="grow">Ano do modelo (opcional)
-                    <input id="vehicle-new-model-year" type="text" inputmode="numeric" maxlength="4" placeholder="Ex.: 2013" autocomplete="off">
+                  <label class="grow">车型年份（可选）
+                    <input id="vehicle-new-model-year" type="text" inputmode="numeric" maxlength="4" placeholder="例如：2013" autocomplete="off">
                   </label>
                 </div>
-                <div class="row"><button id="vehicle-new-add" class="btn btn-primary">Adicionar e usar</button></div>
+                <div class="row"><button id="vehicle-new-add" class="btn btn-primary">添加并使用</button></div>
               </div>
-              <p class="muted small">Hodômetro, tanque, etanol, adaptador, gatilhos, mostradores, alarmes, tempos, calibração, viagens, abastecimentos, falhas e telemetria remota ficam separados por veículo. Ao conectar o adaptador cadastrado em outro veículo, o app troca sozinho antes da captura.</p>
+              <p class="muted small">里程表、油箱、乙醇比例、适配器、触发器、仪表、警报、计时、校准、行程、加油记录、故障和远程遥测均按车辆分开保存。连接在其他车辆上登记的适配器时，应用会在采集前自动切换。</p>
               <p id="vehicle-result" class="small"></p>
             </div>
           </div>
           <div class="col">
             <div class="card form">
-              <span class="label">Hodômetro do carro</span>
+              <span class="label">车辆里程表</span>
               <div class="row">
-                <label class="grow">Km no painel agora
-                  <input id="odometer" type="number" min="0" step="1" inputmode="numeric" placeholder="ex.: 52300">
+                <label class="grow">当前车辆仪表里程（km）
+                  <input id="odometer" type="number" min="0" step="1" inputmode="numeric" placeholder="例如：52300">
                 </label>
-                <button id="save-odometer" class="btn">Salvar</button>
+                <button id="save-odometer" class="btn">保存</button>
               </div>
-              <p id="odometer-source" class="small" hidden>Atualizado sozinho pelo painel do carro (escuta CAN) durante a captura.</p>
-              <p id="odometer-result" class="muted small">O "Total" do painel passa a acompanhar o hodômetro do carro, somando as viagens a partir de agora. Deixe vazio e salve para voltar a somar só as viagens gravadas.</p>
+              <p id="odometer-source" class="small" hidden>采集期间由车辆仪表盘（CAN 监听）自动更新。</p>
+              <p id="odometer-result" class="muted small">仪表盘中的“总计”将跟随车辆里程表，从现在起累加行程。留空并保存可恢复为仅累加已记录的行程。</p>
             </div>
             <div class="card form" id="fuel-form">
-              <span class="label">Combustível</span>
-              <label>Etanol da bomba no tanque
+              <span class="label">燃油</span>
+              <label>油箱中来自加油枪的乙醇燃料比例
                 <select id="ethanol"></select>
               </label>
-              <p class="muted small">0% = só gasolina. A gasolina já sai da bomba com etanol por lei (comum e aditivada: 32%; premium: 25%), e isso já está no cálculo: não some aqui. Informe só a parte do tanque que veio da bomba de etanol. Ajustado sozinho ao registrar um abastecimento na hora, em Abastecimentos.</p>
-              <label id="gasoline-ethanol-box">Etanol anidro na gasolina comum (%)
+              <p class="muted small">0% = 仅汽油。根据法律，汽油出厂时已含有乙醇（普通汽油和含添加剂汽油：32%；高级汽油：25%），这已计入计算：请勿在此累加。只需填写油箱中来自乙醇燃料加油枪的部分。在“加油记录”中及时登记加油时会自动调整。</p>
+              <label id="gasoline-ethanol-box">普通汽油中的无水乙醇比例（%）
                 <input id="gasoline-ethanol" type="number" min="0" max="40" step="1" inputmode="numeric">
               </label>
-              <p class="muted small" id="gasoline-ethanol-note">O que a lei manda pôr na gasolina comum: 32% (E32) desde 01/08/2026, pela Resolução CNPE nº 9/2026, por 180 dias que podem ser prorrogados; antes, 30%. Quando mudar, troque aqui (vazio volta ao do perfil). Muda a relação ar-combustível do cálculo pelo MAP; vale a partir da próxima captura.</p>
+              <p class="muted small" id="gasoline-ethanol-note">法律规定普通汽油中添加的比例：自 01/08/2026 起为 32%（E32），依据 CNPE 第 9/2026 号决议，有效期 180 天且可延长；此前为 30%。法规变更时请在此修改（留空则恢复为配置档案中的值）。这会改变基于 MAP 计算时的空燃比；从下次采集开始生效。</p>
               <div class="row">
-                <label class="grow">Nível atual (L)
+                <label class="grow">当前液位（L）
                   <input id="fuel-level" type="number" min="0" step="0.5" inputmode="decimal">
                 </label>
-                <button id="save-fuel" class="btn">Salvar</button>
-                <button id="tank-full" class="btn">Tanque cheio</button>
+                <button id="save-fuel" class="btn">保存</button>
+                <button id="tank-full" class="btn">已加满</button>
               </div>
             </div>
             <div class="card form">
-              <span class="label">Perfis de veículo</span>
-              <label>Importar perfil JSON
+              <span class="label">车辆配置档案</span>
+              <label>导入配置档案 JSON
                 <textarea id="profile-json" rows="5" placeholder='{ "profile_id": "...", ... }'></textarea>
               </label>
-              <button id="import-profile" class="btn">Validar e importar</button>
+              <button id="import-profile" class="btn">验证并导入</button>
               <p id="import-result" class="small"></p>
             </div>
           </div>
@@ -629,68 +629,68 @@
       </div>
       <div class="settings-sub" id="sub-conexoes" hidden>
         <div class="sub-head">
-          <button type="button" class="sub-back" aria-label="Voltar aos Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Ajustes</span></button>
-          <h2>Conexões</h2>
+          <button type="button" class="sub-back" aria-label="返回设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>设置</span></button>
+          <h2>连接</h2>
         </div>
         <div class="sub-body split">
           <div class="col">
             <div class="card form">
-              <span class="label">Bluetooth: adaptador e gatilhos</span>
-              <label>Adaptador OBD
+              <span class="label">蓝牙：适配器与触发器</span>
+              <label>OBD 适配器
                 <select id="adapter-select"></select>
               </label>
-              <label>Nome/MAC do adaptador (preenchido pela lista ou digitado)
+              <label>适配器名称/MAC（由列表填入或手动输入）
                 <input id="adapter-names" type="text" placeholder="OBDII">
               </label>
-              <span class="label">Dispositivos-gatilho: ao conectar, iniciam a captura (ex.: multimídia do carro)</span>
+              <span class="label">触发设备：连接后即开始采集（例如：车载多媒体）</span>
               <div id="trigger-list" class="trigger-list"></div>
-              <label>Outros gatilhos (nome ou MAC, separados por vírgula)
+              <label>其他触发设备（名称或 MAC，以逗号分隔）
                 <input id="extra-triggers" type="text" placeholder="CAR MULTIMEDIA">
               </label>
               <div class="row">
-                <button id="save-bt" class="btn btn-primary">Salvar Bluetooth</button>
-                <button id="refresh-bt" class="btn">Atualizar lista</button>
-                <button id="scan-ble" class="btn">Procurar adaptador BLE</button>
+                <button id="save-bt" class="btn btn-primary">保存蓝牙设置</button>
+                <button id="refresh-bt" class="btn">刷新列表</button>
+                <button id="scan-ble" class="btn">搜索 BLE 适配器</button>
               </div>
-              <p class="small muted">Adaptador BLE (Bluetooth de baixo consumo) não aparece entre os pareados: com a chave ligada, toque em Procurar adaptador BLE, escolha-o na lista e salve.</p>
+              <p class="small muted">BLE 适配器（低功耗蓝牙）不会出现在已配对设备中：打开点火开关后，点击“搜索 BLE 适配器”，在列表中选择并保存。</p>
               <p id="bt-result" class="small muted"></p>
             </div>
             <div class="card form" id="can-card" hidden>
-              <span class="label">Escuta CAN (ESP32) deste veículo</span>
-              <p class="muted small">Lê do painel do carro o nível do tanque, o hodômetro e a velocidade, ao lado do ELM327. Só escuta a rede do carro: ao adaptador, o app manda só a senha do Bluetooth (firmware 2.7 ou mais novo). Os sinais vêm do perfil do veículo.</p>
-              <label>Adaptador de escuta
+              <span class="label">本车的 CAN 监听（ESP32）</span>
+              <p class="muted small">从车辆仪表盘读取油箱液位、里程表和车速，与 ELM327 并行工作。仅监听车辆总线：应用只会向适配器发送蓝牙密码（固件 2.7 或更高版本）。信号来自车辆配置档案。</p>
+              <label>监听适配器
                 <select id="can-adapter"></select>
               </label>
               <div class="row">
-                <button id="can-save" class="btn btn-primary">Salvar</button>
-                <button id="can-test" class="btn">Testar (15 s)</button>
+                <button id="can-save" class="btn btn-primary">保存</button>
+                <button id="can-test" class="btn">测试（15 秒）</button>
               </div>
               <div id="can-result" class="list small"></div>
               <div id="fw-box" class="fw-box" hidden>
-                <span class="label">Firmware do ESP32</span>
-                <p class="small">Firmware no ESP32: <b id="fw-esp" class="num">--</b> · no app: <b id="fw-app" class="num">--</b></p>
+                <span class="label">ESP32 固件</span>
+                <p class="small">ESP32 上的固件： <b id="fw-esp" class="num">--</b> · 应用中的固件： <b id="fw-app" class="num">--</b></p>
                 <p id="fw-situacao" class="small"></p>
-                <p id="fw-aviso" class="muted small">Com o carro parado e a chave ligada. Leva de 1 a 2 minutos. Se falhar, a versão atual continua.</p>
-                <p id="fw-captura" class="muted small" hidden>A captura em andamento será encerrada antes de gravar.</p>
+                <p id="fw-aviso" class="muted small">车辆停稳且点火开关打开。大约需要 1 到 2 分钟。如果失败，将保留当前版本。</p>
+                <p id="fw-captura" class="muted small" hidden>烧录前将结束正在进行的采集。</p>
                 <div class="row" id="fw-row">
-                  <button id="fw-update" class="btn btn-primary" type="button">Atualizar o firmware</button>
+                  <button id="fw-update" class="btn btn-primary" type="button">更新固件</button>
                 </div>
                 <progress id="fw-progress" class="fw-progress" max="100" value="0" hidden></progress>
                 <p id="fw-msg" class="small" aria-live="polite"></p>
               </div>
               <div id="senha-box" class="fw-box">
-                <span class="label">Senha do Bluetooth</span>
+                <span class="label">蓝牙密码</span>
                 <p id="senha-situacao" class="small"></p>
-                <p class="muted small">O ESP32 pede esta senha a cada conexão (o pareamento do Android continua sem PIN). De 4 a 16 letras sem acento ou números.</p>
+                <p class="muted small">ESP32 每次连接都会要求输入此密码（Android 配对仍无需 PIN）。密码为 4 到 16 个不含重音的字母或数字。</p>
                 <div class="row" id="senha-trocar-row">
-                  <button id="senha-trocar" class="btn btn-primary" type="button">Trocar a senha</button>
+                  <button id="senha-trocar" class="btn btn-primary" type="button">修改密码</button>
                 </div>
-                <p id="senha-trocar-dica" class="muted small" hidden>Para trocar, a escuta precisa estar conectada (durante uma captura) com a senha aceita.</p>
-                <label>Senha que o app usa
-                  <input id="senha-app" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Só se a senha foi trocada por outro celular">
+                <p id="senha-trocar-dica" class="muted small" hidden>要修改密码，CAN 监听需在采集期间处于已连接状态，且密码已被接受。</p>
+                <label>应用使用的密码
+                  <input id="senha-app" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="仅在密码已被其他手机修改时填写">
                 </label>
                 <div class="row">
-                  <button id="senha-app-salvar" class="btn" type="button">Salvar a senha</button>
+                  <button id="senha-app-salvar" class="btn" type="button">保存密码</button>
                 </div>
                 <p id="senha-msg" class="small" aria-live="polite"></p>
               </div>
@@ -698,214 +698,214 @@
           </div>
           <div class="col">
             <div class="card form" id="remote-card">
-              <span class="label">Telemetria remota deste veículo (opcional)</span>
-              <p class="muted small">Envia as leituras do carro para o seu painel na internet. Sai só o que os sensores medem, o horário e o número da viagem. VIN não é enviado, e o GPS só sai se você ligar a opção abaixo. O servidor nunca envia comandos ao carro.</p>
+              <span class="label">本车的远程遥测（可选）</span>
+              <p class="muted small">将车辆读数发送到您的在线面板。仅发送传感器测量值、时间和行程编号。不会发送 VIN，GPS 仅在您开启下方选项时发送。服务器绝不会向车辆发送命令。</p>
               <div id="remote-pair">
-                <label>Endereço do servidor <input id="remote-url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"></label>
-                <label>Código de pareamento <input id="remote-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="Gerado em Dispositivos, no painel"></label>
-                <div class="row"><button id="remote-pair-btn" class="btn btn-primary">Parear</button></div>
+                <label>服务器地址 <input id="remote-url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"></label>
+                <label>配对码 <input id="remote-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="在面板的“设备”中生成"></label>
+                <div class="row"><button id="remote-pair-btn" class="btn btn-primary">配对</button></div>
               </div>
               <div id="remote-paired" hidden>
-                <p class="small"><b id="remote-name"></b> em <span id="remote-server"></span></p>
-                <p class="small">Aguardando envio: <b id="remote-pending">0</b> · Último envio: <span id="remote-last">ainda não</span></p>
-                <label class="check"><input id="remote-enabled" type="checkbox"> Enviar durante a captura</label>
-                <label class="check"><input id="remote-gps" type="checkbox"> Incluir localização GPS</label>
+                <p class="small"><b id="remote-name"></b> 于 <span id="remote-server"></span></p>
+                <p class="small">等待发送： <b id="remote-pending">0</b> · 上次发送： <span id="remote-last">尚未</span></p>
+                <label class="check"><input id="remote-enabled" type="checkbox"> 采集期间发送</label>
+                <label class="check"><input id="remote-gps" type="checkbox"> 包含 GPS 位置</label>
                 <div class="row">
-                  <button id="remote-send" class="btn">Enviar agora</button>
-                  <button id="remote-unpair" class="btn btn-danger-outline">Remover pareamento</button>
+                  <button id="remote-send" class="btn">立即发送</button>
+                  <button id="remote-unpair" class="btn btn-danger-outline">解除配对</button>
                 </div>
               </div>
-              <p class="muted small">ID desta instalação: <span id="remote-install"></span></p>
+              <p class="muted small">本安装的 ID： <span id="remote-install"></span></p>
               <p id="remote-result" class="small"></p>
             </div>
             <div class="card form" id="privacy-card">
-              <span class="label">Zona de privacidade</span>
-              <p class="muted small">Em volta de lugares como sua casa ou o trabalho, o percurso não sai do celular: o que vai ao painel e o que você exporta ou compartilha perde a posição dentro da zona, e a viagem parece começar e terminar na borda. O histórico do app fica completo, e distância e combustível não mudam. Até 3 zonas, de 100 a 2000 m, para todos os veículos. O painel tem o mesmo ajuste em Meus Dados.</p>
+              <span class="label">隐私区域</span>
+              <p class="muted small">在您家或工作地点等位置周围，行驶轨迹不会离开手机：发送到面板以及您导出或分享的内容都会去除该区域内的位置，行程看起来从区域边缘开始和结束。应用内的历史记录保持完整，距离和油耗不变。最多 3 个区域，范围 100 到 2000 m，对所有车辆生效。面板在“我的数据”中也有相同设置。</p>
               <div id="privacy-list"></div>
               <div id="privacy-form">
-                <label>Nome <input id="privacy-name" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Casa"></label>
-                <label>Centro (latitude, longitude) <input id="privacy-center" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="60" placeholder="-10.12345, -20.12345"></label>
-                <label>Raio
+                <label>名称 <input id="privacy-name" type="text" maxlength="40" autocomplete="off" placeholder="例如：家"></label>
+                <label>中心（纬度，经度） <input id="privacy-center" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="60" placeholder="-10.12345, -20.12345"></label>
+                <label>半径
                   <select id="privacy-radius">
                     <option value="100">100 m</option><option value="200">200 m</option><option value="300" selected>300 m</option>
                     <option value="500">500 m</option><option value="1000">1000 m</option><option value="2000">2000 m</option>
                   </select>
                 </label>
                 <div class="row">
-                  <button id="privacy-here" class="btn">Usar minha posição atual</button>
-                  <button id="privacy-add" class="btn btn-primary">Adicionar zona</button>
+                  <button id="privacy-here" class="btn">使用当前位置</button>
+                  <button id="privacy-add" class="btn btn-primary">添加区域</button>
                 </div>
               </div>
               <p id="privacy-result" class="small"></p>
             </div>
             <div class="card form">
-              <span class="label">Permissões</span>
+              <span class="label">权限</span>
               <div id="permissions" class="small"></div>
               <div class="row">
-                <button id="ask-permissions" class="btn">Solicitar permissões</button>
-                <button id="ask-bgloc" class="btn">Localização o tempo todo</button>
-                <button id="open-app-settings" class="btn">Bateria e ajustes do app</button>
+                <button id="ask-permissions" class="btn">请求权限</button>
+                <button id="ask-bgloc" class="btn">始终允许定位</button>
+                <button id="open-app-settings" class="btn">电池与应用设置</button>
               </div>
-              <p class="muted small">Em celulares Xiaomi/Redmi/POCO: em "Bateria e ajustes do app", escolha <b>Economia de bateria → Sem restrições</b> e ative <b>Início automático</b>. Sem isso o sistema pode cortar o GPS e a captura com a tela desligada.</p>
+              <p class="muted small">在 Xiaomi/Redmi/POCO 手机上：进入“电池与应用设置”，选择 <b>省电策略 → 无限制</b> ，并启用 <b>自启动</b>。否则，息屏后系统可能会中断 GPS 和采集。</p>
             </div>
           </div>
         </div>
       </div>
       <div class="settings-sub" id="sub-painel" hidden>
         <div class="sub-head">
-          <button type="button" class="sub-back" aria-label="Voltar aos Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Ajustes</span></button>
-          <h2>Painel e alertas</h2>
+          <button type="button" class="sub-back" aria-label="返回设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>设置</span></button>
+          <h2>仪表盘与警报</h2>
         </div>
         <div class="sub-body split">
           <div class="col">
             <div class="card form" id="theme-card">
-              <span class="label">Aparência</span>
-              <label>Tema do app
+              <span class="label">外观</span>
+              <label>应用主题
                 <select id="app-theme">
-                  <option value="dark">Escuro</option>
-                  <option value="light">Claro</option>
-                  <option value="auto">Automático (claro de dia, escuro à noite)</option>
+                  <option value="dark">深色</option>
+                  <option value="light">浅色</option>
+                  <option value="auto">自动（白天浅色，夜间深色）</option>
                 </select>
               </label>
-              <p class="muted small">Vale para as abas do app. Os mostradores da aba Painel têm dia e noite próprios, no botão do próprio painel.</p>
-              <label>Brilho dos mostradores à noite
+              <p class="muted small">适用于应用内各标签页。仪表盘标签页中的仪表有独立的日/夜模式，由仪表盘自身的按钮控制。</p>
+              <label>夜间仪表亮度
                 <select id="dash-night-dim">
-                  <option value="100">Normal</option>
+                  <option value="100">正常</option>
                   <option value="80">80 %</option>
                   <option value="60">60 %</option>
-                  <option value="40">40 % (mais escuro)</option>
+                  <option value="40">40 %（更暗）</option>
                 </select>
               </label>
-              <label>Tela do celular à noite, com a aba Painel aberta
+              <label>夜间打开仪表盘标签页时的手机屏幕亮度
                 <select id="dash-night-screen">
-                  <option value="0">Brilho do sistema</option>
+                  <option value="0">系统亮度</option>
                   <option value="30">30 %</option>
                   <option value="15">15 %</option>
-                  <option value="5">5 % (mínimo)</option>
+                  <option value="5">5 %（最低）</option>
                 </select>
               </label>
-              <p class="muted small">Valem quando os mostradores estão no modo noite (no automático, das 18 h às 6 h). Fora da aba Painel ou de dia, a tela volta ao brilho do sistema. Não ofusca no carro à noite.</p>
+              <p class="muted small">在仪表处于夜间模式时生效（自动模式下为 18 时至 6 时）。不在仪表盘标签页或白天时，屏幕恢复为系统亮度。不会在夜间车内造成炫光。</p>
             </div>
             <div class="card form" id="dash-card">
-              <span class="label">Mostradores</span>
-              <label>Velocidade máxima da escala
+              <span class="label">仪表</span>
+              <label>表盘最大车速
                 <select id="dash-speed-max"></select>
               </label>
-              <label>RPM máximo da escala
+              <label>表盘最大 RPM
                 <select id="dash-rpm-max"></select>
               </label>
-              <label>Início da faixa vermelha (RPM)
+              <label>红线区起始（RPM）
                 <input id="dash-redline" type="number" min="500" max="20000" step="50" inputmode="numeric">
               </label>
-              <label>Correção da velocidade
+              <label>车速修正
                 <select id="dash-correction"></select>
               </label>
               <div id="dash-suggestion" hidden>
                 <p class="small" id="dash-suggestion-text"></p>
-                <button id="dash-suggestion-use" class="btn btn-small">Usar sugestão</button>
+                <button id="dash-suggestion-use" class="btn btn-small">使用建议值</button>
               </div>
-              <p class="muted small">A correção só muda o número mostrado no app, no Android Auto e no Painel do veículo. O que é gravado, a distância e o consumo não mudam. Vale para este perfil.</p>
+              <p class="muted small">修正只会改变应用、Android Auto 和车辆仪表盘中显示的数字。记录的数据、距离和油耗不会改变。仅对本配置档案生效。</p>
               <div class="row">
-                <button id="dash-save" class="btn btn-primary">Salvar</button>
-                <button id="dash-reset" class="btn">Usar valores do perfil</button>
+                <button id="dash-save" class="btn btn-primary">保存</button>
+                <button id="dash-reset" class="btn">使用配置档案值</button>
               </div>
               <p id="dash-result" class="small"></p>
             </div>
           </div>
           <div class="col">
             <div class="card form" id="alarm-card">
-              <span class="label">Meus alarmes</span>
+              <span class="label">我的警报</span>
               <div id="alarm-list"></div>
-              <label>Sinal
+              <label>信号
                 <select id="alarm-output"></select>
               </label>
               <div class="row">
-                <label class="grow">Condição
-                  <select id="alarm-above"><option value="1">Acima de</option><option value="0">Abaixo de</option></select>
+                <label class="grow">条件
+                  <select id="alarm-above"><option value="1">高于</option><option value="0">低于</option></select>
                 </label>
-                <label class="grow">Valor
+                <label class="grow">数值
                   <input id="alarm-value" type="number" step="any" inputmode="decimal">
                 </label>
               </div>
-              <label class="check"><input id="alarm-critical" type="checkbox"> Alarme crítico</label>
-              <div class="row"><button id="alarm-add" class="btn">Adicionar</button></div>
-              <p class="muted small">Dispara depois de 3 s na condição. Alterações valem a partir da próxima captura.</p>
+              <label class="check"><input id="alarm-critical" type="checkbox"> 严重警报</label>
+              <div class="row"><button id="alarm-add" class="btn">添加</button></div>
+              <p class="muted small">满足条件持续 3 秒后触发。更改从下次采集开始生效。</p>
               <p id="alarm-status" class="small"></p>
               <p id="alarm-result" class="small"></p>
             </div>
             <div class="card form" id="drive-card">
-              <span class="label">Ao dirigir</span>
-              <label>Avisos falados
+              <span class="label">驾驶时</span>
+              <label>语音播报
                 <select id="alert-voice">
-                  <option value="all">Críticos e de atenção</option>
-                  <option value="critical">Só os críticos</option>
-                  <option value="off">Desligados</option>
+                  <option value="all">严重和注意级</option>
+                  <option value="critical">仅严重级</option>
+                  <option value="off">关闭</option>
                 </select>
               </label>
-              <div class="row"><button id="alert-voice-test" class="btn">Ouvir um exemplo</button></div>
-              <p class="muted small">Com a captura rodando, os avisos que viram notificação também são falados. A voz abaixa a música enquanto fala e sai pelo som do carro quando o celular está ligado a ele. O mesmo aviso fala no máximo uma vez por minuto.</p>
-              <label class="check"><input id="drive-lock-on" type="checkbox" checked> Travar as telas com o carro andando</label>
-              <p class="muted small">A partir de 10 km/h, só o Painel e os Detalhes ficam abertos. As outras telas voltam quando o carro fica 10 s parado. Quem não está dirigindo libera com "Sou passageiro", até o fim da viagem.</p>
+              <div class="row"><button id="alert-voice-test" class="btn">试听示例</button></div>
+              <p class="muted small">采集运行时，转为通知的警报也会语音播报。播报时语音会降低音乐音量；手机连接到车载音响时通过车载音响播放。同一警报每分钟最多播报一次。</p>
+              <label class="check"><input id="drive-lock-on" type="checkbox" checked> 车辆行驶时锁定页面</label>
+              <p class="muted small">车速达到 10 km/h 起，仅仪表盘和详情保持可用。其他页面在车辆停稳 10 秒后恢复。非驾驶员可通过“我是乘客”解锁，直至本次行程结束。</p>
             </div>
             <div class="card form" id="timers-card">
-              <span class="label">Desempenho</span>
+              <span class="label">性能</span>
               <div id="timer-list"></div>
-              <p class="muted small">Os tempos são medidos sozinhos durante a captura: arrancadas, retomadas e a frenagem de 100 a 0 km/h (tempo e distância). Usa a velocidade da rede CAN quando ela chega (mais rápida que a do OBD) e o sensor de movimento para acertar a saída e a parada. Só valem corridas limpas: sem falha de leitura, sem troca de fonte no meio e em lugar quase plano. São aproximados. Acelere e freie forte só onde for seguro e permitido.</p>
-              <div class="row"><button id="timer-clear" class="btn">Zerar tempos</button></div>
+              <p class="muted small">计时在采集期间自动测量：起步、再加速以及 100 到 0 km/h 的制动（时间和距离）。CAN 总线车速可用时优先使用（比 OBD 更快），并用运动传感器校准起步和停车时刻。仅记录干净的成绩：无读取故障、中途未切换数据源且路面近乎平坦。结果为近似值。请仅在安全且允许的地方急加速和急刹车。</p>
+              <div class="row"><button id="timer-clear" class="btn">清零计时</button></div>
             </div>
           </div>
         </div>
       </div>
       <div class="settings-sub" id="sub-calibracao" hidden>
         <div class="sub-head">
-          <button type="button" class="sub-back" aria-label="Voltar aos Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Ajustes</span></button>
-          <h2>Calibração</h2>
+          <button type="button" class="sub-back" aria-label="返回设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>设置</span></button>
+          <h2>校准</h2>
         </div>
         <div class="sub-body sub-narrow">
           <div class="card form" id="sensor-card">
-            <span class="label">Calibração dos sensores</span>
-            <p class="muted small">O app aprende sozinho a posição do sensor de movimento e da bússola do ESP32 e onde o celular está no suporte. Cada módulo tem suas diferenças, por isso nada disso fica fixo no código. Aqui você vê os valores e, se precisar, corrige à mão. Nada é enviado ao ESP32 nem ao carro.</p>
+            <span class="label">传感器校准</span>
+            <p class="muted small">应用会自动学习 ESP32 运动传感器和指南针的安装位置，以及手机在支架上的位置。每个模块都有差异，因此这些参数不会写死在代码中。您可以在此查看数值，必要时手动修正。不会向 ESP32 或车辆发送任何内容。</p>
             <div id="sc-values" class="list small"></div>
-            <span class="label">Ajuste fino</span>
-            <p class="muted small">Somado por cima do que foi aprendido. Use se, num piso plano, a inclinação não marcar zero, ou se a bússola puxar sempre para um lado. Vale na hora, inclusive durante a captura.</p>
-            <label>Inclinação frontal (positivo levanta a frente)
+            <span class="label">微调</span>
+            <p class="muted small">叠加在学习结果之上。如果车辆停在平坦地面上倾斜角仍不为零，或指南针总是偏向一侧，可使用此项。立即生效，采集期间同样有效。</p>
+            <label>前后倾斜（正值抬高车头）
               <select id="sc-pitch"></select>
             </label>
-            <label>Inclinação lateral (positivo baixa o lado direito)
+            <label>左右倾斜（正值降低右侧）
               <select id="sc-roll"></select>
             </label>
-            <label>Rumo das bússolas (positivo gira para a direita)
+            <label>指南针航向（正值向右旋转）
               <select id="sc-heading"></select>
             </label>
             <div class="row">
-              <button id="sc-save" class="btn btn-primary">Salvar ajuste</button>
-              <button id="sc-zero" class="btn">Zerar ajuste</button>
-              <button id="sc-help-open" class="btn sc-help-btn" aria-label="Como fazer o ajuste fino" title="Como fazer">ⓘ</button>
+              <button id="sc-save" class="btn btn-primary">保存调整</button>
+              <button id="sc-zero" class="btn">清零调整</button>
+              <button id="sc-help-open" class="btn sc-help-btn" aria-label="如何进行微调" title="操作方法">ⓘ</button>
             </div>
-            <span class="label">Tensão da bateria (ESP32)</span>
+            <span class="label">蓄电池电压（ESP32）</span>
             <p id="bat-fator-atual" class="small"></p>
-            <p class="muted small">Meça a bateria com o multímetro (ponta preta no −, vermelha no +) e digite o valor: o app corrige a leitura do ESP32, sem gravar firmware. Calibre com o carro desligado e descansado ou com o motor em marcha lenta estável, nunca na partida. Vale para este veículo.</p>
-            <label>Multímetro na bateria agora (V)
-              <input id="bat-multimetro" type="text" inputmode="decimal" maxlength="6" placeholder="ex.: 12,6" autocomplete="off">
+            <p class="muted small">用万用表测量蓄电池电压（黑表笔接 −，红表笔接 +）并输入数值：应用会修正 ESP32 的读数，无需烧录固件。请在车辆熄火且静置后校准，或发动机稳定怠速时进行，切勿在启动时校准。仅对本车生效。</p>
+            <label>当前万用表测得的蓄电池电压（V）
+              <input id="bat-multimetro" type="text" inputmode="decimal" maxlength="6" placeholder="例如：12,6" autocomplete="off">
             </label>
             <div class="row">
-              <button id="bat-calibrar" class="btn btn-primary">Calibrar</button>
+              <button id="bat-calibrar" class="btn btn-primary">校准</button>
             </div>
-            <p class="muted small">Ou digite o fator direto (de 0,80 a 1,50), se já souber. Trocou a placa, o divisor ou o ESP32? Volte para ×1,00 e calibre de novo.</p>
-            <label>Fator (×)
-              <input id="bat-fator" type="text" inputmode="decimal" maxlength="5" placeholder="ex.: 1,00" autocomplete="off">
+            <p class="muted small">如果已知系数，也可以直接输入（0,80 到 1,50）。更换了电路板、分压器或 ESP32？请恢复为 ×1,00 后重新校准。</p>
+            <label>系数（×）
+              <input id="bat-fator" type="text" inputmode="decimal" maxlength="5" placeholder="例如：1,00" autocomplete="off">
             </label>
             <div class="row">
-              <button id="bat-aplicar" class="btn btn-primary">Aplicar fator</button>
-              <button id="bat-zerar" class="btn">Voltar para ×1,00</button>
+              <button id="bat-aplicar" class="btn btn-primary">应用系数</button>
+              <button id="bat-zerar" class="btn">恢复为 ×1,00</button>
             </div>
-            <span class="label">Recomeçar o aprendizado</span>
-            <p class="muted small">Use ao trocar o módulo de lugar ou por outro. O desvio do giroscópio não tem botão: ele muda a cada vez que o ESP32 liga e é medido de novo, sozinho, nos primeiros segundos parado.</p>
+            <span class="label">重新开始学习</span>
+            <p class="muted small">在模块移位或更换模块后使用。陀螺仪零偏没有按钮：每次 ESP32 上电都会变化，并在静止的最初几秒自动重新测量。</p>
             <div class="row">
-              <button id="sc-forget-imu" class="btn btn-small">Esquecer nível e frente</button>
-              <button id="sc-forget-compass" class="btn btn-small">Zerar bússola do ESP32</button>
-              <button id="sc-forget-phone" class="btn btn-small">Reaprender o celular</button>
-              <button id="sc-forget-speed" class="btn btn-small">Reaprender o fator da velocidade</button>
+              <button id="sc-forget-imu" class="btn btn-small">忘记水平与前方</button>
+              <button id="sc-forget-compass" class="btn btn-small">清零 ESP32 指南针</button>
+              <button id="sc-forget-phone" class="btn btn-small">重新学习手机</button>
+              <button id="sc-forget-speed" class="btn btn-small">重新学习车速系数</button>
             </div>
             <p id="sc-result" class="small"></p>
           </div>
@@ -913,48 +913,48 @@
       </div>
       <div class="settings-sub" id="sub-diagnostico" hidden>
         <div class="sub-head">
-          <button type="button" class="sub-back" aria-label="Voltar aos Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Ajustes</span></button>
-          <h2>Diagnóstico</h2>
+          <button type="button" class="sub-back" aria-label="返回设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>设置</span></button>
+          <h2>诊断</h2>
         </div>
         <div class="sub-body split">
           <div class="col">
             <div class="card form">
-              <span class="label">Captura</span>
-              <label>Encerrar depois de parado por
+              <span class="label">采集</span>
+              <label>停车后结束采集的等待时间
                 <select id="idle-timeout">
                   <option value="5">5 min</option><option value="15">15 min</option>
-                  <option value="30">30 min</option><option value="45">45 min</option><option value="0">Nunca (só com a ignição desligada)</option>
+                  <option value="30">30 min</option><option value="45">45 min</option><option value="0">从不（仅在点火开关关闭时）</option>
                 </select>
               </label>
-              <label>Continuar a mesma viagem se recomeçar em até
+              <label>若在此时间内重新开始则继续同一行程
                 <select id="resume-window">
-                  <option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hora</option>
-                  <option value="180">3 horas</option><option value="720">12 horas</option><option value="0">Nunca (sempre viagem nova)</option>
+                  <option value="30">30 min</option><option value="45">45 min</option><option value="60">1 小时</option>
+                  <option value="180">3 小时</option><option value="720">12 小时</option><option value="0">从不（始终开始新行程）</option>
                 </select>
               </label>
-              <p class="muted small">Desconexões automáticas (motor desligado, Bluetooth caiu, parada longa) continuam a mesma viagem e o mesmo arquivo de diagnóstico. Se você tocar em <b>Encerrar viagem</b>, a próxima captura começa uma viagem nova. Vale a partir da próxima captura.</p>
+              <p class="muted small">自动断开（发动机熄火、蓝牙断开、长时间停车）会继续同一行程和同一诊断文件。如果您点击 <b>结束行程</b>，下次采集将开始新的行程。从下次采集开始生效。</p>
             </div>
             <div class="card form">
-              <span class="label">Console da rede (escuta)</span>
-              <p class="muted small">Escuta por 60 s o que os módulos do carro trocam na rede CAN (pinos 6/14), sem enviar nada. Exige um adaptador com modo silencioso (ATCSM); sem ele, a escuta é cancelada. Use com a captura encerrada. <b>Identificar adaptador</b> mostra se o ELM327 é original ou clone, usando só comandos internos do adaptador.</p>
-              <button id="console-open" class="btn">Abrir console</button>
+              <span class="label">总线控制台（监听）</span>
+              <p class="muted small">监听车辆各模块在 CAN 总线（引脚 6/14）上交换的数据 60 秒，不发送任何内容。需要支持静默模式（ATCSM）的适配器；不支持时监听会被取消。请在结束采集后使用。 <b>识别适配器</b> 会仅使用适配器内部命令，判断 ELM327 是正品还是克隆。</p>
+              <button id="console-open" class="btn">打开控制台</button>
             </div>
           </div>
           <div class="col">
             <div class="card form">
-              <span class="label">Gravação de diagnóstico</span>
+              <span class="label">诊断录制</span>
               <label class="check"><input id="diag-enabled" type="checkbox">
-                Gravar tráfego OBD bruto, varredura da ECU, eventos e GPS (1×/s) para análise</label>
-              <p class="muted small">Vale a partir da próxima captura. Cerca de 5–10 MB por hora; arquivos com mais de 30 dias são apagados. Exporte cada arquivo em .gz ou todos de uma vez em .zip.</p>
+                录制原始 OBD 数据流、ECU 扫描、事件和 GPS（每秒 1 次）以供分析</label>
+              <p class="muted small">从下次采集开始生效。每小时约 5–10 MB；超过 30 天的文件会被删除。可单独导出每个 .gz 文件，或一次性导出全部为 .zip。</p>
               <div id="diag-files" class="list"></div>
-              <div class="row" id="diag-clear-row" hidden><button id="diag-export-all" class="btn btn-small">Exportar tudo (.zip)</button><button id="diag-clear" class="btn btn-small btn-danger-outline">Apagar todas as gravações</button></div>
+              <div class="row" id="diag-clear-row" hidden><button id="diag-export-all" class="btn btn-small">全部导出（.zip）</button><button id="diag-clear" class="btn btn-small btn-danger-outline">删除所有录制</button></div>
               <div id="diag-can-row" hidden>
-                <p class="muted small">Rede CAN em formatos abertos: <b>Exportar rede CAN (.log)</b> tira os quadros de uma gravação no formato do candump, que o SavvyCAN e o can-utils abrem; o arquivo .dbc descreve os sinais do perfil deste veículo (bytes, fórmula e se cada um está confirmado ou é provável).</p>
-                <div class="row"><button id="diag-export-dbc" class="btn btn-small">Exportar sinais da rede CAN (.dbc)</button></div>
+                <p class="muted small">开放格式的 CAN 总线数据： <b>导出 CAN 总线（.log）</b> 会将某次录制中的帧提取为 candump 格式，可用 SavvyCAN 和 can-utils 打开；.dbc 文件描述本车配置档案中的信号（字节、公式以及每个信号是已确认还是推测）。</p>
+                <div class="row"><button id="diag-export-dbc" class="btn btn-small">导出 CAN 总线信号（.dbc）</button></div>
               </div>
               <div id="script-entry" hidden>
-                <p class="muted small">Roteiro de captura: passos guiados por voz (portas, luzes, pedais, ventilação…) que marcam no arquivo de diagnóstico o instante exato de cada ação, para mapear a rede do carro. Só marca e lê: nada é enviado ao carro.</p>
-                <button id="script-open" class="btn">Abrir roteiro de captura</button>
+                <p class="muted small">采集向导：通过语音引导的步骤（车门、灯光、踏板、通风……），在诊断文件中标记每个动作的准确时刻，用于绘制车辆总线网络图。仅标记和读取：不会向车辆发送任何内容。</p>
+                <button id="script-open" class="btn">打开采集向导</button>
               </div>
             </div>
           </div>
@@ -962,38 +962,38 @@
       </div>
       <div class="settings-sub" id="sub-dados" hidden>
         <div class="sub-head">
-          <button type="button" class="sub-back" aria-label="Voltar aos Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Ajustes</span></button>
-          <h2>Dados e backup</h2>
+          <button type="button" class="sub-back" aria-label="返回设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>设置</span></button>
+          <h2>数据与备份</h2>
         </div>
         <div class="sub-body split">
           <div class="col">
             <div class="card form">
-              <span class="label">Backup completo</span>
-              <p class="muted small">Um arquivo .zip com viagens, telemetria, falhas, abastecimentos, respostas da IA, ajustes e perfis importados, para guardar ou levar para outro celular. Leva também a configuração da IA e o endereço do painel. Por segurança, ficam de fora a chave de API da IA e o pareamento com o painel: depois de restaurar, cole a chave e pareie de novo (no painel, Dispositivos → novo código). Arquivos de diagnóstico ficam de fora (exporte-os à parte).</p>
+              <span class="label">完整备份</span>
+              <p class="muted small">一个包含行程、遥测、故障、加油记录、AI 回复、设置和导入的配置档案的 .zip 文件，可用于保存或转移到另一部手机。其中还包含 AI 配置和面板地址。出于安全考虑，AI 的 API 密钥和面板配对信息不会包含在内：恢复后请重新粘贴密钥并重新配对（在面板中：设备 → 新配对码）。诊断文件不包含在内（请单独导出）。</p>
               <div class="row">
-                <button id="backup-export" class="btn btn-primary">Gerar backup (.zip)</button>
-                <button id="backup-restore" class="btn btn-danger-outline">Restaurar backup (.zip)…</button>
+                <button id="backup-export" class="btn btn-primary">生成备份（.zip）</button>
+                <button id="backup-restore" class="btn btn-danger-outline">恢复备份（.zip）…</button>
               </div>
               <p id="backup-result" class="small"></p>
             </div>
           </div>
           <div class="col">
             <div class="card form" id="ai-card">
-              <span class="label">Assistente IA (opcional)</span>
-              <p class="muted small">Explica códigos de falha com a IA que você escolher. Só funciona com internet e usa créditos da sua conta no provedor. Envia apenas dados do veículo e da falha, nunca GPS, trajeto ou VIN.</p>
-              <label class="check"><input id="ai-enabled" type="checkbox"> Ativar o assistente</label>
-              <label>Provedor <select id="ai-provider"></select></label>
-              <label>Endereço da API <input id="ai-url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…/v1/"></label>
-              <label>Chave de API <input id="ai-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+              <span class="label">AI 助手（可选）</span>
+              <p class="muted small">使用您选择的 AI 解释故障码。需要联网，并消耗您在该服务商账户中的额度。仅发送车辆和故障数据，绝不发送 GPS、行驶轨迹或 VIN。</p>
+              <label class="check"><input id="ai-enabled" type="checkbox"> 启用助手</label>
+              <label>服务商 <select id="ai-provider"></select></label>
+              <label>API 地址 <input id="ai-url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…/v1/"></label>
+              <label>API 密钥 <input id="ai-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
               <div class="row">
-                <label class="grow">Modelo <input id="ai-model" type="text" autocapitalize="off" spellcheck="false"></label>
-                <button id="ai-models-btn" class="btn" type="button">Atualizar modelos</button>
+                <label class="grow">模型 <input id="ai-model" type="text" autocapitalize="off" spellcheck="false"></label>
+                <button id="ai-models-btn" class="btn" type="button">刷新模型列表</button>
               </div>
-              <label id="ai-model-list-wrap" hidden>Modelos da sua conta <select id="ai-model-list"></select></label>
+              <label id="ai-model-list-wrap" hidden>您账户中的模型 <select id="ai-model-list"></select></label>
               <div class="row">
-                <button id="ai-save" class="btn btn-primary">Salvar</button>
-                <button id="ai-test" class="btn">Testar conexão</button>
-                <button id="ai-clear" class="btn btn-danger-outline">Remover chave</button>
+                <button id="ai-save" class="btn btn-primary">保存</button>
+                <button id="ai-test" class="btn">测试连接</button>
+                <button id="ai-clear" class="btn btn-danger-outline">移除密钥</button>
               </div>
               <p id="ai-result" class="small"></p>
             </div>
@@ -1004,96 +1004,96 @@
   </main>
 
   <!-- Navegação embaixo: quatro abas principais e "Mais" com as outras quatro (todas são .tab, app-core.js) -->
-  <nav class="tabs" aria-label="Telas do app">
-    <button class="tab active" data-tab="dash" aria-label="Painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4.2-4.2"/><circle cx="12" cy="16" r="1.3"/><path d="M6.6 10.6l1 1M12 7.5v1.4M17.4 10.6l-1 1"/></svg><span>Painel</span></button>
-    <button class="tab" data-tab="fuel" aria-label="Abastecer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V5.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1V20M3 20h12M7 8.5h4M13.5 10.5h2a1 1 0 0 1 1 1v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span>Abastecer</span></button>
-    <button class="tab" data-tab="history" aria-label="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg><span>Histórico</span></button>
-    <button class="tab" data-tab="settings" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></button>
-    <button type="button" class="nav-more" id="nav-more" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg><span>Mais</span></button>
+  <nav class="tabs" aria-label="应用页面">
+    <button class="tab active" data-tab="dash" aria-label="仪表盘"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4.2-4.2"/><circle cx="12" cy="16" r="1.3"/><path d="M6.6 10.6l1 1M12 7.5v1.4M17.4 10.6l-1 1"/></svg><span>仪表盘</span></button>
+    <button class="tab" data-tab="fuel" aria-label="加油"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 20V5.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1V20M3 20h12M7 8.5h4M13.5 10.5h2a1 1 0 0 1 1 1v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span>加油</span></button>
+    <button class="tab" data-tab="history" aria-label="历史记录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg><span>历史记录</span></button>
+    <button class="tab" data-tab="settings" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>设置</span></button>
+    <button type="button" class="nav-more" id="nav-more" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg><span>更多</span></button>
     <div class="more-menu" id="more-menu" hidden>
-      <button class="tab" data-tab="summary" aria-label="Resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Resumo</span></button>
-      <button class="tab" data-tab="panel" aria-label="Detalhes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Detalhes</span></button>
-      <button class="tab" data-tab="sensors" aria-label="Sensores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Sensores</span></button>
-      <button class="tab" data-tab="maint" aria-label="Manutenção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg><span>Manutenção</span></button>
-      <button class="tab" data-tab="faults" aria-label="Falhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span>Falhas</span></button>
+      <button class="tab" data-tab="summary" aria-label="总览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>总览</span></button>
+      <button class="tab" data-tab="panel" aria-label="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>详情</span></button>
+      <button class="tab" data-tab="sensors" aria-label="传感器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>传感器</span></button>
+      <button class="tab" data-tab="maint" aria-label="保养"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg><span>保养</span></button>
+      <button class="tab" data-tab="faults" aria-label="故障"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg><span>故障</span></button>
     </div>
   </nav>
 
-  <div id="sc-help" class="ai-panel" hidden role="dialog" aria-label="Como fazer o ajuste fino">
+  <div id="sc-help" class="ai-panel" hidden role="dialog" aria-label="如何进行微调">
     <div class="console-bar">
-      <b>Ajuste fino: como fazer</b>
+      <b>微调：操作方法</b>
       <span class="small muted"></span>
-      <button id="sc-help-close" class="btn btn-small" aria-label="Fechar">✕</button>
+      <button id="sc-help-close" class="btn btn-small" aria-label="关闭">✕</button>
     </div>
     <div class="ai-body sc-help-body">
-      <h2>1. Nivelar no estacionamento</h2>
-      <p class="small">Quase nenhum piso é plano de verdade: estacionamentos têm caimento para a água escoar. Medindo nos dois sentidos, a inclinação do piso sai da conta.</p>
+      <h2>1. 在停车位调平</h2>
+      <p class="small">几乎没有地面是真正水平的：停车场通常有排水坡度。分别在两个方向测量，地面的倾斜就能从计算中消除。</p>
       <ol class="small">
-        <li>Pare numa vaga e espere uns 5 segundos, sem ninguém se mexendo no carro (o motor pode ficar ligado).</li>
-        <li>Na aba <b>Dinâmica</b>, toque em <b>Zerar nível</b>.</li>
-        <li>Dê a volta e pare <b>de ré na mesma vaga</b>, o mais perto possível da mesma posição.</li>
-        <li>Espere uns 5 segundos e leia na Dinâmica a inclinação <b>frontal</b> e a <b>lateral</b> (se quiser, tire um print).</li>
+        <li>将车停入车位，等待约 5 秒，期间车内无人移动（发动机可以保持运转）。</li>
+        <li>在 <b>动态</b> 标签页中，点击 <b>水平归零</b>。</li>
+        <li>掉头并 <b>倒车停入同一车位</b>，尽量靠近原来的位置。</li>
+        <li>等待约 5 秒，在动态页读取 <b>前后</b> 和 <b>左右</b> 倾斜角（如有需要可截图）。</li>
       </ol>
-      <h2>2. A conta</h2>
-      <p class="small">Para cada uma, use o valor da <b>segunda posição</b> (de ré): <b>divida por dois e inverta o sinal</b>. Escolha o resultado aqui no card e toque em <b>Salvar ajuste</b>.</p>
+      <h2>2. 计算方法</h2>
+      <p class="small">对每个方向，使用 <b>第二个位置</b> （倒车后）的数值： <b>除以二并取相反符号</b>。在此卡片中选择结果并点击 <b>保存调整</b>。</p>
       <table class="sc-help-table small">
-        <thead><tr><th>De ré, a Dinâmica mostra</th><th>Ajuste a escolher</th></tr></thead>
+        <thead><tr><th>倒车后动态页显示</th><th>应选调整值</th></tr></thead>
         <tbody>
           <tr><td>−2,0°</td><td>+1,0°</td></tr>
           <tr><td>−1,0°</td><td>+0,5°</td></tr>
           <tr><td>+1,0°</td><td>−0,5°</td></tr>
           <tr><td>+3,0°</td><td>−1,5°</td></tr>
-          <tr><td>entre −0,5° e +0,5°</td><td>sem ajuste</td></tr>
+          <tr><td>在 −0,5° 与 +0,5° 之间</td><td>无需调整</td></tr>
         </tbody>
       </table>
-      <p class="small">Vale para a frontal e para a lateral, cada uma no seu campo. A lista vai de 0,5 em 0,5°: arredonde para o mais próximo (+0,6° vira +0,5°).</p>
-      <p class="small"><b>Para conferir:</b> com o ajuste salvo, a Dinâmica deve marcar o mesmo valor nas duas posições, só com o sinal trocado (de frente +1°, de ré −1°).</p>
-      <h2>3. Rumo das bússolas</h2>
-      <p class="small">Normalmente fica <b>sem ajuste</b>: as bússolas se acertam sozinhas pelo GPS. Só use se, parado, o rumo marcar <b>sempre</b> a mesma diferença do que o GPS marcava andando em reta logo antes, em várias direções. O ajuste é essa diferença com o sinal trocado (parado marca sempre 5° a mais: −5°). Se a diferença muda de direção para direção ou fica abaixo de uns 3°, deixe sem ajuste.</p>
+      <p class="small">适用于前后和左右，各填各的字段。列表以 0,5° 为步进：四舍五入到最接近的值（+0,6° 取 +0,5°）。</p>
+      <p class="small"><b>验证方法：</b> 保存调整后，动态页在两个位置应显示相同数值，仅符号相反（正向 +1°，倒车 −1°）。</p>
+      <h2>3. 指南针航向</h2>
+      <p class="small">通常保持 <b>无需调整</b>：指南针会通过 GPS 自动校准。仅当停车时航向 <b>总是</b> 与之前直线行驶时 GPS 显示的值相差相同数值（在多个方向上）时才使用。调整值就是该差值取相反符号（停车时总是多 5°：−5°）。如果差值随方向变化或小于约 3°，请保持无需调整。</p>
     </div>
   </div>
 
-  <div id="about-panel" class="ai-panel" hidden role="dialog" aria-label="Sobre o app">
+  <div id="about-panel" class="ai-panel" hidden role="dialog" aria-label="关于本应用">
     <div class="console-bar">
-      <b>Sobre</b>
+      <b>关于</b>
       <span class="small muted"></span>
-      <button id="about-close" class="btn btn-small" aria-label="Fechar">✕</button>
+      <button id="about-close" class="btn btn-small" aria-label="关闭">✕</button>
     </div>
     <div class="ai-body about-body">
       <div class="about-head">
         <img src="eletroinfo.svg" width="64" height="64" alt="Eletro Info Tecnologia">
         <div><h3>Universal OBD Dashboard</h3><div id="about-version-full" class="small muted"></div></div>
       </div>
-      <p>Painel e caixa-preta de telemetria OBD-II: leituras em tempo real, consumo real entre abastecimentos, histórico de viagens e falhas, e Android Auto. O app só consulta o carro, nunca escreve na central.</p>
-      <p>Desenvolvido por <b>Alan Martines</b> · <b>Eletro Info Tecnologia</b></p>
+      <p>OBD-II 遥测仪表盘与黑匣子：实时读数、加油区间真实油耗、行程与故障历史，以及 Android Auto。应用仅查询车辆，绝不向 ECU 写入。</p>
+      <p>开发者： <b>Alan Martines</b> · <b>Eletro Info Tecnologia</b></p>
       <div class="about-links">
-        <a class="btn" href="https://www.eletroinfotecnologia.com.br/">Site da Eletro Info</a>
-        <a class="btn" href="https://github.com/AlanMartines/Universal-OBD-Dashboard">Código-fonte no GitHub</a>
-        <a class="btn" href="https://github.com/AlanMartines/Universal-OBD-Dashboard/issues/new/choose">Relatar problema ou sugerir</a>
+        <a class="btn" href="https://www.eletroinfotecnologia.com.br/">Eletro Info 官网</a>
+        <a class="btn" href="https://github.com/AlanMartines/Universal-OBD-Dashboard">GitHub 上的源代码</a>
+        <a class="btn" href="https://github.com/AlanMartines/Universal-OBD-Dashboard/issues/new/choose">报告问题或提出建议</a>
       </div>
-      <h2>Privacidade</h2>
-      <p class="small">Viagens, abastecimentos, falhas e ajustes ficam só neste celular. O app não tem servidor e não envia nada ao projeto. O assistente IA, se você ativar, envia ao provedor escolhido apenas os resumos que você confere antes do primeiro envio, sem GPS, trajeto nem VIN.</p>
-      <h2>Licença</h2>
-      <p class="small">Código aberto sob a <a href="https://github.com/AlanMartines/Universal-OBD-Dashboard/blob/master/LICENSE">licença MIT</a>. O nome e a logo Eletro Info são marcas da Eletro Info Tecnologia e não fazem parte da licença.</p>
-      <h2>Componentes de código aberto</h2>
+      <h2>隐私</h2>
+      <p class="small">行程、加油记录、故障和设置仅保存在本手机中。应用没有服务器，不会向项目发送任何内容。如果您启用 AI 助手，它只会将您在首次发送前确认的摘要发送给所选服务商，不包含 GPS、行驶轨迹或 VIN。</p>
+      <h2>许可证</h2>
+      <p class="small">基于 <a href="https://github.com/AlanMartines/Universal-OBD-Dashboard/blob/master/LICENSE">MIT 许可证</a>开源。Eletro Info 的名称和标志是 Eletro Info Tecnologia 的商标，不包含在许可证内。</p>
+      <h2>开源组件</h2>
       <ul class="small about-credits">
-        <li>AndroidX: Core, Activity, Fragment, Lifecycle, WebKit, Car App e Room (Apache 2.0)</li>
-        <li>Google Play Services Location (Android SDK License)</li>
-        <li>Kotlin, Kotlin Coroutines e kotlinx.serialization (Apache 2.0)</li>
-        <li>Fontes Barlow Semi Condensed e Chakra Petch (SIL Open Font License 1.1)</li>
+        <li>AndroidX：Core、Activity、Fragment、Lifecycle、WebKit、Car App 和 Room（Apache 2.0）</li>
+        <li>Google Play Services Location（Android SDK 许可证）</li>
+        <li>Kotlin、Kotlin Coroutines 和 kotlinx.serialization（Apache 2.0）</li>
+        <li>字体 Barlow Semi Condensed 和 Chakra Petch（SIL Open Font License 1.1）</li>
       </ul>
     </div>
   </div>
 
-  <div id="console" class="console" hidden role="dialog" aria-label="Console da rede">
+  <div id="console" class="console" hidden role="dialog" aria-label="总线控制台">
     <div class="console-bar">
-      <b>Console da rede</b>
+      <b>总线控制台</b>
       <span id="console-status" class="small muted"></span>
-      <button id="console-close" class="btn btn-small" aria-label="Fechar">✕</button>
+      <button id="console-close" class="btn btn-small" aria-label="关闭">✕</button>
     </div>
     <div class="console-controls">
-      <select id="console-baud" aria-label="Velocidade da rede">
-        <option value="auto">Velocidade: automática</option>
+      <select id="console-baud" aria-label="总线速率">
+        <option value="auto">速率：自动</option>
         <option value="K500">500 kbps</option>
         <option value="K250">250 kbps</option>
         <option value="K125">125 kbps</option>
@@ -1102,36 +1102,36 @@
         <option value="K50">50 kbps</option>
         <option value="K33">33,3 kbps</option>
       </select>
-      <button id="console-run" class="btn btn-primary">Escutar 60 s</button>
-      <button id="console-identify" class="btn">Identificar adaptador</button>
-      <button id="console-history-btn" class="btn">Histórico</button>
+      <button id="console-run" class="btn btn-primary">监听 60 秒</button>
+      <button id="console-identify" class="btn">识别适配器</button>
+      <button id="console-history-btn" class="btn">历史记录</button>
     </div>
     <pre id="console-out" class="console-out"></pre>
     <div id="console-history" class="console-history list" hidden></div>
   </div>
-  <div id="script-panel" class="ai-panel" hidden role="dialog" aria-label="Roteiro de captura">
+  <div id="script-panel" class="ai-panel" hidden role="dialog" aria-label="采集向导">
     <div class="console-bar">
-      <b id="script-title">Roteiro de captura</b>
+      <b id="script-title">采集向导</b>
       <span id="script-status" class="small muted"></span>
-      <button id="script-close" class="btn btn-small" aria-label="Fechar">✕</button>
+      <button id="script-close" class="btn btn-small" aria-label="关闭">✕</button>
     </div>
     <div class="ai-body">
       <p id="script-ready" class="script-ready small"></p>
-      <button id="script-test" class="btn btn-small">Testar voz e vibração</button>
+      <button id="script-test" class="btn btn-small">测试语音和振动</button>
       <div id="script-list"></div>
       <div id="script-run" hidden>
-        <button id="script-back" class="btn btn-small">← Lista de passos</button>
+        <button id="script-back" class="btn btn-small">← 步骤列表</button>
         <h3 id="script-step-title" class="script-step-title"></h3>
         <p id="script-step-before" class="muted"></p>
         <p id="script-step-warn" class="script-warn small" hidden></p>
         <div id="script-measure" class="script-measure" hidden>
           <div id="sm-live" class="small"></div>
-          <label>Multímetro na bateria (V)
-            <input id="sm-multimetro" type="text" inputmode="decimal" maxlength="6" placeholder="ex.: 12,6" autocomplete="off">
+          <label>万用表测得的蓄电池电压（V）
+            <input id="sm-multimetro" type="text" inputmode="decimal" maxlength="6" placeholder="例如：12,6" autocomplete="off">
           </label>
-          <div class="row"><button id="sm-registrar" class="btn btn-primary" type="button">Registrar ponto</button></div>
+          <div class="row"><button id="sm-registrar" class="btn btn-primary" type="button">记录测量点</button></div>
           <div id="sm-resumo" class="small"></div>
-          <div class="row"><button id="sm-aplicar" class="btn" type="button" hidden>Aplicar calibração</button></div>
+          <div class="row"><button id="sm-aplicar" class="btn" type="button" hidden>应用校准</button></div>
         </div>
         <div id="script-live" class="script-live" hidden>
           <div id="script-say" class="script-say"></div>
@@ -1142,48 +1142,48 @@
           <div id="script-event-log" class="small muted"></div>
         </div>
         <div class="row script-actions">
-          <button id="script-start" class="btn btn-primary">Iniciar passo</button>
-          <button id="script-stop" class="btn btn-danger" hidden>Parar passo</button>
-          <button id="script-skip" class="btn">Pular</button>
+          <button id="script-start" class="btn btn-primary">开始步骤</button>
+          <button id="script-stop" class="btn btn-danger" hidden>停止步骤</button>
+          <button id="script-skip" class="btn">跳过</button>
         </div>
         <div id="script-summary" class="script-summary" hidden>
           <p id="script-result" class="script-result"></p>
           <p id="script-step-after" class="muted"></p>
           <div id="script-readings" class="list small"></div>
-          <label>Observação (opcional)
-            <input id="script-note" type="text" maxlength="300" placeholder="Ex.: o carro não tem esse item">
+          <label>备注（可选）
+            <input id="script-note" type="text" maxlength="300" placeholder="例如：该车没有此项">
           </label>
           <div class="row">
-            <button id="script-note-save" class="btn">Salvar observação</button>
-            <button id="script-next" class="btn btn-primary">Próximo passo</button>
+            <button id="script-note-save" class="btn">保存备注</button>
+            <button id="script-next" class="btn btn-primary">下一步</button>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <div id="ai-panel" class="ai-panel" hidden role="dialog" aria-label="Assistente IA">
+  <div id="ai-panel" class="ai-panel" hidden role="dialog" aria-label="AI 助手">
     <div class="console-bar">
-      <b id="ai-title">Assistente IA</b>
+      <b id="ai-title">AI 助手</b>
       <span id="ai-status" class="small muted"></span>
-      <button id="ai-close" class="btn btn-small" aria-label="Fechar">✕</button>
+      <button id="ai-close" class="btn btn-small" aria-label="关闭">✕</button>
     </div>
     <div class="ai-body">
       <div id="ai-consent" class="notice" hidden>
-        <p>Este é o texto que vai para <b id="ai-provider-name"></b>. Não inclui GPS, trajeto, VIN, horários nem nomes de postos. Confere?</p>
-        <div class="row"><button id="ai-send" class="btn btn-primary">Enviar</button><button id="ai-cancel" class="btn">Cancelar</button></div>
+        <p>以下是将发送给 <b id="ai-provider-name"></b> 的文本。不包含 GPS、行驶轨迹、VIN、时间或加油站名称。确认吗？</p>
+        <div class="row"><button id="ai-send" class="btn btn-primary">发送</button><button id="ai-cancel" class="btn">取消</button></div>
       </div>
-      <div id="ai-saved" class="ai-saved small muted" hidden><span id="ai-saved-info"></span> <button id="ai-again" class="btn btn-small">Consultar de novo</button></div>
+      <div id="ai-saved" class="ai-saved small muted" hidden><span id="ai-saved-info"></span> <button id="ai-again" class="btn btn-small">再次查询</button></div>
       <div id="ai-answer" class="ai-answer"></div>
       <div id="ai-chat" class="ai-chat" hidden>
         <div id="ai-turns"></div>
         <div id="ai-suggestions" class="ai-suggestions"></div>
         <div class="ai-ask-row">
-          <textarea id="ai-question" rows="2" maxlength="1000" placeholder="Pergunte sobre consumo, gastos, viagens ou falhas"></textarea>
-          <button id="ai-ask" class="btn btn-primary">Perguntar</button>
+          <textarea id="ai-question" rows="2" maxlength="1000" placeholder="询问油耗、花费、行程或故障"></textarea>
+          <button id="ai-ask" class="btn btn-primary">提问</button>
         </div>
-        <button id="ai-new" class="btn btn-small">Nova conversa</button>
+        <button id="ai-new" class="btn btn-small">新对话</button>
       </div>
-      <details id="ai-sent"><summary id="ai-sent-label" class="small muted">O que foi enviado</summary><pre id="ai-sent-text" class="ai-sent"></pre></details>
+      <details id="ai-sent"><summary id="ai-sent-label" class="small muted">已发送的内容</summary><pre id="ai-sent-text" class="ai-sent"></pre></details>
     </div>
   </div>
 
@@ -1191,98 +1191,98 @@
   <dialog id="welcome-dialog" class="app-dialog welcome-dialog" aria-labelledby="welcome-title">
     <p id="welcome-count" class="muted small welcome-count" aria-live="polite"></p>
     <section class="welcome-step">
-      <h3 id="welcome-title">Bem-vindo ao Universal OBD</h3>
-      <p>O app lê o carro pelo adaptador <b>ELM327</b> (o essencial) e mostra os mostradores, o consumo, as viagens, as falhas e a saúde do motor.</p>
-      <p class="muted small">Ele só consulta: nunca apaga falhas nem manda comando ao carro. Em 4 passos rápidos, fica pronto para começar.</p>
+      <h3 id="welcome-title">欢迎使用 Universal OBD</h3>
+      <p>应用通过 <b>ELM327</b>  适配器（核心部件）读取车辆数据，并显示仪表、油耗、行程、故障和发动机健康状况。</p>
+      <p class="muted small">它仅读取数据：绝不清除故障，也不向车辆发送命令。只需 4 个简单步骤即可开始使用。</p>
     </section>
     <section class="welcome-step" hidden>
-      <h3>1. O veículo</h3>
-      <p>Dê um nome ao carro e escolha o <b>perfil do modelo</b>. O perfil diz ao app o que o carro informa e como calcular o consumo.</p>
-      <div class="row"><button class="btn btn-primary" type="button" data-welcome-go="vehicle-card">Escolher o veículo</button></div>
+      <h3>1. 车辆</h3>
+      <p>为车辆命名并选择 <b>车型配置档案</b>。配置档案告诉应用车辆提供哪些数据以及如何计算油耗。</p>
+      <div class="row"><button class="btn btn-primary" type="button" data-welcome-go="vehicle-card">选择车辆</button></div>
     </section>
     <section class="welcome-step" hidden>
-      <h3>2. O adaptador ELM327</h3>
-      <p>Com o ELM327 no conector OBD e a ignição ligada, pareie-o no <b>Bluetooth do Android</b> (a senha costuma ser 1234 ou 0000).</p>
-      <p>Depois, libere as permissões em <b>Pronto para viajar</b>; o app acha o adaptador sozinho pelo nome, ou você escolhe na lista.</p>
+      <h3>2. ELM327 适配器</h3>
+      <p>将 ELM327 插入 OBD 接口并打开点火开关，然后在 <b>Android 蓝牙</b> （密码通常是 1234 或 0000）中配对。</p>
+      <p>然后，在 <b>出行就绪</b> 中授予权限；应用会按名称自动查找适配器，也可以从列表中选择。</p>
       <div class="row">
-        <button class="btn btn-primary" type="button" data-welcome-go="readiness">Pronto para viajar</button>
-        <button class="btn" type="button" data-welcome-go="adapter-select">Escolher o adaptador</button>
+        <button class="btn btn-primary" type="button" data-welcome-go="readiness">出行就绪</button>
+        <button class="btn" type="button" data-welcome-go="adapter-select">选择适配器</button>
       </div>
     </section>
     <section class="welcome-step" hidden>
-      <h3>3. Os opcionais</h3>
-      <p><b>Escuta CAN (ESP32):</b> lê do painel do carro o tanque, o hodômetro e as luzes, ao lado do ELM327. Só escuta.</p>
-      <p><b>Painel web:</b> acompanha o carro de longe e guarda o histórico num servidor seu.</p>
-      <p class="muted small">Sem eles, tudo funciona com o ELM327 e os sensores do celular.</p>
+      <h3>3. 可选功能</h3>
+      <p><b>CAN 监听（ESP32）：</b> 与 ELM327 并行，从车辆仪表盘读取油箱、里程表和灯光信息。仅监听。</p>
+      <p><b>网页面板：</b> 远程查看车辆，并将历史记录保存在您自己的服务器上。</p>
+      <p class="muted small">没有这些，依靠 ELM327 和手机传感器也能正常使用。</p>
       <div class="row">
-        <button class="btn" type="button" data-welcome-go="can-card" id="welcome-can">Escuta CAN (ESP32)</button>
-        <button class="btn" type="button" data-welcome-go="remote-card">Painel web</button>
+        <button class="btn" type="button" data-welcome-go="can-card" id="welcome-can">CAN 监听（ESP32）</button>
+        <button class="btn" type="button" data-welcome-go="remote-card">网页面板</button>
       </div>
     </section>
     <section class="welcome-step" hidden>
-      <h3>Pronto para começar a captura</h3>
-      <p>Com o carro ligado, toque em <b>Iniciar</b> no alto da tela. A captura também pode começar sozinha ao conectar a multimídia do carro (Ajustes → Conexões → Dispositivos-gatilho).</p>
-      <p class="muted small">Este roteiro pode ser revisto em Ajustes → Pronto para viajar.</p>
+      <h3>准备开始采集</h3>
+      <p>车辆启动后，点击屏幕顶部的 <b>启动</b> 。连接车载多媒体后，采集也可以自动开始（设置 → 连接 → 触发设备）。</p>
+      <p class="muted small">本向导可在 设置 → 出行就绪 中重新查看。</p>
     </section>
     <div class="dialog-actions">
-      <button id="welcome-skip" class="btn" type="button">Pular</button>
-      <button id="welcome-back" class="btn" type="button">Voltar</button>
-      <button id="welcome-next" class="btn btn-primary" type="button">Próximo</button>
+      <button id="welcome-skip" class="btn" type="button">跳过</button>
+      <button id="welcome-back" class="btn" type="button">返回</button>
+      <button id="welcome-next" class="btn btn-primary" type="button">下一步</button>
     </div>
   </dialog>
   <dialog id="trip-dialog" class="app-dialog" aria-labelledby="trip-dialog-title">
-    <h3 id="trip-dialog-title">Viagem encerrada</h3>
+    <h3 id="trip-dialog-title">行程已结束</h3>
     <div id="trip-dialog-body" class="trip-summary kv small"></div>
-    <label class="check small"><input type="checkbox" id="trip-dialog-auto" checked> Mostrar este resumo ao encerrar</label>
+    <label class="check small"><input type="checkbox" id="trip-dialog-auto" checked> 结束时显示此摘要</label>
     <div class="dialog-actions">
-      <button id="trip-dialog-history" class="btn">Ver no histórico</button>
-      <button id="trip-dialog-close" class="btn btn-primary">Fechar</button>
+      <button id="trip-dialog-history" class="btn">在历史记录中查看</button>
+      <button id="trip-dialog-close" class="btn btn-primary">关闭</button>
     </div>
     <p id="trip-dialog-count" class="muted small dialog-count" aria-live="polite"></p>
     <div class="dialog-bar" aria-hidden="true"></div>
   </dialog>
   <dialog id="can-dialog" class="app-dialog" aria-labelledby="can-dialog-title">
-    <h3 id="can-dialog-title">Escuta CAN (ESP32) não conectou</h3>
-    <p>O módulo de escuta CAN não respondeu desde o início da captura. Confira se ele está ligado e perto do celular.</p>
-    <p class="muted small">Continuando, a captura segue só com o OBD (ELM327) e o app continua tentando o ESP32 em segundo plano.</p>
+    <h3 id="can-dialog-title">CAN 监听（ESP32）未连接</h3>
+    <p>CAN 监听模块从采集开始起一直没有响应。请检查它是否已通电并靠近手机。</p>
+    <p class="muted small">继续后，采集将仅使用 OBD（ELM327）进行，应用会在后台继续尝试连接 ESP32。</p>
     <div class="dialog-actions">
-      <button id="can-dialog-stop" class="btn btn-danger">Encerrar</button>
-      <button id="can-dialog-go" class="btn btn-primary">Continuar só com o OBD</button>
+      <button id="can-dialog-stop" class="btn btn-danger">结束</button>
+      <button id="can-dialog-go" class="btn btn-primary">仅使用 OBD 继续</button>
     </div>
     <p id="can-dialog-count" class="muted small dialog-count" aria-live="polite"></p>
     <div class="dialog-bar" aria-hidden="true"></div>
   </dialog>
   <dialog id="fw-dialog" class="app-dialog" aria-labelledby="fw-dialog-title">
-    <h3 id="fw-dialog-title">Escuta CAN (ESP32)</h3>
+    <h3 id="fw-dialog-title">CAN 监听（ESP32）</h3>
     <p id="fw-dialog-text"></p>
-    <p class="muted small">Com o carro parado e a chave ligada. Leva de 1 a 2 minutos. Se falhar, a versão atual continua.</p>
+    <p class="muted small">车辆停稳且点火开关打开。大约需要 1 到 2 分钟。如果失败，将保留当前版本。</p>
     <div class="dialog-actions">
-      <button id="fw-dialog-later" class="btn" type="button">Depois</button>
-      <button id="fw-dialog-go" class="btn btn-primary" type="button">Atualizar agora</button>
+      <button id="fw-dialog-later" class="btn" type="button">稍后</button>
+      <button id="fw-dialog-go" class="btn btn-primary" type="button">立即更新</button>
     </div>
   </dialog>
   <dialog id="fw-same-dialog" class="app-dialog" aria-labelledby="fw-same-dialog-title">
-    <h3 id="fw-same-dialog-title">Firmware já atualizado</h3>
+    <h3 id="fw-same-dialog-title">固件已是最新</h3>
     <p id="fw-same-dialog-text"></p>
-    <p class="muted small">Com o carro parado e a chave ligada. Leva de 1 a 2 minutos. Se falhar, a versão atual continua.</p>
+    <p class="muted small">车辆停稳且点火开关打开。大约需要 1 到 2 分钟。如果失败，将保留当前版本。</p>
     <div class="dialog-actions">
-      <button id="fw-same-dialog-cancel" class="btn" type="button">Cancelar</button>
-      <button id="fw-same-dialog-go" class="btn btn-primary" type="button">Gravar de novo</button>
+      <button id="fw-same-dialog-cancel" class="btn" type="button">取消</button>
+      <button id="fw-same-dialog-go" class="btn btn-primary" type="button">重新烧录</button>
     </div>
   </dialog>
   <dialog id="senha-dialog" class="app-dialog form" aria-labelledby="senha-dialog-title">
-    <h3 id="senha-dialog-title">Trocar a senha do Bluetooth</h3>
-    <p class="muted small">A senha nova vale para o ESP32 da escuta e fica guardada neste celular. Outro celular vai precisar dela.</p>
-    <label>Senha nova
+    <h3 id="senha-dialog-title">修改蓝牙密码</h3>
+    <p class="muted small">新密码适用于监听的 ESP32，并保存在本手机中。其他手机需要输入该密码。</p>
+    <label>新密码
       <input id="senha-nova" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16">
     </label>
-    <label>Repita a senha nova
+    <label>再次输入新密码
       <input id="senha-repetir" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16">
     </label>
     <p id="senha-dialog-msg" class="small" aria-live="polite"></p>
     <div class="dialog-actions">
-      <button id="senha-dialog-cancelar" class="btn" type="button">Cancelar</button>
-      <button id="senha-dialog-ok" class="btn btn-primary" type="button">Trocar</button>
+      <button id="senha-dialog-cancelar" class="btn" type="button">取消</button>
+      <button id="senha-dialog-ok" class="btn btn-primary" type="button">修改</button>
     </div>
   </dialog>
   <script src="hold.js"></script>

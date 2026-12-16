@@ -82,19 +82,19 @@ class CanListenLink(
         EscutaSenha.problema(nova)?.let { return false to it }
         val s = sessao
         val serial = activeSerial
-        if (s == null || serial == null) return false to "A escuta CAN não está conectada."
+        if (s == null || serial == null) return false to "CAN 监听未连接。"
         val d = CompletableDeferred<Pair<Boolean, String>>()
         trocaResposta = d
-        val linha = s.pedirTroca(nova) ?: return false to "Para trocar, a escuta precisa estar conectada com a senha aceita."
+        val linha = s.pedirTroca(nova) ?: return false to "如需更换密码，监听设备必须已使用当前密码成功连接。"
         try {
             withContext(Dispatchers.IO) { serial.writeEscutaLine(linha) }
         } catch (e: IOException) {
             s.encerrarTroca()
-            return false to "A conexão com a escuta caiu. A senha não foi trocada."
+            return false to "监听连接已断开。密码未更改。"
         }
         // Sem resposta, a troca fica pendente nesta conexão: se o "trocada" chegar depois, a nova ainda é gravada
         return withTimeoutOrNull(TROCA_ESPERA_MS) { d.await() }
-            ?: (false to "O ESP32 não respondeu à troca. Se a escuta deixar de conectar, digite a senha nova em “Senha que o app usa”.")
+            ?: (false to "ESP32 未响应密码更换。如果监听设备无法连接，请在“应用使用的密码”中输入新密码。")
     }
 
     /** Respostas "# senha ...": manda a senha quando pedida, guarda a nova quando trocada, avisa a tela. */
@@ -112,12 +112,12 @@ class CanListenLink(
             EscutaSenha.Resposta.Ok -> ativa = this
             EscutaSenha.Resposta.Errada, is EscutaSenha.Resposta.Espera -> {
                 if (ativa === this) ativa = null
-                trocaResposta?.complete(false to "O ESP32 recusou a senha desta conexão. A senha não foi trocada.")
+                trocaResposta?.complete(false to "ESP32 拒绝了本次连接的密码。密码未更改。")
             }
             EscutaSenha.Resposta.Trocada -> {
                 s.encerrarTroca()?.let { nova -> vehicleId?.let { AppSettings.setEsp32Senha(context, it, nova) } }
                 vehicleId?.let { AppSettings.setEsp32SenhaPadraoVista(context, it, false) }
-                trocaResposta?.complete(true to "Senha do Bluetooth trocada. O app já usa a nova.")
+                trocaResposta?.complete(true to "蓝牙密码已更改。应用已使用新密码。")
             }
             is EscutaSenha.Resposta.Erro -> {
                 s.encerrarTroca()
@@ -191,15 +191,15 @@ class CanListenLink(
     private suspend fun loop(serial: BluetoothSerialManager, names: List<String>) {
         var waitMs = RETRY_MIN_MS
         while (true) {
-            if (!serial.hasConnectPermission()) { onStatus("Sem permissão de Bluetooth"); onLink(LINK_LOST); return }
+            if (!serial.hasConnectPermission()) { onStatus("无蓝牙权限"); onLink(LINK_LOST); return }
             val device = serial.findBondedDevice(names)
-            if (device == null) { onStatus("Adaptador de escuta não pareado"); onLink(LINK_LOST); return }
+            if (device == null) { onStatus("监听适配器未配对"); onLink(LINK_LOST); return }
             val sessaoAqui = EscutaSenha.Sessao(::senhaAtual)
             try {
-                onStatus("Conectando à escuta CAN…")
+                onStatus("正在连接 CAN 监听…")
                 onLink(LINK_CONNECTING)
                 serial.connect(device)
-                onStatus("Escuta CAN conectada")
+                onStatus("CAN 监听已连接")
                 onLink(LINK_CONNECTED)
                 waitMs = RETRY_MIN_MS
                 meter = LinkMeter()
@@ -214,13 +214,13 @@ class CanListenLink(
             } finally {
                 if (ativa === this) ativa = null
                 sessao = null
-                trocaResposta?.complete(false to "A conexão com a escuta caiu. A senha pode não ter sido trocada.")
+                trocaResposta?.complete(false to "监听连接已断开。密码可能尚未更改。")
                 serial.close()
             }
             when (info.senhaEstado) {
                 // Senha recusada: tentar de novo com a mesma só levaria o ESP32 a bloquear; espera a pessoa digitar outra
                 "recusada" -> {
-                    onStatus("Senha do Bluetooth da escuta recusada")
+                    onStatus("监听设备的蓝牙密码被拒绝")
                     val recusada = sessaoAqui.senhaEnviada
                     while (senhaAtual() == recusada) delay(SENHA_CONFERE_MS)
                     waitMs = RETRY_MIN_MS
@@ -228,11 +228,11 @@ class CanListenLink(
                 }
                 "espera" -> {
                     val s = info.senhaEsperaS
-                    onStatus(EscutaSenha.statusTexto(EscutaSenha.Resposta.Espera(s)) ?: "Escuta CAN sem conexão; tentando de novo")
+                    onStatus(EscutaSenha.statusTexto(EscutaSenha.Resposta.Espera(s)) ?: "CAN 监听无连接；正在重试")
                     delay(maxOf(waitMs, (s ?: 60) * 1000L + 1000L))
                     continue
                 }
-                else -> onStatus("Escuta CAN sem conexão; tentando de novo")
+                else -> onStatus("CAN 监听无连接；正在重试")
             }
             delay(waitMs)
             waitMs = (waitMs * 2).coerceAtMost(RETRY_MAX_MS)

@@ -40,7 +40,7 @@ object DiagnosticFiles {
      */
     fun exportAllZip(context: Context): File {
         val files = list(context)
-        if (files.isEmpty()) throw DiagnosticFileException("Nenhuma gravação de diagnóstico")
+        if (files.isEmpty()) throw DiagnosticFileException("没有诊断录制文件")
         val out = File(TripExportFiles.exportDir(context), "diagnostico_${TripExportFiles.stamp()}.zip")
         ZipExport.write(out) { zip -> files.forEach { zip.add(it.name, resolve(context, it.name)) } }
         return out
@@ -51,22 +51,22 @@ object DiagnosticFiles {
      * cache/exports. Lê linha por linha (a gravação pode ter centenas de MB).
      */
     fun exportCandump(context: Context, name: String): File {
-        if (!name.endsWith(".${DiagnosticRecorder.EXTENSION}")) throw DiagnosticFileException("Só as gravações (.jsonl) têm quadros da rede CAN")
+        if (!name.endsWith(".${DiagnosticRecorder.EXTENSION}")) throw DiagnosticFileException("只有录制文件（.jsonl）包含 CAN 网络帧")
         val src = resolve(context, name)
         val out = File(TripExportFiles.exportDir(context), CandumpExport.fileName(name))
         val frames = out.bufferedWriter().use { w -> src.bufferedReader().useLines { CandumpExport.convert(it, w) } }
         if (frames == 0) {
             out.delete()
-            throw DiagnosticFileException("Esta gravação não tem quadros da rede CAN")
+            throw DiagnosticFileException("此录制文件不包含 CAN 网络帧")
         }
         return out
     }
 
     fun delete(context: Context, name: String) {
         if (name == ObdForegroundService.activeDiagnosticFile || name == ConsoleSession.activeFile || name == FirmwareUpdate.activeFile) {
-            throw DiagnosticFileException("Arquivo em gravação: encerre a captura, a escuta ou a atualização do firmware antes de apagar")
+            throw DiagnosticFileException("文件正在录制：删除前请先结束采集、监听或固件更新")
         }
-        if (!resolve(context, name).delete()) throw DiagnosticFileException("Não foi possível apagar $name")
+        if (!resolve(context, name).delete()) throw DiagnosticFileException("无法删除 $name")
     }
 
     /**
@@ -101,11 +101,11 @@ object DiagnosticFiles {
     }
 
     private fun resolve(context: Context, name: String): File {
-        if (!name.matches(DiagnosticRecorder.NAME_REGEX)) throw DiagnosticFileException("Nome inválido: $name")
+        if (!name.matches(DiagnosticRecorder.NAME_REGEX)) throw DiagnosticFileException("文件名无效：$name")
         val dir = ObdForegroundService.diagnosticsDir(context).canonicalFile
         val f = File(dir, name).canonicalFile
-        if (f.parentFile != dir) throw DiagnosticFileException("Nome inválido: $name") // nunca fora da pasta
-        if (!f.isFile) throw DiagnosticFileException("Arquivo não encontrado: $name")
+        if (f.parentFile != dir) throw DiagnosticFileException("文件名无效：$name") // nunca fora da pasta
+        if (!f.isFile) throw DiagnosticFileException("未找到文件：$name")
         return f
     }
 }

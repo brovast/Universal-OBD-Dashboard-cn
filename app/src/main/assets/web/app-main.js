@@ -1,9 +1,9 @@
 'use strict';
 /* Ligações restantes e inicialização (carregado por último). Os arquivos app-*.js compartilham o escopo global e são carregados em ordem (index.html). */
 $('import-profile').addEventListener('click', () => {
-  const res = parse(bridge.importProfile($('profile-json').value), { ok: false, error: 'resposta inválida' });
+  const res = parse(bridge.importProfile($('profile-json').value), { ok: false, error: '响应无效' });
   const out = $('import-result');
-  out.textContent = res.ok ? `Perfil "${res.id}" importado.` : `Erro: ${res.error}`;
+  out.textContent = res.ok ? `配置档案“${res.id}”已导入。` : `错误：${res.error}`;
   out.style.color = res.ok ? 'var(--accent)' : 'var(--red)';
   if (res.ok) loadSettings();
 });
@@ -12,7 +12,7 @@ $('trips').addEventListener('click', async (e) => {
   if (sum) { showTripSummary(sum); return; }
   const del = e.target.closest('[data-delete-trip]');
   if (del) {
-    if (!confirm('Apagar esta viagem, com a telemetria e as falhas registradas nela?')) return;
+    if (!confirm('删除此行程及其记录的遥测数据和故障？')) return;
     const res = await nativeAsync((id) => bridge.deleteTrip(id, Number(del.dataset.deleteTrip))).catch((err) => err.message);
     if (res !== 'ok') alert(res);
     loadHistory();
@@ -29,24 +29,24 @@ $('trips').addEventListener('click', async (e) => {
 $('export-history').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
   btn.disabled = true;
-  btn.textContent = 'Gerando…';
+  btn.textContent = '正在生成…';
   const res = await nativeAsync((id) => bridge.exportAllTrips(id)).catch((err) => err.message);
   btn.disabled = false;
-  btn.textContent = 'Exportar tudo (.zip)';
+  btn.textContent = '导出全部（.zip）';
   if (res !== 'ok') alert(res);
 });
 $('clear-history').addEventListener('click', async () => {
-  if (!confirm('Apagar as viagens, a telemetria e as falhas deste veículo? Isso não pode ser desfeito. Os totais (km, consumo e calibrações) ficam guardados.')) return;
+  if (!confirm('删除此车辆的行程、遥测数据和故障？此操作无法撤销。总计数据（km、油耗和校准）将保留。')) return;
   const res = await nativeAsync((id) => bridge.deleteAllHistory(id)).catch((err) => err.message);
-  $('history-result').textContent = res === 'ok' ? 'Histórico apagado.'
-    : res === 'ok:keep' ? 'Histórico apagado. A viagem em andamento foi mantida.' : res;
+  $('history-result').textContent = res === 'ok' ? '历史记录已删除。'
+    : res === 'ok:keep' ? '历史记录已删除。进行中的行程已保留。' : res;
   loadHistory();
 });
 // Recomeço do zero: os totais guardados das viagens apagadas deixam de contar
 $('clear-kept').addEventListener('click', async () => {
-  if (!confirm('Zerar todos os totais guardados das viagens já apagadas? O hodômetro do app, os parciais do computador de bordo, o consumo estimado dos intervalos e a sugestão da velocidade passam a contar só as viagens gravadas. Para uma parte só, use o Zerar dela. Isso não pode ser desfeito.')) return;
+  if (!confirm('将所有已删除行程的保存总计清零？应用里程表、行车电脑分段、区间估算油耗和车速建议将只计入已录制的行程。如只需清零某一部分，请使用该部分的“清零”。此操作无法撤销。')) return;
   const res = await nativeAsync((id) => bridge.clearKeptHistory(id)).catch((err) => err.message);
-  $('history-result').textContent = res === 'ok' ? 'Totais guardados zerados.' : res;
+  $('history-result').textContent = res === 'ok' ? '保存的总计已清零。' : res;
   loadKept();
 });
 $('notif-fix').addEventListener('click', () => bridge.openNotificationSettings());
@@ -61,7 +61,7 @@ $('can-dialog-go').addEventListener('click', () => $('can-dialog').close());
 // Sem resposta, o aviso fecha sozinho e a captura segue só com o OBD (o app continua tentando o ESP32)
 let canDialogTimer = null;
 function canDialogTick(left) {
-  $('can-dialog-count').textContent = `Continua só com o OBD em ${left} s`;
+  $('can-dialog-count').textContent = `将在 ${left} 秒后仅继续使用 OBD`;
   if (left <= 0) { $('can-dialog').close(); return; }
   canDialogTimer = setTimeout(() => canDialogTick(left - 1), 1000);
 }

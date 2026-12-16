@@ -39,7 +39,7 @@ test('avisos do carro: só o que é novo, um por vez, e respeitando o que a pess
   ]);
   assert.equal(await checkVehicleAlerts(pool), 2);
   const s = await assuntos();
-  assert.ok(s.some((x) => x.startsWith('Falha P0420')));
+  assert.ok(s.some((x) => x.includes('出现故障 P0420')));
   assert.ok(s.some((x) => x.includes('120 °C')));
   assert.equal(await checkVehicleAlerts(pool), 0);
 
@@ -77,22 +77,22 @@ test('avisos do carro: só o que é novo, um por vez, e respeitando o que a pess
     sample(7, { ts: t + 6000, tripId: 4, metrics: { rpm: 900, 'event.type': 4, 'event.g': 3.9, 'event.kmh': 45 }, gps: { lat: -10.1234567, lon: -20.7654321, speedKmh: 0, accuracyM: 5 } }),
   ]);
   assert.equal(await checkVehicleAlerts(pool), 1);
-  const batida = (await pool.query("SELECT subject, body FROM mail_outbox WHERE subject LIKE 'Possível batida%'")).rows;
+  const batida = (await pool.query("SELECT subject, body FROM mail_outbox WHERE subject LIKE '%可能发生碰撞%'")).rows;
   assert.equal(batida.length, 1);
-  assert.match(batida[0].body, /pancada de 3,9 g a 45 km\/h e o carro parou logo depois/);
+  assert.match(batida[0].body, /检测到一次 3,9 g 的冲击（车速 45 km\/h），随后车辆立即停下/);
   assert.doesNotMatch(batida[0].body, /10[.,]12|20[.,]76/, 'sem a posição');
   assert.equal(await checkVehicleAlerts(pool), 0, 'o mesmo impacto não repete');
 
   // Aparelho calado há 8 dias: um aviso por período calado
   await pool.query("UPDATE devices SET last_seen_at = now() - interval '8 days' WHERE id = $1", [dev.id]);
   assert.equal(await checkVehicleAlerts(pool), 1);
-  assert.ok((await assuntos()).some((x) => x.includes('não manda nada há 8 dias')));
+  assert.ok((await assuntos()).some((x) => x.includes('已 8 天未发送任何数据')));
   assert.equal(await checkVehicleAlerts(pool), 0);
 
   // Corpo sem localização e com o rodapé para desligar
   const { rows } = await pool.query("SELECT body FROM mail_outbox WHERE recipient = 'dono@exemplo.test'");
   for (const r of rows) {
-    assert.match(r.body, /Avisos do carro por e-mail/);
+    assert.match(r.body, /车辆邮件提醒/);
     assert.doesNotMatch(r.body, /-?\d+\.\d{4,}/);
   }
 });
@@ -143,8 +143,8 @@ test('áreas e horário: avisos da saída e do horário, só depois de cadastrar
   await send(app, carro.deviceToken, [viagem(3, t, 2, -10.001), viagem(4, t + 2000, 2, -10.002), viagem(5, t + 4000, 2, -10.02)]);
   assert.equal(await checkVehicleAlerts(pool), 1);
   let mails = await caixa();
-  assert.match(mails.at(-1).subject, /^O veículo ".+" saiu da área "Casa"$/);
-  assert.match(mails.at(-1).body, /raio de 0,5 km/);
+  assert.match(mails.at(-1).subject, /^车辆“.+”离开了区域“Casa”$/);
+  assert.match(mails.at(-1).body, /半径 0,5 km/);
   assert.doesNotMatch(mails.at(-1).body, /-10[.,]0|-20[.,]0/, 'sem a posição');
   assert.equal(await checkVehicleAlerts(pool), 0, 'uma vez por viagem');
 
@@ -160,8 +160,8 @@ test('áreas e horário: avisos da saída e do horário, só depois de cadastrar
   await send(app, carro.deviceToken, [viagem(6, t2, 3, -10.001, 2), viagem(7, t2 + 2000, 3, -10.0012, 40)]);
   assert.equal(await checkVehicleAlerts(pool), 1);
   mails = await caixa();
-  assert.match(mails.at(-1).subject, /andou às \d\d:\d\d$/);
-  assert.match(mails.at(-1).body, /das \d\d:\d\d às \d\d:\d\d/);
+  assert.match(mails.at(-1).subject, /在 \d\d:\d\d 有行驶记录$/);
+  assert.match(mails.at(-1).body, /（\d\d:\d\d 至 \d\d:\d\d）/);
   assert.equal(await checkVehicleAlerts(pool), 0);
   assert.equal((await internal(app, 'POST', '/internal/account/alert-quiet', { token: dona, body: { quiet: null } })).statusCode, 200);
   assert.equal((await internal(app, 'GET', '/internal/account', { token: dona })).json().alertQuiet, null);

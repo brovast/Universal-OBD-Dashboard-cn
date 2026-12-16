@@ -25,7 +25,7 @@
     // reversível; primary é só uma pergunta. Sem o atributo, vale danger.
     var tone = TONES[form.dataset.confirmTone] ? form.dataset.confirmTone : 'danger';
     var ok = document.getElementById('confirm-ok');
-    ok.textContent = form.dataset.confirmLabel || 'Confirmar';
+    ok.textContent = form.dataset.confirmLabel || '确认';
     ok.className = 'btn ' + TONES[tone].button;
     document.getElementById('confirm-icon').dataset.tone = tone;
     document.getElementById('confirm-icon-glyph').className = 'fa-solid ' + TONES[tone].icon;

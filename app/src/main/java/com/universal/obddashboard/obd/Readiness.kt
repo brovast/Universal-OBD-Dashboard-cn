@@ -20,20 +20,20 @@ object Readiness {
     }
 
     /** Byte B: bits 0–2 = suportado, bits 4–6 = incompleto (1) para os monitores contínuos. */
-    private val CONTINUOUS = listOf("misfire" to "Falha de ignição", "fuel_system" to "Sistema de combustível", "components" to "Componentes")
+    private val CONTINUOUS = listOf("misfire" to "失火", "fuel_system" to "燃油系统", "components" to "组件")
 
     /** Bytes C (suportado) e D (incompleto), motor a gasolina/etanol. */
     private val SPARK = listOf(
-        "catalyst" to "Catalisador", "heated_catalyst" to "Catalisador aquecido", "evap" to "Sistema evaporativo (cânister)",
-        "secondary_air" to "Ar secundário", "ac_refrigerant" to "Gás do ar-condicionado", "o2_sensor" to "Sonda lambda",
-        "o2_heater" to "Aquecimento da sonda", "egr" to "Recirculação de gases (EGR)",
+        "catalyst" to "催化器", "heated_catalyst" to "加热催化器", "evap" to "蒸发排放系统（碳罐）",
+        "secondary_air" to "二次空气系统", "ac_refrigerant" to "空调制冷剂", "o2_sensor" to "氧传感器",
+        "o2_heater" to "氧传感器加热器", "egr" to "废气再循环（EGR）",
     )
 
     /** Bytes C e D, motor diesel. */
     private val COMPRESSION = listOf(
-        "nmhc_catalyst" to "Catalisador NMHC", "nox_scr" to "NOx/SCR", "reserved2" to "Reservado",
-        "boost" to "Pressão do turbo", "reserved4" to "Reservado", "exhaust_sensor" to "Sensor de gases de escape",
-        "pm_filter" to "Filtro de partículas", "egr_vvt" to "EGR/VVT",
+        "nmhc_catalyst" to "NMHC 催化器", "nox_scr" to "NOx/SCR", "reserved2" to "保留",
+        "boost" to "涡轮增压压力", "reserved4" to "保留", "exhaust_sensor" to "排气传感器",
+        "pm_filter" to "颗粒捕集器", "egr_vvt" to "EGR/VVT",
     )
 
     /** null se algum byte faltar (ECU sem 0101 ou perfil sem as saídas). */

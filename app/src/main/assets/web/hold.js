@@ -15,7 +15,7 @@ window.holdToConfirm = function holdToConfirm(btn, action, opts) {
   const o = opts || {};
   const ms = o.ms || window.HOLD_MS;
   const quick = o.quick || (() => false);
-  const hint = `Segure ${Math.round(ms / 1000)} segundos para confirmar`;
+  const hint = `长按 ${Math.round(ms / 1000)} 秒以确认`;
   let timer = null;
   let startedAt = 0;
 

@@ -44,14 +44,14 @@ function scriptRpm() {
 /** Pode começar um passo? Só com a captura gravando e o carro parado, exceto os passos do passageiro. */
 function scriptReadiness() {
   const s = lastState;
-  if (!s || !s.running) return { ok: false, text: 'Toque em Iniciar (topo do app) e espere conectar. As marcas vão para o arquivo da captura.' };
-  if (!s.diagRecording) return { ok: false, text: 'Esta captura não está gravando o diagnóstico. Marque Gravação de diagnóstico em Ajustes → Diagnóstico, encerre e inicie a captura de novo.' };
+  if (!s || !s.running) return { ok: false, text: '请点击应用顶部的“启动”并等待连接。标记将写入采集文件。' };
+  if (!s.diagRecording) return { ok: false, text: '本次采集未开启诊断记录。请在 设置 → 诊断 中勾选“诊断记录”，结束后重新开始采集。' };
   const v = scriptSpeed();
   const passenger = !!(scriptStep && scriptStep.passenger);
-  if (passenger) return { ok: true, passenger: true, text: 'Passo do passageiro: só ele mexe no celular. O motorista só dirige.' };
-  if (v !== null && v > SCRIPT_MOVING_KMH) return { ok: false, text: 'Carro em movimento: os passos só rodam com o carro parado (exceto os do passageiro).' };
+  if (passenger) return { ok: true, passenger: true, text: '乘客步骤：仅乘客操作手机，驾驶员只需专心驾驶。' };
+  if (v !== null && v > SCRIPT_MOVING_KMH) return { ok: false, text: '车辆行驶中：步骤仅在车辆静止时可运行（乘客步骤除外）。' };
   const esp = s.canStatus ? ` ${s.canStatus}.` : '';
-  return { ok: true, text: `Captura gravando. Pode começar.${esp}` };
+  return { ok: true, text: `采集正在记录，可以开始。${esp}` };
 }
 
 function scriptMark(fields) {
@@ -67,7 +67,7 @@ function scriptRenderList() {
   box.replaceChildren();
   const legend = document.createElement('p');
   legend.className = 'muted small';
-  legend.textContent = '★ = dados que quase todo carro informa (referências, motor, tanque, luzes e ar-condicionado): faça estes primeiro. Os demais variam de carro para carro. Os passos com "(passageiro)" são feitos por quem vai ao lado, com o carro andando. Pule o que o carro não tiver.';
+  legend.textContent = '★ = 几乎所有车辆都会提供的数据（参考值、发动机、油箱、灯光和空调）：请先完成这些步骤。其余步骤因车而异。带有“（乘客）”的步骤由副驾乘客在车辆行驶时完成。车辆没有的项目可跳过。';
   box.appendChild(legend);
   (scriptData.groups || []).forEach((g) => {
     const sec = document.createElement('div');
@@ -90,7 +90,7 @@ function scriptRenderList() {
       t.textContent = (st.priority ? '★ ' : '') + st.title;
       const m = document.createElement('span');
       m.className = 'st-mark';
-      m.textContent = state === 'done' ? '✓ feito' : state === 'skipped' ? 'pulado' : '';
+      m.textContent = state === 'done' ? '✓ 已完成' : state === 'skipped' ? '已跳过' : '';
       b.append(t, m);
       b.addEventListener('click', () => scriptOpenStep(st));
       sec.appendChild(b);
@@ -108,8 +108,8 @@ function scriptRenderReady() {
   if (scriptStep && !scriptRunState) {
     const rpm = scriptRpm();
     let warn = '';
-    if (scriptStep.engine === 'on' && rpm !== null && rpm < 300) warn = 'Este passo pede o motor ligado.';
-    if (scriptStep.engine === 'off' && rpm !== null && rpm > 300) warn = 'Este passo pede o motor desligado, com a ignição ligada.';
+    if (scriptStep.engine === 'on' && rpm !== null && rpm < 300) warn = '此步骤要求发动机启动。';
+    if (scriptStep.engine === 'off' && rpm !== null && rpm > 300) warn = '此步骤要求发动机关闭、点火开关打开。';
     $('script-step-warn').textContent = warn;
     $('script-step-warn').hidden = !warn;
   }
@@ -127,8 +127,8 @@ function scriptPhases(st) {
     return out;
   }
   if (st.phases) return st.phases.map((ph, i) => ({ kind: 'phase', say: ph.say, s: ph.s, n: i + 1 }));
-  if (st.zones) return [{ kind: 'events', say: 'Toque na posição do ponteiro', s: st.max_s, n: 1 }];
-  return [{ kind: 'events', say: 'Toque no botão quando acontecer', s: st.max_s, n: 1 }];
+  if (st.zones) return [{ kind: 'events', say: '当指针指向对应位置时点击', s: st.max_s, n: 1 }];
+  return [{ kind: 'events', say: '当情况发生时点击按钮', s: st.max_s, n: 1 }];
 }
 
 /** Passos com botões que a pessoa toca (eventos ou grupos): terminam com "Finalizar teste". */
@@ -176,12 +176,12 @@ function batRenderLive() {
   if (scriptStep.id === 'bat_crank' && cand.length) batMinPartida = Math.min(batMinPartida == null ? Infinity : batMinPartida, ...cand);
   const box = $('sm-live');
   box.replaceChildren();
-  batLinha(box, 'ESP32 (com o ajuste)', batV(l.esp));
-  batLinha(box, 'ESP32 cru', batV(l.espCru) + (l.fator !== 1 ? ` · ajuste ×${fmt(l.fator, 3)}` : ''));
-  if (scriptStep.id === 'bat_crank') batLinha(box, 'Menor do ESP32 nesta tela (cru)', batV(batMinPartida));
-  batLinha(box, 'Rede do carro', batV(l.rede));
-  batLinha(box, 'OBD (ELM327)', batV(l.obd));
-  batLinha(box, 'Rotação', l.rpm == null ? '—' : `${fmt(l.rpm, 0)} rpm`);
+  batLinha(box, 'ESP32（已修正）', batV(l.esp));
+  batLinha(box, 'ESP32 原始值', batV(l.espCru) + (l.fator !== 1 ? ` · 修正 ×${fmt(l.fator, 3)}` : ''));
+  if (scriptStep.id === 'bat_crank') batLinha(box, '本页期间 ESP32 最低值（原始）', batV(batMinPartida));
+  batLinha(box, '车辆电网', batV(l.rede));
+  batLinha(box, 'OBD（ELM327）', batV(l.obd));
+  batLinha(box, '转速', l.rpm == null ? '—' : `${fmt(l.rpm, 0)} rpm`);
 }
 function batResumo() {
   const box = $('sm-resumo');
@@ -190,9 +190,9 @@ function batResumo() {
   if (!pts.length) { $('sm-aplicar').hidden = true; return; }
   const t = document.createElement('p');
   t.className = 'muted small';
-  t.textContent = 'Pontos de hoje (multímetro ÷ ESP32 cru):';
+  t.textContent = '今日测量点（万用表 ÷ ESP32 原始值）：';
   box.appendChild(t);
-  pts.forEach(({ step, p }) => batLinha(box, step.title.replace(/^Bateria: /, ''), `${fmt(p.multimetro, 2)} V ÷ ${fmt(p.espCru, 2)} V = ×${fmt(p.fator, 3)}`));
+  pts.forEach(({ step, p }) => batLinha(box, step.title.replace(/^(?:Bateria|蓄电池)[:：]\s*/, ''), `${fmt(p.multimetro, 2)} V ÷ ${fmt(p.espCru, 2)} V = ×${fmt(p.fator, 3)}`));
   // Sugestão: a mediana dos pontos fora da partida (na partida, o ESP32 e o multímetro não pegam o mesmo instante)
   const fora = pts.filter(({ step }) => step.id !== 'bat_crank').map(({ p }) => p).sort((a, b) => a.fator - b.fator);
   if (!fora.length) { $('sm-aplicar').hidden = true; return; }
@@ -200,11 +200,11 @@ function batResumo() {
   const variacao = fora[fora.length - 1].fator - fora[0].fator;
   const s = document.createElement('p');
   s.className = 'small';
-  s.textContent = `Sugestão: ×${fmt(med.fator, 3)} (mediana de ${fora.length} ponto${fora.length > 1 ? 's' : ''}).`
-    + (variacao > 0.05 ? ` Atenção: os pontos variam ×${fmt(variacao, 3)} entre si; isso costuma ser perda na fiação ou no terra, não calibração.` : '');
+  s.textContent = `建议：×${fmt(med.fator, 3)}（${fora.length} 个测量点的中位数）。`
+    + (variacao > 0.05 ? ` 注意：各测量点之间相差 ×${fmt(variacao, 3)}；这通常是线路或接地损耗，而非校准问题。` : '');
   box.appendChild(s);
   $('sm-aplicar').hidden = false;
-  $('sm-aplicar').textContent = `Aplicar ×${fmt(med.fator, 3)} como calibração`;
+  $('sm-aplicar').textContent = `应用 ×${fmt(med.fator, 3)} 作为校准`;
   $('sm-aplicar').dataset.fator = String(med.fator);
   $('sm-aplicar').dataset.multimetro = String(med.multimetro);
   $('sm-aplicar').dataset.esp = String(med.espCru);
@@ -213,10 +213,10 @@ function batRegistrar() {
   const ready = scriptReadiness();
   if (!ready.ok) { toast(ready.text, true); return; }
   const multimetro = parseFloat(String($('sm-multimetro').value).replace(',', '.'));
-  if (!Number.isFinite(multimetro) || multimetro < 5 || multimetro > 16) { toast('Digite o valor do multímetro em volts (ex.: 12,6).', true); return; }
+  if (!Number.isFinite(multimetro) || multimetro < 5 || multimetro > 16) { toast('请输入万用表电压值（例如：12,6）。', true); return; }
   const l = batLeituras();
   const espCru = scriptStep.id === 'bat_crank' ? batMinPartida : l.espCru;
-  if (espCru == null) { toast('O ESP32 ainda não mandou a tensão da bateria. Espere a leitura aparecer.', true); return; }
+  if (espCru == null) { toast('ESP32 尚未上报蓄电池电压。请等待读数出现。', true); return; }
   const fator = multimetro / espCru;
   const p = { multimetro, espCru, esp: l.esp, rede: l.rede, obd: l.obd, rpm: l.rpm, fator, em: Date.now() };
   const num = (v, d) => (v == null ? '-' : v.toFixed(d));
@@ -228,7 +228,7 @@ function batRegistrar() {
   scriptProgress[scriptStep.id] = 'done';
   scriptSaveProgress();
   $('sm-multimetro').value = '';
-  toast(`Ponto registrado: ${fmt(multimetro, 2)} V no multímetro, ×${fmt(fator, 3)}.`);
+  toast(`已记录测量点：万用表 ${fmt(multimetro, 2)} V，×${fmt(fator, 3)}。`);
   batResumo();
 }
 
@@ -248,15 +248,15 @@ function scriptOpenStep(st) {
   $('script-run').hidden = false;
   $('script-step-title').textContent = (st.priority ? '★ ' : '') + st.title;
   const total = st.measure ? 0 : scriptPhases(st).reduce((a, p) => a + p.s, 0);
-  const how = st.pattern ? `${st.pattern.on} ${st.pattern.on_s} s → ${st.pattern.off} ${st.pattern.off_s} s, ${st.pattern.repeat} vezes.` : '';
-  const length = st.measure ? 'Sem tempo: digite o multímetro e registre quando o valor estabilizar.'
-    : st.zones ? 'Sem tempo fixo: no fim, toque em Finalizar teste.'
-    : st.events ? `Até ${Math.round(st.max_s / 60)} min; no fim, toque em Finalizar teste.` : `Cerca de ${Math.ceil((total + SCRIPT_PREPARE_S) / 60)} min.`;
+  const how = st.pattern ? `${st.pattern.on} ${st.pattern.on_s} s → ${st.pattern.off} ${st.pattern.off_s} s，重复 ${st.pattern.repeat} 次。` : '';
+  const length = st.measure ? '不限时：待数值稳定后输入万用表读数并记录。'
+    : st.zones ? '不限固定时长：完成后点击“结束测试”。'
+    : st.events ? `最长 ${Math.round(st.max_s / 60)} min；完成后点击“结束测试”。` : `约 ${Math.ceil((total + SCRIPT_PREPARE_S) / 60)} min。`;
   $('script-step-before').textContent = [st.before, how, length].filter(Boolean).join(' ');
   $('script-live').hidden = true;
   $('script-summary').hidden = true;
   $('script-start').hidden = !!st.measure;
-  $('script-start').textContent = 'Iniciar passo';
+  $('script-start').textContent = '开始步骤';
   $('script-stop').hidden = true;
   $('script-skip').hidden = false;
   $('script-back').disabled = false;
@@ -293,16 +293,16 @@ function scriptStart() {
   $('script-start').hidden = true;
   $('script-skip').hidden = true;
   $('script-stop').hidden = false;
-  $('script-stop').textContent = scriptTapStep(st) ? 'Finalizar teste' : 'Parar passo';
+  $('script-stop').textContent = scriptTapStep(st) ? '结束测试' : '停止步骤';
   $('script-stop').className = scriptTapStep(st) ? 'btn btn-primary' : 'btn btn-danger';
   $('script-back').disabled = true;
   $('script-live').hidden = false;
   $('script-live').className = 'script-live';
   $('script-step-warn').hidden = true;
   $('script-event-log').textContent = '';
-  $('script-say').textContent = 'Prepare-se';
+  $('script-say').textContent = '请准备';
   $('script-phase').textContent = st.title;
-  bridge.captureSpeak('Prepare-se. ' + st.title);
+  bridge.captureSpeak('请准备。' + st.title);
   bridge.captureVibrate(80);
   const choices = $('script-choices');
   choices.hidden = !st.choices;
@@ -310,11 +310,11 @@ function scriptStart() {
     scriptButtons(choices, st.choices.options, (opt) => {
       const ph = scriptRunState && scriptRunState.phases[scriptRunState.index];
       scriptMark({ phase: 'choice', label: st.choices.label + (ph ? ' · ' + ph.say : ''), value: opt });
-      toast(`${st.choices.label}: ${opt}`);
+      toast(`${st.choices.label}：${opt}`);
     });
     const label = document.createElement('div');
     label.className = 'label small muted';
-    label.textContent = st.choices.label + ':';
+    label.textContent = st.choices.label + '：';
     choices.prepend(label);
   }
   const events = $('script-events');
@@ -369,7 +369,7 @@ function scriptEnterPhase(i) {
   $('script-say').textContent = ph.say;
   $('script-live').className = 'script-live ' + (ph.kind === 'on' ? 'on' : ph.kind === 'off' ? 'off' : '');
   const total = run.phases.length;
-  $('script-phase').textContent = scriptStep.zones ? 'Toque de novo sempre que o ponteiro mudar de posição.' : scriptStep.pattern ? `${ph.kind === 'on' ? 'Aciona' : 'Solta'} · vez ${ph.n} de ${scriptStep.pattern.repeat}` : `Fase ${i + 1} de ${total}`;
+  $('script-phase').textContent = scriptStep.zones ? '指针每次改变位置时再次点击。' : scriptStep.pattern ? `${ph.kind === 'on' ? '通电' : '断电'} · 第 ${ph.n} 次，共 ${scriptStep.pattern.repeat} 次` : `第 ${i + 1} 阶段，共 ${total} 阶段`;
   if (ph.kind !== 'events') bridge.captureSpeak(ph.say);
   bridge.captureVibrate(ph.kind === 'on' ? 400 : ph.kind === 'off' ? 150 : 250);
 }
@@ -399,8 +399,8 @@ function scriptTick() {
 }
 
 const SCRIPT_RESULTS = {
-  done: 'Passo concluído.', cancelled: 'Passo interrompido.', moving: 'Passo interrompido: o carro andou.',
-  capture_stopped: 'Passo interrompido: a captura parou.',
+  done: '步骤已完成。', cancelled: '步骤已中断。', moving: '步骤已中断：车辆移动了。',
+  capture_stopped: '步骤已中断：采集已停止。',
 };
 
 function scriptFinish(result) {
@@ -411,21 +411,21 @@ function scriptFinish(result) {
   // Eventos terminam quando a pessoa encerra: isso conta como concluído
   const ok = result === 'done' || (result === 'cancelled' && scriptTapStep(scriptStep));
   scriptMark({ phase: 'step_end', result: ok ? 'done' : result });
-  bridge.captureSpeak(ok ? 'Fim do passo.' : SCRIPT_RESULTS[result]);
+  bridge.captureSpeak(ok ? '步骤结束。' : SCRIPT_RESULTS[result]);
   bridge.captureVibrate(ok ? 600 : 300);
   if (ok) { scriptProgress[scriptStep.id] = 'done'; scriptSaveProgress(); }
   $('script-stop').hidden = true;
   $('script-start').hidden = false;
-  $('script-start').textContent = ok ? 'Refazer passo' : 'Tentar de novo';
+  $('script-start').textContent = ok ? '重做步骤' : '重试';
   $('script-skip').hidden = false;
   $('script-back').disabled = false;
-  $('script-say').textContent = ok ? 'Fim do passo' : 'Interrompido';
+  $('script-say').textContent = ok ? '步骤结束' : '已中断';
   $('script-count').textContent = '';
   $('script-phase').textContent = '';
   $('script-live').className = 'script-live';
   $('script-summary').hidden = false;
   const fmtTime = (t) => new Date(t).toLocaleTimeString('pt-BR');
-  $('script-result').textContent = `${ok ? 'Passo concluído.' : SCRIPT_RESULTS[result]} ${fmtTime(run.startedAt)} → ${fmtTime(Date.now())}`;
+  $('script-result').textContent = `${ok ? '步骤已完成。' : SCRIPT_RESULTS[result]} ${fmtTime(run.startedAt)} → ${fmtTime(Date.now())}`;
   $('script-step-after').textContent = scriptStep.after || '';
   $('script-step-after').hidden = !scriptStep.after;
   $('script-note').value = '';
@@ -444,10 +444,10 @@ function scriptRenderReadings() {
   const outputs = Object.fromEntries((meta.outputs || []).map((o) => [o.id, o]));
   // Sinais da escuta CAN e do app não estão nas saídas do perfil: nomes legíveis em vez do id interno
   const EXTRA = {
-    can_rpm: { name: 'Rotação (painel)', unit: 'rpm' }, can_coolant_temp: { name: 'Temperatura do motor (painel)', unit: '°C' },
-    can_voltage: { name: 'Tensão (painel)', unit: 'V', decimals: 1 }, fuel_level_pct: { name: 'Nível do tanque', unit: '%' },
-    odometer_km: { name: 'Hodômetro', unit: 'km' }, rpm: { name: 'Rotação', unit: 'rpm' },
-    coolant_temp: { name: 'Temperatura do motor', unit: '°C' }, battery_volts: { name: 'Tensão (OBD)', unit: 'V', decimals: 1 },
+    can_rpm: { name: '转速（仪表盘）', unit: 'rpm' }, can_coolant_temp: { name: '发动机温度（仪表盘）', unit: '°C' },
+    can_voltage: { name: '电压（仪表盘）', unit: 'V', decimals: 1 }, fuel_level_pct: { name: '油箱液位', unit: '%' },
+    odometer_km: { name: '里程表', unit: 'km' }, rpm: { name: '转速', unit: 'rpm' },
+    coolant_temp: { name: '发动机温度', unit: '°C' }, battery_volts: { name: '电压（OBD）', unit: 'V', decimals: 1 },
   };
   [...new Set(ids)].filter((id) => Number.isFinite(r[id])).forEach((id) => {
     const o = outputs[id] || EXTRA[id] || { name: id, unit: '' };
@@ -460,7 +460,7 @@ function scriptRenderReadings() {
     row.append(name, val);
     box.appendChild(row);
   });
-  if (!box.childElementCount) box.textContent = 'Sem leituras no momento.';
+  if (!box.childElementCount) box.textContent = '当前无读数。';
 }
 
 function scriptNextStep() {
@@ -471,11 +471,11 @@ function scriptNextStep() {
 }
 
 function scriptOpenPanel() {
-  const r = parse(bridge.getCaptureScript(), { ok: false, error: 'resposta inválida' });
-  if (!r.ok) { toast(r.error || 'Roteiro indisponível.', true); return; }
+  const r = parse(bridge.getCaptureScript(), { ok: false, error: '响应无效' });
+  if (!r.ok) { toast(r.error || '采集向导不可用。', true); return; }
   scriptData = r.script;
   scriptLoadProgress();
-  $('script-title').textContent = scriptData.title || 'Roteiro de captura';
+  $('script-title').textContent = scriptData.title || '采集向导';
   $('script-panel').hidden = false;
   window.scriptPanelOpen = true;
   updateDashMode();
@@ -484,7 +484,7 @@ function scriptOpenPanel() {
 
 function scriptClosePanel() {
   if (scriptRunState) {
-    if (!confirm('Interromper o passo em andamento?')) return;
+    if (!confirm('中断正在进行的步骤？')) return;
     scriptFinish('cancelled');
   }
   $('script-panel').hidden = true;
@@ -508,20 +508,20 @@ $('script-next').addEventListener('click', scriptNextStep);
 $('sm-registrar').addEventListener('click', batRegistrar);
 $('sm-aplicar').addEventListener('click', (e) => {
   const d = e.currentTarget.dataset;
-  okOrToast(bridge.applyBatteryFactor(Number(d.fator), Number(d.multimetro), Number(d.esp)), `Calibração aplicada: ×${fmt(Number(d.fator), 3)}. A bateria do ESP32 já aparece corrigida.`);
+  okOrToast(bridge.applyBatteryFactor(Number(d.fator), Number(d.multimetro), Number(d.esp)), `校准已应用：×${fmt(Number(d.fator), 3)}。ESP32 电池读数现已修正。`);
   batRenderLive();
 });
 // Confere antes de começar: a voz fala em português e o celular vibra forte no "liga" e curto no "desliga"
 $('script-test').addEventListener('click', () => {
-  bridge.captureSpeak('Teste de voz. Liga.');
+  bridge.captureSpeak('语音测试。开。');
   bridge.captureVibrate(400);
-  setTimeout(() => { bridge.captureSpeak('Desliga.'); bridge.captureVibrate(150); }, 2000);
-  toast('Você deve ouvir "liga" com vibração forte e, 2 s depois, "desliga" com vibração curta.');
+  setTimeout(() => { bridge.captureSpeak('关。'); bridge.captureVibrate(150); }, 2000);
+  toast('您应听到“开”并伴随强振动，2 s 后听到“关”并伴随短振动。');
 });
 $('script-note-save').addEventListener('click', () => {
   const note = $('script-note').value.trim();
   if (!note) return;
-  if (okOrToast(scriptMark({ phase: 'note', note }), 'Observação gravada no arquivo de diagnóstico.')) $('script-note').value = '';
+  if (okOrToast(scriptMark({ phase: 'note', note }), '备注已写入诊断文件。')) $('script-note').value = '';
 });
 let scriptKeptAt = 0;
 setInterval(() => {

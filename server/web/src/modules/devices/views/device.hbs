@@ -1,38 +1,38 @@
 <div class="page-header device-head">
   <div class="page-header-text">
     <h1 class="page-title"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-car-side"></i></span><span class="text-break">{{device.name}}</span></h1>
-    <p class="page-subtitle">{{#if vehicleYear}}Ano {{vehicleYear}} · {{/if}}Conta: {{device.owner}}{{#if device.appVersion}} · App {{device.appVersion}}{{/if}}</p>
+    <p class="page-subtitle">{{#if vehicleYear}}年份 {{vehicleYear}} · {{/if}}账户：{{device.owner}}{{#if device.appVersion}} · 应用 {{device.appVersion}}{{/if}}</p>
   </div>
   <div class="page-header-actions">
-  <span id="live-status" class="badge text-bg-secondary" role="status">Sem dados</span>
+  <span id="live-status" class="badge text-bg-secondary" role="status">无数据</span>
   <span id="last-update" class="small text-body-secondary"></span>
-  <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{device.id}}"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Painel do veículo</a>
-  <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/ficha" title="Resumo em uma folha para imprimir ou salvar em PDF"><i class="fa-solid fa-print me-1" aria-hidden="true"></i>Ficha para a oficina</a>
+  <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{device.id}}"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>车辆仪表盘</a>
+  <a class="btn btn-outline-secondary btn-sm" href="/dispositivos/{{device.id}}/ficha" title="可打印或保存为 PDF 的单页摘要"><i class="fa-solid fa-print me-1" aria-hidden="true"></i>维修厂车辆档案</a>
   </div>
 </div>
 
 <div id="live-root" data-device-id="{{device.id}}">
   <div id="latest-data" hidden data-sample="{{latestJson}}" data-limits="{{limitsJson}}" data-last-valid="{{lastValidJson}}"></div>
-  <p id="no-data" class="text-body-secondary d-none">Ainda não chegaram dados deste dispositivo.</p>
+  <p id="no-data" class="text-body-secondary d-none">尚未收到此设备的数据。</p>
 
   <div id="dtc-box" class="alert alert-warning d-none" role="alert">
-    <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i><strong>Códigos de falha:</strong> <span id="dtc-list"></span>
+    <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i><strong>故障码：</strong> <span id="dtc-list"></span>
   </div>
 
 
   <ul class="nav nav-tabs device-tabs mb-3" role="tablist" data-tabs>
-    <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-overview" data-bs-toggle="tab" data-bs-target="#pane-overview" data-hash="visao-geral" type="button" role="tab" aria-controls="pane-overview" aria-selected="true"><i class="fa-solid fa-gauge me-1" aria-hidden="true"></i>Visão geral</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-summary" data-bs-toggle="tab" data-bs-target="#pane-summary" data-hash="resumo" type="button" role="tab" aria-controls="pane-summary" aria-selected="false"><i class="fa-solid fa-chart-simple me-1" aria-hidden="true"></i>Resumo</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-history" data-bs-toggle="tab" data-bs-target="#pane-history" data-hash="historico" type="button" role="tab" aria-controls="pane-history" aria-selected="false"><i class="fa-solid fa-chart-line me-1" aria-hidden="true"></i>Histórico</button></li>
-    {{#if locationAllowed}}<li class="nav-item" role="presentation"><button class="nav-link" id="tab-route" data-bs-toggle="tab" data-bs-target="#pane-route" data-hash="percurso" type="button" role="tab" aria-controls="pane-route" aria-selected="false"><i class="fa-solid fa-route me-1" aria-hidden="true"></i>Percurso</button></li>{{/if}}
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-trips" data-bs-toggle="tab" data-bs-target="#pane-trips" data-hash="viagens" type="button" role="tab" aria-controls="pane-trips" aria-selected="false"><i class="fa-solid fa-road me-1" aria-hidden="true"></i>Viagens</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-fuel" data-bs-toggle="tab" data-bs-target="#pane-fuel" data-hash="abastecimentos" type="button" role="tab" aria-controls="pane-fuel" aria-selected="false"><i class="fa-solid fa-gas-pump me-1" aria-hidden="true"></i>Abastecimentos</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-reports" data-bs-toggle="tab" data-bs-target="#pane-reports" data-hash="relatorios" type="button" role="tab" aria-controls="pane-reports" aria-selected="false"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>Relatórios</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-maint" data-bs-toggle="tab" data-bs-target="#pane-maint" data-hash="manutencao" type="button" role="tab" aria-controls="pane-maint" aria-selected="false"><i class="fa-solid fa-wrench me-1" aria-hidden="true"></i>Manutenção{{#if maintenance.due}} <span class="badge text-bg-danger">{{maintenance.due}}</span>{{else if maintenance.soon}} <span class="badge text-bg-warning">{{maintenance.soon}}</span>{{/if}}</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-health" data-bs-toggle="tab" data-bs-target="#pane-health" data-hash="saude" type="button" role="tab" aria-controls="pane-health" aria-selected="false"><i class="fa-solid fa-heart-pulse me-1" aria-hidden="true"></i>Saúde</button></li>
-    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-faults" data-bs-toggle="tab" data-bs-target="#pane-faults" data-hash="falhas" type="button" role="tab" aria-controls="pane-faults" aria-selected="false"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Falhas{{#if faultsActive}} <span class="badge text-bg-danger">{{faultsActive}}</span>{{/if}}</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-overview" data-bs-toggle="tab" data-bs-target="#pane-overview" data-hash="visao-geral" type="button" role="tab" aria-controls="pane-overview" aria-selected="true"><i class="fa-solid fa-gauge me-1" aria-hidden="true"></i>概览</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-summary" data-bs-toggle="tab" data-bs-target="#pane-summary" data-hash="resumo" type="button" role="tab" aria-controls="pane-summary" aria-selected="false"><i class="fa-solid fa-chart-simple me-1" aria-hidden="true"></i>总览</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-history" data-bs-toggle="tab" data-bs-target="#pane-history" data-hash="historico" type="button" role="tab" aria-controls="pane-history" aria-selected="false"><i class="fa-solid fa-chart-line me-1" aria-hidden="true"></i>历史记录</button></li>
+    {{#if locationAllowed}}<li class="nav-item" role="presentation"><button class="nav-link" id="tab-route" data-bs-toggle="tab" data-bs-target="#pane-route" data-hash="percurso" type="button" role="tab" aria-controls="pane-route" aria-selected="false"><i class="fa-solid fa-route me-1" aria-hidden="true"></i>轨迹</button></li>{{/if}}
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-trips" data-bs-toggle="tab" data-bs-target="#pane-trips" data-hash="viagens" type="button" role="tab" aria-controls="pane-trips" aria-selected="false"><i class="fa-solid fa-road me-1" aria-hidden="true"></i>行程</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-fuel" data-bs-toggle="tab" data-bs-target="#pane-fuel" data-hash="abastecimentos" type="button" role="tab" aria-controls="pane-fuel" aria-selected="false"><i class="fa-solid fa-gas-pump me-1" aria-hidden="true"></i>加油记录</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-reports" data-bs-toggle="tab" data-bs-target="#pane-reports" data-hash="relatorios" type="button" role="tab" aria-controls="pane-reports" aria-selected="false"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>报告</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-maint" data-bs-toggle="tab" data-bs-target="#pane-maint" data-hash="manutencao" type="button" role="tab" aria-controls="pane-maint" aria-selected="false"><i class="fa-solid fa-wrench me-1" aria-hidden="true"></i>保养{{#if maintenance.due}} <span class="badge text-bg-danger">{{maintenance.due}}</span>{{else if maintenance.soon}} <span class="badge text-bg-warning">{{maintenance.soon}}</span>{{/if}}</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-health" data-bs-toggle="tab" data-bs-target="#pane-health" data-hash="saude" type="button" role="tab" aria-controls="pane-health" aria-selected="false"><i class="fa-solid fa-heart-pulse me-1" aria-hidden="true"></i>健康</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="tab-faults" data-bs-toggle="tab" data-bs-target="#pane-faults" data-hash="falhas" type="button" role="tab" aria-controls="pane-faults" aria-selected="false"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>故障{{#if faultsActive}} <span class="badge text-bg-danger">{{faultsActive}}</span>{{/if}}</button></li>
     <li class="nav-item dropdown" role="presentation" data-tabs-mais hidden>
-      <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span data-tabs-mais-rotulo>Mais</span></button>
+      <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span data-tabs-mais-rotulo>更多</span></button>
       <ul class="dropdown-menu dropdown-menu-end" data-tabs-menu></ul>
     </li>
   </ul>
@@ -43,83 +43,83 @@
 
   <section class="stat-panel pc-panel mb-3" id="pc-panel" aria-labelledby="pc-title" hidden>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-      <h2 class="stat-group-title mb-0 me-auto" id="pc-title">Computador de bordo</h2>
-      <span class="pc-eco" id="pc-eco" data-band=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.4 2C20.2 4.8 20.6 10.4 16.6 13.3C14.3 15 10.7 15.2 7.8 16.2C5.4 17 3.5 19.4 2.4 22.6C2.7 18.6 4.6 15.8 7.9 14.4C10.9 13.3 14 13.5 15.9 11.8C18.2 9.7 18.4 5.9 16.6 3.1Z"/><path d="M17.4 2C13.6 3.3 10 3.4 7.6 5.5C6.1 6.8 4.9 8.6 4.4 10.6C5.5 9 7 7.8 8.7 7C11.4 5.7 14.5 5.4 16.6 3.1Z"/><path d="M15.2 7.4C14 10 11.7 10.9 9.3 12C6.9 13.1 5 14.9 3.8 17.6C5.5 15.9 7.4 14.8 9.8 13.9C12.6 12.8 14.8 10.6 15.2 7.4Z"/></svg><span id="pc-eco-text">sem leitura</span></span>
+      <h2 class="stat-group-title mb-0 me-auto" id="pc-title">行车电脑</h2>
+      <span class="pc-eco" id="pc-eco" data-band=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.4 2C20.2 4.8 20.6 10.4 16.6 13.3C14.3 15 10.7 15.2 7.8 16.2C5.4 17 3.5 19.4 2.4 22.6C2.7 18.6 4.6 15.8 7.9 14.4C10.9 13.3 14 13.5 15.9 11.8C18.2 9.7 18.4 5.9 16.6 3.1Z"/><path d="M17.4 2C13.6 3.3 10 3.4 7.6 5.5C6.1 6.8 4.9 8.6 4.4 10.6C5.5 9 7 7.8 8.7 7C11.4 5.7 14.5 5.4 16.6 3.1Z"/><path d="M15.2 7.4C14 10 11.7 10.9 9.3 12C6.9 13.1 5 14.9 3.8 17.6C5.5 15.9 7.4 14.8 9.8 13.9C12.6 12.8 14.8 10.6 15.2 7.4Z"/></svg><span id="pc-eco-text">无读数</span></span>
     </div>
     <div class="row g-3">
       <div class="col-12 col-md-4">
         <div class="pc-now"><span class="pc-big" id="pc-now">—</span> <small id="pc-now-unit">km/l</small></div>
         <div class="small text-body-secondary" id="pc-now-sub">—</div>
         <div class="pc-range mt-3">
-          <div><span class="small text-body-secondary">Até a reserva</span><b id="pc-reserve">—</b></div>
-          <div><span class="small text-body-secondary">Até vazio</span><b id="pc-empty">—</b></div>
+          <div><span class="small text-body-secondary">到备用油量</span><b id="pc-reserve">—</b></div>
+          <div><span class="small text-body-secondary">到燃油耗尽</span><b id="pc-empty">—</b></div>
         </div>
         <div class="small text-body-secondary mt-1" id="pc-range-basis"></div>
       </div>
       <div class="col-12 col-md-8">
         <div class="pc-legs">
-          <div class="pc-leg"><span class="small text-body-secondary">Viagem</span><b id="pc-trip">—</b><small id="pc-trip-sub">—</small></div>
-          <div class="pc-leg"><span class="small text-body-secondary">Desde o abastecimento</span><b id="pc-fuel">—</b><small id="pc-fuel-sub">—</small></div>
-          <div class="pc-leg"><span class="small text-body-secondary">Parcial A</span><b id="pc-a">—</b><small id="pc-a-sub">—</small></div>
-          <div class="pc-leg"><span class="small text-body-secondary">Últimas viagens</span><b id="pc-recent">—</b><small id="pc-recent-sub">—</small></div>
+          <div class="pc-leg"><span class="small text-body-secondary">行程</span><b id="pc-trip">—</b><small id="pc-trip-sub">—</small></div>
+          <div class="pc-leg"><span class="small text-body-secondary">自上次加油以来</span><b id="pc-fuel">—</b><small id="pc-fuel-sub">—</small></div>
+          <div class="pc-leg"><span class="small text-body-secondary">分段 A</span><b id="pc-a">—</b><small id="pc-a-sub">—</small></div>
+          <div class="pc-leg"><span class="small text-body-secondary">最近行程</span><b id="pc-recent">—</b><small id="pc-recent-sub">—</small></div>
         </div>
         <div class="pc-stats small text-body-secondary mt-2" id="pc-stats"></div>
       </div>
     </div>
-    <p class="small text-body-secondary mb-0 mt-2">Consumo estimado pelo app (motor, calibrado com os abastecimentos). Médias só com dados suficientes.</p>
+    <p class="small text-body-secondary mb-0 mt-2">油耗由应用估算（发动机模型，经加油记录校准）。仅在数据充足时计算平均值。</p>
   </section>
 
   <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-3" id="groups"></div>
 
   <div id="gps-box" class="d-none mb-3">
-    <button type="button" class="btn btn-outline-secondary btn-sm" id="gps-toggle" aria-expanded="false"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>Ver localização</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" id="gps-toggle" aria-expanded="false"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>查看位置</button>
     <span id="gps-text" class="small text-body-secondary ms-2" hidden></span>
   </div>
   {{#unless locationAllowed}}
-  <p class="small text-body-secondary"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>{{#if (eq user.role "mechanic")}}A localização do veículo não é compartilhada com a oficina.{{else}}A localização de outras contas só fica disponível no modo suporte, registrado na auditoria.{{/if}}</p>
+  <p class="small text-body-secondary"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>{{#if (eq user.role "mechanic")}}车辆位置不会与维修厂共享。{{else}}其他账户的位置仅在支持模式下可用，并记录审计日志。{{/if}}</p>
   {{/unless}}
 
   {{#if canShare}}
   <section class="stat-panel mb-3" id="oficina" aria-labelledby="oficina-title">
-    <h2 class="h6 mb-1" id="oficina-title"><i class="fa-solid fa-screwdriver-wrench me-1" aria-hidden="true"></i>Acesso da oficina</h2>
-    <p class="small text-body-secondary mb-3">Gere um link para o mecânico ver este veículo sem cadastro: painel ao vivo, falhas, saúde, histórico e manutenção. Só leitura, <b>sem a localização</b>, e vence sozinho. Para uma oficina de confiança, com login próprio, crie um usuário Mecânico em <a href="/admin">Usuários</a>.</p>
+    <h2 class="h6 mb-1" id="oficina-title"><i class="fa-solid fa-screwdriver-wrench me-1" aria-hidden="true"></i>维修厂访问</h2>
+    <p class="small text-body-secondary mb-3">生成链接，让技师无需注册即可查看此车辆：实时仪表盘、故障、健康、历史记录和保养。只读、<b>不含位置</b>，到期自动失效。如需可信维修厂使用独立登录，请在 <a href="/admin">用户</a> 中创建“维修技师”用户。</p>
     <form method="post" action="/dispositivos/{{device.id}}/oficina" class="row g-2 align-items-end mb-3">
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div class="col-sm-5">
-        <label class="form-label small fw-semibold" for="oficina-nome">Oficina (opcional)</label>
-        <input class="form-control form-control-sm" id="oficina-nome" name="label" maxlength="60" placeholder="ex.: Oficina do bairro">
+        <label class="form-label small fw-semibold" for="oficina-nome">维修厂（可选）</label>
+        <input class="form-control form-control-sm" id="oficina-nome" name="label" maxlength="60" placeholder="例如：街角维修厂">
       </div>
       <div class="col-sm-4">
-        <label class="form-label small fw-semibold" for="oficina-dias">Vale por</label>
+        <label class="form-label small fw-semibold" for="oficina-dias">有效期</label>
         <select class="form-select form-select-sm" id="oficina-dias" name="days">
-          <option value="1">1 dia</option>
-          <option value="3">3 dias</option>
-          <option value="7" selected>7 dias</option>
-          <option value="15">15 dias</option>
-          <option value="30">30 dias</option>
+          <option value="1">1 天</option>
+          <option value="3">3 天</option>
+          <option value="7" selected>7 天</option>
+          <option value="15">15 天</option>
+          <option value="30">30 天</option>
         </select>
       </div>
       <div class="col-sm-3">
-        <button class="btn btn-primary btn-sm w-100" type="submit"><i class="fa-solid fa-link me-1" aria-hidden="true"></i>Gerar link</button>
+        <button class="btn btn-primary btn-sm w-100" type="submit"><i class="fa-solid fa-link me-1" aria-hidden="true"></i>生成链接</button>
       </div>
     </form>
     {{#if shares.length}}
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-        <thead class="table-dark"><tr><th scope="col">Oficina</th><th scope="col">Criado</th><th scope="col">Vence</th><th scope="col">Aberto</th><th scope="col">Situação</th><th scope="col" class="text-center">Ação</th></tr></thead>
+        <thead class="table-dark"><tr><th scope="col">维修厂</th><th scope="col">创建时间</th><th scope="col">到期时间</th><th scope="col">打开次数</th><th scope="col">状态</th><th scope="col" class="text-center">操作</th></tr></thead>
         <tbody>
           {{#each shares}}
           <tr>
-            <td data-label="Oficina">{{#if label}}{{label}}{{else}}—{{/if}}</td>
-            <td data-label="Criado">{{date createdAt}}</td>
-            <td data-label="Vence">{{date expiresAt}}</td>
-            <td data-label="Aberto">{{#if uses}}{{uses}}× · {{date lastUsedAt}}{{else}}ainda não{{/if}}</td>
-            <td data-label="Situação">{{#if active}}<span class="badge text-bg-success">Ativo</span>{{else if revokedAt}}<span class="badge text-bg-secondary">Cancelado</span>{{else}}<span class="badge text-bg-secondary">Vencido</span>{{/if}}</td>
+            <td data-label="维修厂">{{#if label}}{{label}}{{else}}—{{/if}}</td>
+            <td data-label="创建时间">{{date createdAt}}</td>
+            <td data-label="到期时间">{{date expiresAt}}</td>
+            <td data-label="打开次数">{{#if uses}}{{uses}}× · {{date lastUsedAt}}{{else}}尚未打开{{/if}}</td>
+            <td data-label="状态">{{#if active}}<span class="badge text-bg-success">有效</span>{{else if revokedAt}}<span class="badge text-bg-secondary">已取消</span>{{else}}<span class="badge text-bg-secondary">已过期</span>{{/if}}</td>
             <td class="table-actions text-center">
               {{#if active}}
-              <form method="post" action="/dispositivos/{{../device.id}}/oficina/{{id}}/cancelar" class="d-inline" data-confirm="Cancelar este link? Quem estiver com ele aberto perde o acesso na hora." data-confirm-label="Cancelar link" data-confirm-tone="danger">
+              <form method="post" action="/dispositivos/{{../device.id}}/oficina/{{id}}/cancelar" class="d-inline" data-confirm="取消此链接？当前使用该链接的用户将立即失去访问权限。" data-confirm-label="取消链接" data-confirm-tone="danger">
                 <input type="hidden" name="_csrf" value="{{../csrf}}">
-                <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-link-slash me-1" aria-hidden="true"></i>Cancelar</button>
+                <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-link-slash me-1" aria-hidden="true"></i>取消</button>
               </form>
               {{/if}}
             </td>
@@ -136,12 +136,12 @@
   <div class="tab-pane fade" id="pane-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0">
   <section class="stat-panel mb-3" aria-labelledby="history-title">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-      <h2 class="h6 mb-0 me-auto" id="history-title">Histórico</h2>
-      <label class="visually-hidden" for="chart-metric">Sinal</label>
+      <h2 class="h6 mb-0 me-auto" id="history-title">历史记录</h2>
+      <label class="visually-hidden" for="chart-metric">信号</label>
       <select id="chart-metric" class="form-select form-select-sm w-auto"></select>
-      <label class="visually-hidden" for="chart-compare">Comparar com</label>
-      <select id="chart-compare" class="form-select form-select-sm w-auto"><option value="">Comparar com…</option></select>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Período" id="chart-range">
+      <label class="visually-hidden" for="chart-compare">对比</label>
+      <select id="chart-compare" class="form-select form-select-sm w-auto"><option value="">对比…</option></select>
+      <div class="btn-group btn-group-sm" role="group" aria-label="时段" id="chart-range">
         <button type="button" class="btn btn-outline-secondary" data-minutes="5">5 min</button>
         <button type="button" class="btn btn-outline-secondary active" data-minutes="15">15 min</button>
         <button type="button" class="btn btn-outline-secondary" data-minutes="60">1 h</button>
@@ -150,7 +150,7 @@
         <button type="button" class="btn btn-outline-secondary" data-minutes="10080">7 d</button>
       </div>
     </div>
-    <div class="chart-box"><canvas id="history-chart" aria-label="Gráfico do sinal escolhido" role="img"></canvas></div>
+    <div class="chart-box"><canvas id="history-chart" aria-label="所选信号的图表" role="img"></canvas></div>
   </section>
   </div>
 
@@ -158,13 +158,13 @@
   <div class="tab-pane fade" id="pane-route" role="tabpanel" aria-labelledby="tab-route" tabindex="0">
   <section class="stat-panel mb-3" id="route-card" data-device-id="{{device.id}}" data-has-map="{{hasMap}}" data-map-file="{{mapFile}}" data-map-version="{{mapVersion}}" aria-labelledby="route-title">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-      <h2 class="h6 mb-0 me-auto" id="route-title">Percurso <span class="small fw-normal text-body-secondary" id="route-summary"></span></h2>
-      <span class="route-live" id="route-live" data-state="live" role="status" hidden><span class="route-live-dot" aria-hidden="true"></span><span id="route-live-text">Ao vivo</span></span>
-      <button type="button" class="btn btn-sm btn-outline-primary" id="route-snap" aria-pressed="true" title="Encaixar o traço nas ruas do mapa" hidden><i class="fa-solid fa-road me-1" aria-hidden="true"></i>Ajustar às ruas</button>
-      <button type="button" class="btn btn-sm btn-outline-primary" id="route-follow" aria-pressed="true" hidden><i class="fa-solid fa-location-crosshairs me-1" aria-hidden="true"></i>Seguir</button>
-      <label class="visually-hidden" for="route-trip">Viagem</label>
-      <select id="route-trip" class="form-select form-select-sm w-auto"><option value="">Todas as viagens do período</option></select>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Período do percurso" id="route-range">
+      <h2 class="h6 mb-0 me-auto" id="route-title">轨迹 <span class="small fw-normal text-body-secondary" id="route-summary"></span></h2>
+      <span class="route-live" id="route-live" data-state="live" role="status" hidden><span class="route-live-dot" aria-hidden="true"></span><span id="route-live-text">实时</span></span>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="route-snap" aria-pressed="true" title="将轨迹贴合到地图街道" hidden><i class="fa-solid fa-road me-1" aria-hidden="true"></i>贴合街道</button>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="route-follow" aria-pressed="true" hidden><i class="fa-solid fa-location-crosshairs me-1" aria-hidden="true"></i>跟随</button>
+      <label class="visually-hidden" for="route-trip">行程</label>
+      <select id="route-trip" class="form-select form-select-sm w-auto"><option value="">所选时段的全部行程</option></select>
+      <div class="btn-group btn-group-sm" role="group" aria-label="轨迹时段" id="route-range">
         <button type="button" class="btn btn-outline-secondary" data-minutes="60">1 h</button>
         <button type="button" class="btn btn-outline-secondary active" data-minutes="1440">24 h</button>
         <button type="button" class="btn btn-outline-secondary" data-minutes="10080">7 d</button>
@@ -174,14 +174,14 @@
     <div class="skeleton route-skeleton" id="route-loading" aria-hidden="true"></div>
     <div class="route-map" id="route-map" hidden></div>
     <p class="route-legend small text-body-secondary mt-2 mb-0">
-      <span class="route-dot route-slow"></span>até 30 km/h <span class="route-dot route-mid"></span>até 60 <span class="route-dot route-fast"></span>até 90 <span class="route-dot route-top"></span>acima de 90
+      <span class="route-dot route-slow"></span>≤ 30 km/h <span class="route-dot route-mid"></span>≤ 60 <span class="route-dot route-fast"></span>≤ 90 <span class="route-dot route-top"></span>> 90
     </p>
     <div class="route-profile mt-3" id="route-profile" hidden>
       <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-        <h3 class="h6 mb-0 me-auto">Ao longo do trajeto</h3>
-        <span class="small text-body-secondary" id="route-cursor" aria-live="polite">Passe o mouse ou toque no gráfico ou no mapa</span>
+        <h3 class="h6 mb-0 me-auto">沿途数据</h3>
+        <span class="small text-body-secondary" id="route-cursor" aria-live="polite">将鼠标悬停或点击图表/地图</span>
       </div>
-      <div class="route-chart-box"><canvas id="route-chart" role="img" aria-label="Velocidade e rotação ao longo do trajeto"></canvas></div>
+      <div class="route-chart-box"><canvas id="route-chart" role="img" aria-label="沿途车速与转速"></canvas></div>
     </div>
   </section>
   </div>
@@ -189,43 +189,43 @@
 
   <div class="tab-pane fade" id="pane-trips" role="tabpanel" aria-labelledby="tab-trips" tabindex="0">
   <section class="stat-panel mb-3" aria-labelledby="trips-title">
-    <h2 class="h6 mb-3" id="trips-title"><i class="fa-solid fa-road me-1" aria-hidden="true"></i>Viagens</h2>
+    <h2 class="h6 mb-3" id="trips-title"><i class="fa-solid fa-road me-1" aria-hidden="true"></i>行程</h2>
     {{#if trips.length}}
-    <p class="small text-body-secondary mb-2">Montadas a partir das leituras enviadas pelo app ({{tripsTotal}} no total). Distância e combustível são estimados pela velocidade e pelo consumo instantâneo. As leituras completas ficam 90 dias; depois disso a viagem continua aqui com o resumo e o percurso simplificado (marcada como <span class="badge text-bg-secondary">Resumo</span>), sem simulação nem exportação.</p>
+    <p class="small text-body-secondary mb-2">根据应用发送的读数生成（共 {{tripsTotal}} 次）。距离和燃油按车速与瞬时油耗估算。完整读数保留 90 天；之后行程仍保留摘要和简化轨迹（标记为 <span class="badge text-bg-secondary">摘要</span>），但不支持模拟和导出。</p>
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
         <thead class="table-dark">
-          <tr><th scope="col">Início</th><th scope="col" class="text-end">Duração</th><th scope="col" class="text-end">Distância</th><th scope="col" class="text-end">Combustível</th><th scope="col" class="text-end">Custo</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">Vel. média</th><th scope="col" class="text-end">Vel. máx.</th><th scope="col" class="text-end">Temp. máx.</th><th scope="col" class="text-center">Ação</th></tr>
+          <tr><th scope="col">开始</th><th scope="col" class="text-end">时长</th><th scope="col" class="text-end">距离</th><th scope="col" class="text-end">燃油</th><th scope="col" class="text-end">费用</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">平均车速</th><th scope="col" class="text-end">最高车速</th><th scope="col" class="text-end">最高温度</th><th scope="col" class="text-center">操作</th></tr>
         </thead>
         <tbody>
           {{#each trips}}
-          <tr><td data-label="Início"><span><a href="/dispositivos/{{@root.device.id}}/viagens/{{id}}">{{date start}}</a>{{#if stored}} <span class="badge text-bg-secondary">Resumo</span>{{/if}}</span></td><td data-label="Duração" class="text-end">{{minutes}} min</td><td data-label="Distância" class="text-end">{{num km 1}} km</td><td data-label="Combustível" class="text-end">{{num liters 2}} L</td><td data-label="Custo" class="text-end">{{#if cost}}{{brl cost}}{{else}}—{{/if}}</td><td data-label="km/l" class="text-end">{{num kmPerL 1}}</td><td data-label="Vel. média" class="text-end">{{#if avgSpeed}}{{num avgSpeed 0}} km/h{{else}}—{{/if}}</td><td data-label="Vel. máx." class="text-end">{{num maxSpeed 0}} km/h</td><td data-label="Temp. máx." class="text-end">{{num maxCoolant 0}} °C</td><td data-label="Ação" class="table-actions text-center"><a class="btn btn-outline-primary btn-sm" href="/dispositivos/{{@root.device.id}}/viagens/{{id}}" title="Abrir a viagem" aria-label="Abrir a viagem: resumo, mapa, falhas e arquivos"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a> {{#if @root.locationAllowed}}<button class="btn btn-outline-primary btn-sm" type="button" data-show-trip="{{id}}" title="Ver no mapa" aria-label="Ver a viagem no mapa"><i class="fa-solid fa-route" aria-hidden="true"></i></button> {{/if}}{{#unless stored}}<a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{@root.device.id}}&amp;viagem={{id}}" title="Simular no painel" aria-label="Simular a viagem no painel"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></a>{{/unless}}</td></tr>
+          <tr><td data-label="开始"><span><a href="/dispositivos/{{@root.device.id}}/viagens/{{id}}">{{date start}}</a>{{#if stored}} <span class="badge text-bg-secondary">摘要</span>{{/if}}</span></td><td data-label="时长" class="text-end">{{minutes}} min</td><td data-label="距离" class="text-end">{{num km 1}} km</td><td data-label="燃油" class="text-end">{{num liters 2}} L</td><td data-label="费用" class="text-end">{{#if cost}}{{brl cost}}{{else}}—{{/if}}</td><td data-label="km/l" class="text-end">{{num kmPerL 1}}</td><td data-label="平均车速" class="text-end">{{#if avgSpeed}}{{num avgSpeed 0}} km/h{{else}}—{{/if}}</td><td data-label="最高车速" class="text-end">{{num maxSpeed 0}} km/h</td><td data-label="最高温度" class="text-end">{{num maxCoolant 0}} °C</td><td data-label="操作" class="table-actions text-center"><a class="btn btn-outline-primary btn-sm" href="/dispositivos/{{@root.device.id}}/viagens/{{id}}" title="打开行程" aria-label="打开行程：摘要、地图、故障和文件"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a> {{#if @root.locationAllowed}}<button class="btn btn-outline-primary btn-sm" type="button" data-show-trip="{{id}}" title="在地图上查看" aria-label="在地图上查看行程"><i class="fa-solid fa-route" aria-hidden="true"></i></button> {{/if}}{{#unless stored}}<a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{@root.device.id}}&amp;viagem={{id}}" title="在仪表盘中模拟" aria-label="在仪表盘中模拟行程"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></a>{{/unless}}</td></tr>
           {{/each}}
         </tbody>
       </table>
     </div>
-    {{> pagination pager=tripsPager label="Páginas de viagens"}}
+    {{> pagination pager=tripsPager label="行程分页"}}
     {{else}}
-    {{> emptyState icon="fa-road" title="Nenhuma viagem ainda" text="Elas aparecem quando o app grava uma captura com a telemetria remota ligada."}}
+    {{> emptyState icon="fa-road" title="尚无行程" text="应用在开启远程遥测并录制采集后，行程会显示在这里。"}}
     {{/if}}
   </section>
   {{#if performance}}
   <section class="stat-panel mb-3" id="desempenho" aria-labelledby="performance-title">
-    <h2 class="h6 mb-2" id="performance-title"><i class="fa-solid fa-stopwatch me-1" aria-hidden="true"></i>Desempenho</h2>
+    <h2 class="h6 mb-2" id="performance-title"><i class="fa-solid fa-stopwatch me-1" aria-hidden="true"></i>表现</h2>
     {{#if performance.any}}
-    <p class="small text-body-secondary">Arrancadas, retomadas e a frenagem de 100 a 0 km/h medidas sozinhas pelo app, em todas as viagens. Só valem corridas limpas (sem falha de leitura, sem troca de fonte da velocidade e em lugar quase plano). Na frenagem, a melhor é a de menor distância.</p>
+    <p class="small text-body-secondary">由应用在全部行程中自动测量的起步、中途加速和 100 至 0 km/h 刹车。仅计入干净的成绩（无读数失败、未切换车速来源且路面基本平坦）。刹车距离越短越好。</p>
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-        <thead class="table-dark"><tr><th scope="col">Faixa</th><th scope="col" class="text-end">Melhor</th><th scope="col" class="text-end">Último</th><th scope="col" class="text-end">Medições</th></tr></thead>
+        <thead class="table-dark"><tr><th scope="col">区间</th><th scope="col" class="text-end">最佳</th><th scope="col" class="text-end">最近</th><th scope="col" class="text-end">测量次数</th></tr></thead>
         <tbody data-nums>
           {{#each performance.rows}}
-          <tr><td data-label="Faixa">{{label}}</td><td data-label="Melhor" class="text-end">{{#if best}}{{num best.s 1}} s{{#if best.m}} · {{num best.m 0}} m{{/if}} <a class="small" href="/dispositivos/{{@root.device.id}}/viagens/{{best.tripId}}">{{best.date}}</a>{{else}}—{{/if}}</td><td data-label="Último" class="text-end">{{#if last}}{{num last.s 1}} s{{#if last.m}} · {{num last.m 0}} m{{/if}} <a class="small" href="/dispositivos/{{@root.device.id}}/viagens/{{last.tripId}}">{{last.date}}</a>{{else}}—{{/if}}</td><td data-label="Medições" class="text-end">{{count}}</td></tr>
+          <tr><td data-label="区间">{{label}}</td><td data-label="最佳" class="text-end">{{#if best}}{{num best.s 1}} s{{#if best.m}} · {{num best.m 0}} m{{/if}} <a class="small" href="/dispositivos/{{@root.device.id}}/viagens/{{best.tripId}}">{{best.date}}</a>{{else}}—{{/if}}</td><td data-label="最近" class="text-end">{{#if last}}{{num last.s 1}} s{{#if last.m}} · {{num last.m 0}} m{{/if}} <a class="small" href="/dispositivos/{{@root.device.id}}/viagens/{{last.tripId}}">{{last.date}}</a>{{else}}—{{/if}}</td><td data-label="测量次数" class="text-end">{{count}}</td></tr>
           {{/each}}
         </tbody>
       </table>
     </div>
     {{else}}
-    {{> emptyState icon="fa-stopwatch" title="Nenhuma corrida medida" text="O app mede sozinho 0 a 100 km/h, retomadas e a frenagem de 100 a 0 km/h durante a captura. Acelere e freie forte só onde for seguro e permitido."}}
+    {{> emptyState icon="fa-stopwatch" title="尚无测量成绩" text="应用会在采集期间自动测量 0 至 100 km/h、中途加速和 100 至 0 km/h 刹车。请仅在安全且允许的地点急加速和急刹车。"}}
     {{/if}}
   </section>
   {{/if}}
@@ -242,49 +242,49 @@
   <div class="row g-3 mb-3">
     <div class="col-12 col-lg-6 d-flex">
       <section class="stat-panel stat-panel-fill w-100" aria-labelledby="summary-tank-title">
-        <h2 class="h6 mb-1 d-flex align-items-center gap-2" id="summary-tank-title"><i class="fa-solid fa-gas-pump" aria-hidden="true"></i>Tanque atual{{#if resumo.current}} <span class="badge text-bg-{{resumo.current.tone}}">{{resumo.current.fuel}}</span>{{/if}}</h2>
+        <h2 class="h6 mb-1 d-flex align-items-center gap-2" id="summary-tank-title"><i class="fa-solid fa-gas-pump" aria-hidden="true"></i>当前油箱{{#if resumo.current}} <span class="badge text-bg-{{resumo.current.tone}}">{{resumo.current.fuel}}</span>{{/if}}</h2>
         {{#if resumo.current}}
         <p class="small text-body-secondary mb-2">{{resumo.current.since}}</p>
         <div class="row row-cols-2 g-2 mb-2">
-          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Rodados</span>{{> telemetryValue v=resumo.current.km}}<span class="small text-body-secondary">{{resumo.current.kmSub}}</span></div></div>
-          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Consumo até agora</span>{{> telemetryValue v=resumo.current.kmPerL}}<span class="small text-body-secondary">{{resumo.current.liters}}</span></div></div>
-          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Gasto até agora</span>{{> telemetryValue v=resumo.current.cost}}<span class="small text-body-secondary">{{resumo.current.price}}</span></div></div>
-          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Tanque inteiro daria</span>{{> telemetryValue v=resumo.current.fullTank}}<span class="small text-body-secondary">{{resumo.current.fullTankSub}}</span></div></div>
+          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">已行驶</span>{{> telemetryValue v=resumo.current.km}}<span class="small text-body-secondary">{{resumo.current.kmSub}}</span></div></div>
+          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">当前油耗</span>{{> telemetryValue v=resumo.current.kmPerL}}<span class="small text-body-secondary">{{resumo.current.liters}}</span></div></div>
+          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">当前花费</span>{{> telemetryValue v=resumo.current.cost}}<span class="small text-body-secondary">{{resumo.current.price}}</span></div></div>
+          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">整箱预计续航</span>{{> telemetryValue v=resumo.current.fullTank}}<span class="small text-body-secondary">{{resumo.current.fullTankSub}}</span></div></div>
         </div>
         {{#if resumo.current.compare}}<p class="small mb-2">{{resumo.current.compare}}</p>{{/if}}
-        <p class="small text-body-secondary mb-0 stat-panel-foot">Litros estimados pelo app (motor, calibrado com os abastecimentos). O número fechado sai ao completar o tanque de novo.</p>
+        <p class="small text-body-secondary mb-0 stat-panel-foot">升数由应用估算（发动机模型，经加油记录校准）。再次加满油箱后可得到准确值。</p>
         {{else}}
-        {{> emptyState icon="fa-gas-pump" title="Nenhum abastecimento ainda" text="Registre um abastecimento na aba Abastecer do app para acompanhar o tanque."}}
+        {{> emptyState icon="fa-gas-pump" title="尚无加油记录" text="请在应用的“加油”标签页记录一次加油，以跟踪油箱情况。"}}
         {{/if}}
       </section>
     </div>
     <div class="col-12 col-lg-6 d-flex">
       <section class="stat-panel stat-panel-fill w-100" aria-labelledby="summary-fuel-title" id="summary-fuel" data-resumo="{{resumo.data}}">
-        <h2 class="h6 mb-3" id="summary-fuel-title"><i class="fa-solid fa-scale-balanced me-1" aria-hidden="true"></i>Gasolina × etanol</h2>
+        <h2 class="h6 mb-3" id="summary-fuel-title"><i class="fa-solid fa-scale-balanced me-1" aria-hidden="true"></i>汽油 × 乙醇燃料</h2>
         <div class="row row-cols-2 g-2 mb-2">
-          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Gasolina</span>{{> telemetryValue v=resumo.gasoline.kmPerL}}<span class="small text-body-secondary">{{resumo.gasoline.sub}}</span></div></div>
-          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Etanol</span>{{> telemetryValue v=resumo.ethanol.kmPerL}}<span class="small text-body-secondary">{{resumo.ethanol.sub}}</span></div></div>
+          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">汽油</span>{{> telemetryValue v=resumo.gasoline.kmPerL}}<span class="small text-body-secondary">{{resumo.gasoline.sub}}</span></div></div>
+          <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">乙醇燃料</span>{{> telemetryValue v=resumo.ethanol.kmPerL}}<span class="small text-body-secondary">{{resumo.ethanol.sub}}</span></div></div>
         </div>
         <p class="small mb-2">{{resumo.verdict}}</p>
         <div class="row g-2 mb-2">
-          <div class="col-6"><label class="form-label small mb-1" for="summary-price-g">Gasolina no posto (R$/L)</label><input class="form-control form-control-sm" id="summary-price-g" type="number" min="0" step="0.01" inputmode="decimal"></div>
-          <div class="col-6"><label class="form-label small mb-1" for="summary-price-e">Etanol no posto (R$/L)</label><input class="form-control form-control-sm" id="summary-price-e" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          <div class="col-6"><label class="form-label small mb-1" for="summary-price-g">加油站汽油价（R$/L）</label><input class="form-control form-control-sm" id="summary-price-g" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          <div class="col-6"><label class="form-label small mb-1" for="summary-price-e">加油站乙醇燃料价（R$/L）</label><input class="form-control form-control-sm" id="summary-price-e" type="number" min="0" step="0.01" inputmode="decimal"></div>
         </div>
         <p class="small mb-2" id="summary-price-result" aria-live="polite"></p>
-        <p class="small text-body-secondary mb-0 stat-panel-foot">Consumo medido entre tanques cheios, separado pelo combustível do tanque (metade ou mais da bomba de etanol conta como etanol). Sem tanque fechado de um deles, entra o tanque atual como estimativa.</p>
+        <p class="small text-body-secondary mb-0 stat-panel-foot">实测完整油箱间油耗，按油箱燃料区分（乙醇加注量达到一半及以上计为乙醇燃料）。若某种燃料没有完整油箱数据，则以当前油箱作为估算。</p>
       </section>
     </div>
   </div>
   <div class="row g-3 mb-3">
     <div class="col-12 col-lg-6 d-flex">
       <section class="stat-panel stat-panel-fill w-100" aria-labelledby="summary-usage-title">
-        <h2 class="h6 mb-3" id="summary-usage-title"><i class="fa-solid fa-road me-1" aria-hidden="true"></i>Uso</h2>
+        <h2 class="h6 mb-3" id="summary-usage-title"><i class="fa-solid fa-road me-1" aria-hidden="true"></i>使用情况</h2>
         <div class="table-responsive stat-panel-grow">
           <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-            <thead class="table-dark"><tr><th scope="col">Período</th><th scope="col">Resumo</th></tr></thead>
+            <thead class="table-dark"><tr><th scope="col">时段</th><th scope="col">摘要</th></tr></thead>
             <tbody data-nums>
               {{#each resumo.usage}}
-              <tr><td data-label="Período" class="no-num">{{label}}</td><td data-label="Resumo"><div>{{#each parts}}<span class="me-3 d-inline-block">{{this}}</span>{{/each}}{{#if note}}<div class="small text-body-secondary no-num">{{note}}</div>{{/if}}</div></td></tr>
+              <tr><td data-label="时段" class="no-num">{{label}}</td><td data-label="摘要"><div>{{#each parts}}<span class="me-3 d-inline-block">{{this}}</span>{{/each}}{{#if note}}<div class="small text-body-secondary no-num">{{note}}</div>{{/if}}</div></td></tr>
               {{/each}}
             </tbody>
           </table>
@@ -293,47 +293,47 @@
     </div>
     <div class="col-12 col-lg-6 d-flex">
       <section class="stat-panel stat-panel-fill w-100" aria-labelledby="summary-chart-title">
-        <h2 class="h6 mb-1" id="summary-chart-title"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>Consumo de cada tanque</h2>
-        <p class="small text-body-secondary mb-3">km/l de cada tanque cheio, pelo combustível do tanque: gasolina em verde, etanol em amarelo.</p>
+        <h2 class="h6 mb-1" id="summary-chart-title"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>各箱油耗</h2>
+        <p class="small text-body-secondary mb-3">每个完整油箱的 km/l，按油箱燃料着色：汽油为绿色，乙醇燃料为黄色。</p>
         {{#if resumo.hasChart}}
-        <div class="report-chart"><canvas id="summary-chart" role="img" aria-label="Gráfico de km/l de cada tanque, por combustível"></canvas></div>
+        <div class="report-chart"><canvas id="summary-chart" role="img" aria-label="各箱 km/l 图表（按燃料）"></canvas></div>
         {{else}}
-        {{> emptyState icon="fa-chart-column" title="Ainda sem tanques fechados" text="Aparece a partir de dois tanques cheios com hodômetro."}}
+        {{> emptyState icon="fa-chart-column" title="尚无完整油箱数据" text="需要两次带里程表读数的加满记录后才会显示。"}}
         {{/if}}
       </section>
     </div>
   </div>
   {{else}}
-  {{> emptyState icon="fa-chart-simple" title="Resumo indisponível" text="Não foi possível montar o resumo agora. Tente de novo em instantes."}}
+  {{> emptyState icon="fa-chart-simple" title="摘要不可用" text="暂时无法生成摘要，请稍后重试。"}}
   {{/if}}
   </div>
 
   <div class="tab-pane fade" id="pane-reports" role="tabpanel" aria-labelledby="tab-reports" tabindex="0">
   <section class="stat-panel mb-3" aria-labelledby="report-chart-title">
-    <h2 class="h6 mb-1" id="report-chart-title"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>Consumo por tanque</h2>
-    <p class="small text-body-secondary mb-3">km/l real de cada tanque, entre dois abastecimentos de tanque cheio{{#if report.chart.avg}} · média {{num report.chart.avg 1}} km/l{{/if}}.</p>
+    <h2 class="h6 mb-1" id="report-chart-title"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>各箱油耗</h2>
+    <p class="small text-body-secondary mb-3">两次加满之间的每个油箱实际 km/l{{#if report.chart.avg}} · 平均 {{num report.chart.avg 1}} km/l{{/if}}。</p>
     {{#if report.hasChart}}
-    <div class="report-chart"><canvas id="report-chart" data-report="{{reportJson}}" role="img" aria-label="Gráfico de km/l por tanque"></canvas></div>
+    <div class="report-chart"><canvas id="report-chart" data-report="{{reportJson}}" role="img" aria-label="各箱 km/l 图表"></canvas></div>
     {{else}}
-    {{> emptyState icon="fa-chart-column" title="Ainda sem tanques fechados" text="O gráfico aparece a partir de dois abastecimentos de tanque cheio com hodômetro."}}
+    {{> emptyState icon="fa-chart-column" title="尚无完整油箱数据" text="需要两次带里程表读数的加满记录后才会显示图表。"}}
     {{/if}}
   </section>
   <section class="stat-panel mb-3" aria-labelledby="report-month-title">
-    <h2 class="h6 mb-1" id="report-month-title"><i class="fa-solid fa-calendar-days me-1" aria-hidden="true"></i>Resumo por mês</h2>
-    <p class="small text-body-secondary mb-3">km de todos os dias enviados pelo app (o resumo diário fica guardado mesmo depois da limpeza das amostras); viagens contadas entre as mais recentes; litros e gasto dos abastecimentos; km/l dos tanques fechados no mês.</p>
+    <h2 class="h6 mb-1" id="report-month-title"><i class="fa-solid fa-calendar-days me-1" aria-hidden="true"></i>按月摘要</h2>
+    <p class="small text-body-secondary mb-3">应用发送的全部日期里程（样本清理后每日摘要仍会保留）；行程仅统计最近的记录；加油升数与花费；当月完整油箱的 km/l。</p>
     {{#if report.monthly.length}}
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-        <thead class="table-dark"><tr><th scope="col">Mês</th><th scope="col" class="text-end">Viagens</th><th scope="col" class="text-end">km</th><th scope="col" class="text-end">Litros</th><th scope="col" class="text-end">Gasto</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">R$/km</th></tr></thead>
+        <thead class="table-dark"><tr><th scope="col">月份</th><th scope="col" class="text-end">行程</th><th scope="col" class="text-end">km</th><th scope="col" class="text-end">升数</th><th scope="col" class="text-end">花费</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">R$/km</th></tr></thead>
         <tbody>
           {{#each report.monthly}}
-          <tr><td data-label="Mês">{{label}}</td><td data-label="Viagens" class="text-end">{{#if (eq trips null)}}—{{else}}{{trips}}{{/if}}</td><td data-label="km" class="text-end">{{num km 0}}</td><td data-label="Litros" class="text-end">{{num liters 1}}</td><td data-label="Gasto" class="text-end">{{brl cost}}</td><td data-label="km/l" class="text-end">{{#if kmPerL}}{{num kmPerL 1}}{{else}}—{{/if}}</td><td data-label="R$/km" class="text-end">{{#if costPerKm}}{{brl costPerKm}}{{else}}—{{/if}}</td></tr>
+          <tr><td data-label="月份">{{label}}</td><td data-label="行程" class="text-end">{{#if (eq trips null)}}—{{else}}{{trips}}{{/if}}</td><td data-label="km" class="text-end">{{num km 0}}</td><td data-label="升数" class="text-end">{{num liters 1}}</td><td data-label="花费" class="text-end">{{brl cost}}</td><td data-label="km/l" class="text-end">{{#if kmPerL}}{{num kmPerL 1}}{{else}}—{{/if}}</td><td data-label="R$/km" class="text-end">{{#if costPerKm}}{{brl costPerKm}}{{else}}—{{/if}}</td></tr>
           {{/each}}
         </tbody>
       </table>
     </div>
     {{else}}
-    {{> emptyState icon="fa-calendar-days" title="Nada para resumir ainda" text="O resumo aparece com as primeiras viagens e abastecimentos."}}
+    {{> emptyState icon="fa-calendar-days" title="暂无可汇总数据" text="有首批行程和加油记录后即可显示摘要。"}}
     {{/if}}
   </section>
   </div>
@@ -341,13 +341,13 @@
   <div class="tab-pane fade" id="pane-maint" role="tabpanel" aria-labelledby="tab-maint" tabindex="0">
   {{#if maintenance.items.length}}
   <section class="stat-panel mb-3" aria-labelledby="maint-title">
-    <h2 class="h6 mb-1" id="maint-title"><i class="fa-solid fa-wrench me-1" aria-hidden="true"></i>Manutenção</h2>
-    <p class="small text-body-secondary mb-3">Espelho da aba Manutenção do app (é lá que se registra e edita). A situação usa o hodômetro mais recente{{#if maintenance.odometerKm}}: {{num maintenance.odometerKm 0}} km{{/if}}.</p>
+    <h2 class="h6 mb-1" id="maint-title"><i class="fa-solid fa-wrench me-1" aria-hidden="true"></i>保养</h2>
+    <p class="small text-body-secondary mb-3">应用“保养”标签页的镜像（登记和编辑在应用中进行）。状态基于最新里程表读数{{#if maintenance.odometerKm}}：{{num maintenance.odometerKm 0}} km{{/if}}。</p>
     <dl class="row row-cols-2 row-cols-md-4 g-2 mb-0 maint-stats">
-      <div class="col"><dt class="small text-body-secondary">Vencidos</dt><dd class="h5 mb-0 font-telemetry {{#if maintenance.due}}text-danger{{/if}}">{{maintenance.due}}</dd></div>
-      <div class="col"><dt class="small text-body-secondary">Perto de vencer</dt><dd class="h5 mb-0 font-telemetry">{{maintenance.soon}}</dd></div>
-      <div class="col"><dt class="small text-body-secondary">Itens</dt><dd class="h5 mb-0 font-telemetry">{{maintenance.items.length}}</dd></div>
-      <div class="col"><dt class="small text-body-secondary">Gasto registrado</dt><dd class="h5 mb-0 font-telemetry">{{brl maintenance.totalCost}}</dd></div>
+      <div class="col"><dt class="small text-body-secondary">已逾期</dt><dd class="h5 mb-0 font-telemetry {{#if maintenance.due}}text-danger{{/if}}">{{maintenance.due}}</dd></div>
+      <div class="col"><dt class="small text-body-secondary">即将到期</dt><dd class="h5 mb-0 font-telemetry">{{maintenance.soon}}</dd></div>
+      <div class="col"><dt class="small text-body-secondary">项目</dt><dd class="h5 mb-0 font-telemetry">{{maintenance.items.length}}</dd></div>
+      <div class="col"><dt class="small text-body-secondary">已记录花费</dt><dd class="h5 mb-0 font-telemetry">{{brl maintenance.totalCost}}</dd></div>
     </dl>
   </section>
   <div class="row row-cols-1 row-cols-lg-2 g-3 mb-3">
@@ -362,34 +362,34 @@
         {{#if oil}}
         <div class="maint-oil mb-2">
           <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 small">
-            <span class="fw-semibold">Vida do óleo</span>
-            {{#if oil.hasLife}}<span class="h5 mb-0 font-telemetry">{{num oil.lifePct 0}}<small> %</small></span>{{else}}<span class="text-body-secondary">sem dados do motor nas viagens (conta pelo hodômetro)</span>{{/if}}
+            <span class="fw-semibold">机油寿命</span>
+            {{#if oil.hasLife}}<span class="h5 mb-0 font-telemetry">{{num oil.lifePct 0}}<small> %</small></span>{{else}}<span class="text-body-secondary">行程中无发动机数据（按里程表计算）</span>{{/if}}
           </div>
           {{#if oil.hasLife}}
-          <div class="progress maint-oil-bar mt-1" role="progressbar" aria-label="Vida do óleo" aria-valuenow="{{oil.pct}}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress maint-oil-bar mt-1" role="progressbar" aria-label="机油寿命" aria-valuenow="{{oil.pct}}" aria-valuemin="0" aria-valuemax="100">
             <div class="progress-bar bg-{{oil.barTone}}" data-oil-pct="{{oil.pct}}"></div>
           </div>
-          <p class="small mb-0 mt-1"><span class="font-telemetry">{{num oil.usedKm 0}}</span> km de uso em <span class="font-telemetry">{{num oil.realKm 0}}</span> km rodados · {{oil.factorLabel}} <span class="font-telemetry">{{num oil.factor 1}}×</span></p>
+          <p class="small mb-0 mt-1">使用 <span class="font-telemetry">{{num oil.usedKm 0}}</span> km / 行驶 <span class="font-telemetry">{{num oil.realKm 0}}</span> km · {{oil.factorLabel}} <span class="font-telemetry">{{num oil.factor 1}}×</span></p>
           {{/if}}
-          {{#if oil.intervalKm}}<p class="small text-body-secondary mb-0">Intervalo: <span class="font-telemetry">{{num oil.intervalKm 0}}</span> km{{#if oil.intervalMonths}} ou <span class="font-telemetry">{{oil.intervalMonths}}</span> meses{{/if}} (o menor entre o manual e a base do óleo).</p>{{/if}}
+          {{#if oil.intervalKm}}<p class="small text-body-secondary mb-0">间隔：<span class="font-telemetry">{{num oil.intervalKm 0}}</span> km{{#if oil.intervalMonths}} 或 <span class="font-telemetry">{{oil.intervalMonths}}</span> 个月{{/if}}（取手册与机油基准中较小者）。</p>{{/if}}
           {{#if oil.hasOil}}
-          <p class="small fw-semibold mt-2 mb-0">Óleo colocado</p>
+          <p class="small fw-semibold mt-2 mb-0">所加机油</p>
           <dl class="d-flex flex-wrap column-gap-4 row-gap-1 small mt-1 mb-0 maint-oil-info">
-            <div><dt class="text-body-secondary fw-normal">Viscosidade</dt><dd class="mb-0">{{#if oil.viscosity}}{{oil.viscosity}}{{else}}—{{/if}}</dd></div>
-            <div><dt class="text-body-secondary fw-normal">Base</dt><dd class="mb-0">{{#if oil.base}}{{oil.base}}{{else}}—{{/if}}</dd></div>
-            <div><dt class="text-body-secondary fw-normal">Classificação API</dt><dd class="mb-0">{{#if oil.api}}{{oil.api}}{{else}}—{{/if}}</dd></div>
+            <div><dt class="text-body-secondary fw-normal">粘度</dt><dd class="mb-0">{{#if oil.viscosity}}{{oil.viscosity}}{{else}}—{{/if}}</dd></div>
+            <div><dt class="text-body-secondary fw-normal">基础油</dt><dd class="mb-0">{{#if oil.base}}{{oil.base}}{{else}}—{{/if}}</dd></div>
+            <div><dt class="text-body-secondary fw-normal">API 等级</dt><dd class="mb-0">{{#if oil.api}}{{oil.api}}{{else}}—{{/if}}</dd></div>
           </dl>
           {{/if}}
-          {{#unless oil.specOk}}<div class="alert alert-warning small py-1 px-2 mt-2 mb-0" role="status"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Óleo colocado fora do manual. {{oil.specText}}</div>{{/unless}}
+          {{#unless oil.specOk}}<div class="alert alert-warning small py-1 px-2 mt-2 mb-0" role="status"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>所加机油不符合手册要求。{{oil.specText}}</div>{{/unless}}
         </div>
         {{/if}}
-        <p class="small text-body-secondary mb-1">{{#if last}}Última vez: {{last}}{{else}}Nunca registrado{{/if}}{{#if spent}} · gasto {{brl spent}}{{/if}}</p>
+        <p class="small text-body-secondary mb-1">{{#if last}}上次：{{last}}{{else}}从未记录{{/if}}{{#if spent}} · 花费 {{brl spent}}{{/if}}</p>
         {{#if notes}}<p class="small text-body-secondary mb-1">{{notes}}</p>{{/if}}
         {{#if history.length}}
         <details class="small">
-          <summary>Histórico ({{history.length}})</summary>
+          <summary>历史记录（{{history.length}}）</summary>
           <ul class="list-unstyled mb-0 mt-1">
-            {{#each history}}<li>{{dateText}} · {{#if odometerKm}}{{num odometerKm 0}} km{{else}}sem km{{/if}}{{#if cost}} · {{brl cost}}{{/if}}</li>{{/each}}
+            {{#each history}}<li>{{dateText}} · {{#if odometerKm}}{{num odometerKm 0}} km{{else}}无里程{{/if}}{{#if cost}} · {{brl cost}}{{/if}}</li>{{/each}}
           </ul>
         </details>
         {{/if}}
@@ -399,16 +399,16 @@
   </div>
   {{else}}
   <section class="stat-panel mb-3">
-    {{> emptyState icon="fa-wrench" title="Nenhuma manutenção enviada" text="Os itens da aba Manutenção do app aparecem aqui depois do próximo envio ao painel (app 0.9.40 ou mais novo)."}}
+    {{> emptyState icon="fa-wrench" title="尚未发送保养数据" text="应用下次向面板发送数据后，其“保养”标签页中的项目会显示在这里（应用 0.9.40 或更高版本）。"}}
   </section>
   {{/if}}
   {{#if maintenance.documents.length}}
   <section class="stat-panel mb-3" aria-labelledby="docs-title">
-    <h2 class="h6 mb-1" id="docs-title"><i class="fa-solid fa-id-card me-1" aria-hidden="true"></i>Documentos</h2>
-    <p class="small text-body-secondary mb-3">Licenciamento, IPVA, seguro e CNH anotados no app (Manutenção → Documentos). Vencem só pela data; o app avisa 30 dias antes. Não aparecem para o mecânico nem na ficha da oficina.</p>
+    <h2 class="h6 mb-1" id="docs-title"><i class="fa-solid fa-id-card me-1" aria-hidden="true"></i>文档</h2>
+    <p class="small text-body-secondary mb-3">在应用中记录的牌照税、IPVA、保险和 CNH 驾驶证（保养 → 文档）。仅按日期到期；应用会提前 30 天提醒。不会向技师或维修厂档案显示。</p>
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover align-middle mb-0">
-        <thead class="table-dark"><tr><th scope="col">Documento</th><th scope="col">Situação</th><th scope="col">Vencimento</th><th scope="col">Última renovação</th><th scope="col" class="text-end">Gasto</th></tr></thead>
+        <thead class="table-dark"><tr><th scope="col">文档</th><th scope="col">状态</th><th scope="col">到期日</th><th scope="col">上次续期</th><th scope="col" class="text-end">花费</th></tr></thead>
         <tbody>
           {{#each maintenance.documents}}<tr><td>{{name}}{{#if notes}}<div class="small text-body-secondary">{{notes}}</div>{{/if}}</td><td><span class="badge health-badge health-{{tone}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i> {{label}}</span></td><td>{{when}}</td><td>{{#if renewed}}{{renewed}}{{else}}—{{/if}}</td><td class="text-end">{{#if spent}}{{brl spent}}{{else}}—{{/if}}</td></tr>{{/each}}
         </tbody>
@@ -421,8 +421,8 @@
   <div class="tab-pane fade" id="pane-health" role="tabpanel" aria-labelledby="tab-health" tabindex="0">
   {{#if health.state}}
   <section class="stat-panel mb-3" aria-labelledby="app-health-title">
-    <h2 class="h6 mb-1 d-flex flex-wrap align-items-center gap-2" id="app-health-title"><span><i class="fa-solid fa-stethoscope me-1" aria-hidden="true"></i>Pré-diagnóstico do app</span> <span class="badge health-badge health-{{health.state.tone}}"><i class="fa-solid {{health.state.icon}}" aria-hidden="true"></i> {{health.state.label}}</span></h2>
-    <p class="small text-body-secondary mb-2">Checagens feitas por viagem no celular e decididas aqui com as mesmas regras do app: um sinal só vira aviso depois de se repetir em 3 das últimas 5 viagens, comparado também com o normal deste carro (as viagens de antes delas). Última viagem recebida em {{date health.state.lastAt}}. Detalhes no app, em Manutenção → Saúde do carro.</p>
+    <h2 class="h6 mb-1 d-flex flex-wrap align-items-center gap-2" id="app-health-title"><span><i class="fa-solid fa-stethoscope me-1" aria-hidden="true"></i>应用预诊断</span> <span class="badge health-badge health-{{health.state.tone}}"><i class="fa-solid {{health.state.icon}}" aria-hidden="true"></i> {{health.state.label}}</span></h2>
+    <p class="small text-body-secondary mb-2">在手机上按行程进行的检查，并使用与应用相同的规则在此判定：信号需在最近 5 次行程中出现 3 次才会发出提示，同时与本车正常值（此前行程）比较。最近收到的行程时间：{{date health.state.lastAt}}。详情请见应用的 保养 → 车辆健康。</p>
     <ul class="list-unstyled health-findings mb-0">
       {{#each health.state.subsystems}}
       <li class="health-finding"><span class="badge health-badge health-{{tone}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i> {{label}}</span> <strong>{{name}}</strong>
@@ -436,43 +436,43 @@
   {{/if}}
   {{#if appHealth.length}}
   <section class="stat-panel mb-3" aria-labelledby="app-health-title">
-    <h2 class="h6 mb-1" id="app-health-title"><i class="fa-solid fa-stethoscope me-1" aria-hidden="true"></i>Pré-diagnóstico do app</h2>
-    <p class="small text-body-secondary mb-2">Checagens feitas por viagem no celular (aquecimento, ventoinha, carga do alternador, vácuo em marcha lenta, oscilação da rotação). Um sinal só vira aviso depois de se repetir em 3 das últimas 5 viagens. Detalhes no app, em Manutenção → Saúde do carro.</p>
+    <h2 class="h6 mb-1" id="app-health-title"><i class="fa-solid fa-stethoscope me-1" aria-hidden="true"></i>应用预诊断</h2>
+    <p class="small text-body-secondary mb-2">在手机上按行程进行的检查（暖机、风扇、发电机充电、怠速真空度、转速波动）。信号需在最近 5 次行程中出现 3 次才会发出提示。详情请见应用的 保养 → 车辆健康。</p>
     <ul class="list-unstyled health-findings mb-0">
       {{#each appHealth}}
-      <li class="health-finding"><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Normal{{/if}}{{#if (eq level "warn")}}<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Atenção{{/if}}{{#if (eq level "bad")}}<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Verificar{{/if}}</span> <strong>{{topic}}</strong></li>
+      <li class="health-finding"><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}<i class="fa-solid fa-circle-check" aria-hidden="true"></i> 正常{{/if}}{{#if (eq level "warn")}}<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> 注意{{/if}}{{#if (eq level "bad")}}<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> 需检查{{/if}}</span> <strong>{{topic}}</strong></li>
       {{/each}}
     </ul>
   </section>
   {{/if}}
   {{#if health.days}}
   <section class="stat-panel mb-3" aria-labelledby="health-title">
-    <h2 class="h6 mb-1" id="health-title"><i class="fa-solid fa-heart-pulse me-1" aria-hidden="true"></i>Como o carro está</h2>
-    <p class="small text-body-secondary mb-3">Últimos 14 dias com captura, comparados com os limites do pré-diagnóstico do app, e o desgaste lento (últimos 30 dias contra os de 60 a 180 dias atrás). São indícios para levar à oficina, não um diagnóstico. Resumo diário desde {{health.since}} ({{health.days}} dias); fica guardado mesmo depois que as leituras detalhadas são apagadas.</p>
+    <h2 class="h6 mb-1" id="health-title"><i class="fa-solid fa-heart-pulse me-1" aria-hidden="true"></i>车辆状况</h2>
+    <p class="small text-body-secondary mb-3">有采集数据的最近 14 天，与应用预诊断限值对比，以及缓慢劣化（最近 30 天对比 60 至 180 天前）。这些是送修时的线索，并非诊断结论。每日摘要自 {{health.since}} 起（{{health.days}} 天）；详细读数清除后仍会保留。</p>
     {{#if health.findings.length}}
     <ul class="list-unstyled health-findings mb-0">
       {{#each health.findings}}
-      <li class="health-finding"><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Normal{{/if}}{{#if (eq level "warn")}}<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Atenção{{/if}}{{#if (eq level "bad")}}<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Verificar{{/if}}{{#if (eq level "info")}}<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Mudança{{/if}}</span> <strong>{{topic}}:</strong> {{text}}</li>
+      <li class="health-finding"><span class="badge health-badge health-{{level}}">{{#if (eq level "ok")}}<i class="fa-solid fa-circle-check" aria-hidden="true"></i> 正常{{/if}}{{#if (eq level "warn")}}<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> 注意{{/if}}{{#if (eq level "bad")}}<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> 需检查{{/if}}{{#if (eq level "info")}}<i class="fa-solid fa-circle-info" aria-hidden="true"></i> 变化{{/if}}</span> <strong>{{topic}}：</strong> {{text}}</li>
       {{/each}}
     </ul>
     {{else}}
-    <p class="small mb-0">Ainda há poucos dias com o motor aquecido para tirar conclusões (mínimo de 3).</p>
+    <p class="small mb-0">热机天数太少，尚无法得出结论（至少需要 3 天）。</p>
     {{/if}}
   </section>
   <div class="row g-3 mb-3" data-health="{{healthJson}}">
-    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-stft-t"><h3 class="h6 mb-1" id="hc-stft-t">Correção de combustível (%)</h3><p class="small text-body-secondary mb-2">Motor aquecido. Perto de 0 é o ideal; a mediana dos últimos dias acima de +15 indica mistura pobre, abaixo de −15, rica (a mesma regra do app).</p><div class="health-chart"><canvas id="hc-stft" role="img" aria-label="Correção de combustível por dia"></canvas></div></section></div>
-    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-volts-t"><h3 class="h6 mb-1" id="hc-volts-t">Tensão (V)</h3><p class="small text-body-secondary mb-2">Desligado é a bateria (ideal 12,4 V ou mais); ligado é a carga do alternador (13,5 a 14,7 V).</p><div class="health-chart"><canvas id="hc-volts" role="img" aria-label="Tensão por dia"></canvas></div></section></div>
-    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-cool-t"><h3 class="h6 mb-1" id="hc-cool-t">Temperatura do motor (°C)</h3><p class="small text-body-secondary mb-2">Média com o motor aquecido e a máxima do dia.</p><div class="health-chart"><canvas id="hc-cool" role="img" aria-label="Temperatura do motor por dia"></canvas></div></section></div>
-    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-lambda-t"><h3 class="h6 mb-1" id="hc-lambda-t">Oscilação da sonda pós-catalisador (V)</h3><p class="small text-body-secondary mb-2">Em velocidade de cruzeiro. Baixa é bom; subindo para perto de 0,2 V, o catalisador pode estar cansando.</p><div class="health-chart"><canvas id="hc-lambda" role="img" aria-label="Oscilação da sonda pós-catalisador por dia"></canvas></div></section></div>
+    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-stft-t"><h3 class="h6 mb-1" id="hc-stft-t">燃油修正（%）</h3><p class="small text-body-secondary mb-2">发动机热机状态。接近 0 最理想；最近几天中位数高于 +15 表示混合气偏稀，低于 −15 表示偏浓（与应用规则相同）。</p><div class="health-chart"><canvas id="hc-stft" role="img" aria-label="每日燃油修正"></canvas></div></section></div>
+    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-volts-t"><h3 class="h6 mb-1" id="hc-volts-t">电压（V）</h3><p class="small text-body-secondary mb-2">熄火时为蓄电池电压（理想 12,4 V 或以上）；运转时为发电机充电电压（13,5 至 14,7 V）。</p><div class="health-chart"><canvas id="hc-volts" role="img" aria-label="每日电压"></canvas></div></section></div>
+    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-cool-t"><h3 class="h6 mb-1" id="hc-cool-t">发动机温度（°C）</h3><p class="small text-body-secondary mb-2">热机平均值与当日最高值。</p><div class="health-chart"><canvas id="hc-cool" role="img" aria-label="每日发动机温度"></canvas></div></section></div>
+    <div class="col-12 col-lg-6"><section class="stat-panel h-100" aria-labelledby="hc-lambda-t"><h3 class="h6 mb-1" id="hc-lambda-t">催化器后氧传感器波动（V）</h3><p class="small text-body-secondary mb-2">巡航状态下。越低越好；升至接近 0,2 V 时，催化器可能正在老化。</p><div class="health-chart"><canvas id="hc-lambda" role="img" aria-label="每日催化器后氧传感器波动"></canvas></div></section></div>
   </div>
   <details class="stat-panel mb-3">
-    <summary class="h6 mb-0">Ver em tabela (últimos 30 dias)</summary>
+    <summary class="h6 mb-0">以表格查看（最近 30 天）</summary>
     <div class="table-responsive mt-3">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-        <thead class="table-dark"><tr><th scope="col">Dia</th><th scope="col" class="text-end">km</th><th scope="col" class="text-end">Correção %</th><th scope="col" class="text-end">Marcha lenta %</th><th scope="col" class="text-end">Bateria V</th><th scope="col" class="text-end">Ligado V</th><th scope="col" class="text-end">Motor °C</th><th scope="col" class="text-end">Máx. °C</th><th scope="col" class="text-end">Sonda pós V</th></tr></thead>
+        <thead class="table-dark"><tr><th scope="col">日期</th><th scope="col" class="text-end">km</th><th scope="col" class="text-end">修正 %</th><th scope="col" class="text-end">怠速 %</th><th scope="col" class="text-end">蓄电池 V</th><th scope="col" class="text-end">运转 V</th><th scope="col" class="text-end">发动机 °C</th><th scope="col" class="text-end">最高 °C</th><th scope="col" class="text-end">后氧传感器 V</th></tr></thead>
         <tbody>
           {{#each health.table}}
-          <tr><td data-label="Dia">{{day}}</td><td data-label="km" class="text-end">{{num km 0}}</td><td data-label="Correção %" class="text-end">{{num stftWarmAvg 1}}</td><td data-label="Marcha lenta %" class="text-end">{{num stftIdleAvg 1}}</td><td data-label="Bateria V" class="text-end">{{num voltsOffAvg 2}}</td><td data-label="Ligado V" class="text-end">{{num voltsRunningAvg 2}}</td><td data-label="Motor °C" class="text-end">{{num coolantWarmAvg 0}}</td><td data-label="Máx. °C" class="text-end">{{num coolantMax 0}}</td><td data-label="Sonda pós V" class="text-end">{{num lambdaPostSd 3}}</td></tr>
+          <tr><td data-label="日期">{{day}}</td><td data-label="km" class="text-end">{{num km 0}}</td><td data-label="修正 %" class="text-end">{{num stftWarmAvg 1}}</td><td data-label="怠速 %" class="text-end">{{num stftIdleAvg 1}}</td><td data-label="蓄电池 V" class="text-end">{{num voltsOffAvg 2}}</td><td data-label="运转 V" class="text-end">{{num voltsRunningAvg 2}}</td><td data-label="发动机 °C" class="text-end">{{num coolantWarmAvg 0}}</td><td data-label="最高 °C" class="text-end">{{num coolantMax 0}}</td><td data-label="后氧传感器 V" class="text-end">{{num lambdaPostSd 3}}</td></tr>
           {{/each}}
         </tbody>
       </table>
@@ -480,13 +480,13 @@
   </details>
   {{else}}
   <section class="stat-panel mb-3">
-    {{> emptyState icon="fa-heart-pulse" title="Ainda sem resumo de saúde" text="O resumo diário é montado a cada hora a partir das leituras enviadas pelo app; aparece depois das primeiras capturas."}}
+    {{> emptyState icon="fa-heart-pulse" title="尚无健康摘要" text="每日摘要每小时根据应用发送的读数生成；首次采集后即可显示。"}}
   </section>
   {{/if}}
   {{#if adapter}}
   <section class="stat-panel mb-3" aria-labelledby="adapter-title">
-    <h2 class="h6 mb-1" id="adapter-title"><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>Adaptador (ESP32) e app</h2>
-    <p class="small text-body-secondary mb-2">Mandado pelo app{{#if adapter.appVersion}} (versão {{adapter.appVersion}}){{/if}}; atualizado em {{date adapter.updatedAt}}.{{#if adapter.seenAt}} ESP32 visto pela última vez em {{date adapter.seenAt}}.{{/if}}</p>
+    <h2 class="h6 mb-1" id="adapter-title"><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>适配器（ESP32）与应用</h2>
+    <p class="small text-body-secondary mb-2">由应用发送{{#if adapter.appVersion}}（版本 {{adapter.appVersion}}）{{/if}}；更新于 {{date adapter.updatedAt}}。{{#if adapter.seenAt}}ESP32 最后出现于 {{date adapter.seenAt}}。{{/if}}</p>
     {{#if adapter.rows.length}}
     <dl class="row mb-2 adapter-rows">
       {{#each adapter.rows}}
@@ -494,27 +494,27 @@
       {{/each}}
     </dl>
     {{/if}}
-    <h3 class="h6 mt-3 mb-1">Última falha do adaptador</h3>
+    <h3 class="h6 mt-3 mb-1">适配器最近故障</h3>
     {{#if adapter.fault}}
-    <p class="small mb-1">Recebida em {{date adapter.fault.at}}{{#if adapter.fault.task}}, na tarefa <strong>{{adapter.fault.task}}</strong>{{/if}}{{#if adapter.fault.firmware}}, firmware {{adapter.fault.firmware}}{{/if}}.</p>
-    <p class="small text-body-secondary mb-1">Endereços para decodificar com o ELF do mesmo build{{#if adapter.fault.elf}} ({{adapter.fault.elf}}){{/if}}: <code class="text-break">{{adapter.fault.pc}} {{adapter.fault.backtrace}}</code></p>
+    <p class="small mb-1">接收于 {{date adapter.fault.at}}{{#if adapter.fault.task}}，任务 <strong>{{adapter.fault.task}}</strong>{{/if}}{{#if adapter.fault.firmware}}，固件 {{adapter.fault.firmware}}{{/if}}。</p>
+    <p class="small text-body-secondary mb-1">需用同一构建的 ELF 解码的地址{{#if adapter.fault.elf}}（{{adapter.fault.elf}}）{{/if}}： <code class="text-break">{{adapter.fault.pc}} {{adapter.fault.backtrace}}</code></p>
     {{else}}
-    <p class="small text-body-secondary mb-1">Nenhuma falha gravada pelo ESP32 (firmware 2.5 ou mais novo).</p>
+    <p class="small text-body-secondary mb-1">ESP32 未记录任何故障（固件 2.5 或更高版本）。</p>
     {{/if}}
-    <h3 class="h6 mt-3 mb-1">Fechamentos do app pelo Android</h3>
+    <h3 class="h6 mt-3 mb-1">Android 终止应用的记录</h3>
     {{#if adapter.exits.length}}
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
-        <thead class="table-dark"><tr><th scope="col">Quando</th><th scope="col">Motivo</th><th scope="col">Detalhe</th></tr></thead>
+        <thead class="table-dark"><tr><th scope="col">时间</th><th scope="col">原因</th><th scope="col">详情</th></tr></thead>
         <tbody>
           {{#each adapter.exits}}
-          <tr><td data-label="Quando">{{date at}}</td><td data-label="Motivo"><span>{{#if (eq kind "bug")}}<span class="badge text-bg-danger me-1">Erro</span>{{/if}}{{#if (eq kind "system")}}<span class="badge text-bg-warning me-1">Sistema</span>{{/if}}{{label}}</span></td><td data-label="Detalhe" class="small text-break">{{description}}</td></tr>
+          <tr><td data-label="时间">{{date at}}</td><td data-label="原因"><span>{{#if (eq kind "bug")}}<span class="badge text-bg-danger me-1">错误</span>{{/if}}{{#if (eq kind "system")}}<span class="badge text-bg-warning me-1">系统</span>{{/if}}{{label}}</span></td><td data-label="详情" class="small text-break">{{description}}</td></tr>
           {{/each}}
         </tbody>
       </table>
     </div>
     {{else}}
-    <p class="small text-body-secondary mb-0">Nenhum fechamento registrado (Android 11 ou mais novo).</p>
+    <p class="small text-body-secondary mb-0">无终止记录（Android 11 或更高版本）。</p>
     {{/if}}
   </section>
   {{/if}}
@@ -522,89 +522,89 @@
 
   <div class="tab-pane fade" id="pane-fuel" role="tabpanel" aria-labelledby="tab-fuel" tabindex="0">
   <section class="stat-panel mb-3" aria-labelledby="fuel-title">
-    <h2 class="h6 mb-3" id="fuel-title"><i class="fa-solid fa-gas-pump me-1" aria-hidden="true"></i>Abastecimentos</h2>
+    <h2 class="h6 mb-3" id="fuel-title"><i class="fa-solid fa-gas-pump me-1" aria-hidden="true"></i>加油记录</h2>
     {{#if fuel.items.length}}
     <div class="row row-cols-1 row-cols-sm-3 g-2 mb-3">
-      <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Consumo real</span><strong class="font-telemetry">{{#if fuel.summary.avgKmPerL}}{{num fuel.summary.avgKmPerL 1}} <small>km/l</small>{{else}}—{{/if}}</strong><span class="small text-body-secondary">entre tanques cheios</span></div></div>
-      <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Custo por km</span><strong class="font-telemetry">{{brl fuel.summary.costPerKm}}</strong><span class="small text-body-secondary">{{brl fuel.summary.totalCost}} no total</span></div></div>
-      <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">Gasto no mês</span><strong class="font-telemetry">{{#if fuel.month}}{{brl fuel.month.total}}{{else}}—{{/if}}</strong><span class="small text-body-secondary">{{fuel.month.label}}</span></div></div>
+      <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">实测油耗</span><strong class="font-telemetry">{{#if fuel.summary.avgKmPerL}}{{num fuel.summary.avgKmPerL 1}} <small>km/l</small>{{else}}—{{/if}}</strong><span class="small text-body-secondary">完整油箱之间</span></div></div>
+      <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">每公里成本</span><strong class="font-telemetry">{{brl fuel.summary.costPerKm}}</strong><span class="small text-body-secondary">总计 {{brl fuel.summary.totalCost}}</span></div></div>
+      <div class="col"><div class="fuel-stat"><span class="small text-body-secondary">本月花费</span><strong class="font-telemetry">{{#if fuel.month}}{{brl fuel.month.total}}{{else}}—{{/if}}</strong><span class="small text-body-secondary">{{fuel.month.label}}</span></div></div>
     </div>
-    <p class="small text-body-secondary mb-2">Últimos abastecimentos registrados no app. Os apagados no app ficam aqui por {{fuel.removedDays}} dias, marcados, e não entram nas contas.</p>
+    <p class="small text-body-secondary mb-2">应用中最近记录的加油。在应用中删除的记录会在此保留 {{fuel.removedDays}} 天并加标记，不计入统计。</p>
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-2">
         <thead class="table-dark">
-          <tr><th scope="col">Data</th><th scope="col" class="text-end">Litros</th><th scope="col" class="text-end">Valor</th><th scope="col" class="text-end">R$/L</th><th scope="col">Combustível</th><th scope="col">Tanque</th><th scope="col" class="text-end">Hodômetro</th></tr>
+          <tr><th scope="col">日期</th><th scope="col" class="text-end">升数</th><th scope="col" class="text-end">金额</th><th scope="col" class="text-end">R$/L</th><th scope="col">燃料</th><th scope="col">油箱</th><th scope="col" class="text-end">里程表</th></tr>
         </thead>
         <tbody>
           {{#each fuel.recent}}
-          <tr{{#if removedAt}} class="fuel-removed"{{/if}}><td data-label="Data">{{date ts}}{{#if removedAt}} <span class="badge text-bg-secondary">Removido no app</span>{{/if}}</td><td data-label="Litros" class="text-end">{{num liters 3}}</td><td data-label="Valor" class="text-end">{{brl totalPrice}}</td><td data-label="R$/L" class="text-end">{{num pricePerLiter 3}}</td><td data-label="Combustível">{{fuelName fuelType}}{{#if ethanolPct}} ({{num ethanolPct 0}}% etanol){{/if}}</td><td data-label="Tanque">{{#if fullTank}}Cheio{{else}}Parcial{{/if}}</td><td data-label="Hodômetro" class="text-end">{{#if odometerKm}}{{num odometerKm 0}} km{{else}}—{{/if}}</td></tr>
+          <tr{{#if removedAt}} class="fuel-removed"{{/if}}><td data-label="日期">{{date ts}}{{#if removedAt}} <span class="badge text-bg-secondary">已在应用中删除</span>{{/if}}</td><td data-label="升数" class="text-end">{{num liters 3}}</td><td data-label="金额" class="text-end">{{brl totalPrice}}</td><td data-label="R$/L" class="text-end">{{num pricePerLiter 3}}</td><td data-label="燃料">{{fuelName fuelType}}{{#if ethanolPct}}（{{num ethanolPct 0}}% 乙醇）{{/if}}</td><td data-label="油箱">{{#if fullTank}}加满{{else}}部分{{/if}}</td><td data-label="里程表" class="text-end">{{#if odometerKm}}{{num odometerKm 0}} km{{else}}—{{/if}}</td></tr>
           {{/each}}
         </tbody>
       </table>
     </div>
     {{#if fuel.intervals.length}}
-    <h3 class="h6 mt-3">Consumo medido</h3>
+    <h3 class="h6 mt-3">实测油耗</h3>
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
         <thead class="table-dark">
-          <tr><th scope="col">Período</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">km</th><th scope="col" class="text-end">Litros</th><th scope="col" class="text-end">R$/km</th><th scope="col">Combustível</th>{{#if fuel.reference}}<th scope="col" class="text-end">Contra o Inmetro</th>{{/if}}</tr>
+          <tr><th scope="col">时段</th><th scope="col" class="text-end">km/l</th><th scope="col" class="text-end">km</th><th scope="col" class="text-end">升数</th><th scope="col" class="text-end">R$/km</th><th scope="col">燃料</th>{{#if fuel.reference}}<th scope="col" class="text-end">对比 Inmetro</th>{{/if}}</tr>
         </thead>
         <tbody>
           {{#each fuel.intervals}}
-          <tr><td data-label="Período">{{date from}} → {{date to}}</td><td data-label="km/l" class="text-end">{{num kmPerL 1}}</td><td data-label="km" class="text-end">{{num km 0}}</td><td data-label="Litros" class="text-end">{{num liters 2}}</td><td data-label="R$/km" class="text-end">{{brl costPerKm}}</td><td data-label="Combustível">{{fuelName fuelType}}</td>{{#if ../fuel.reference}}<td data-label="Contra o Inmetro" class="text-end">{{signedPct vsRef}}</td>{{/if}}</tr>
+          <tr><td data-label="时段">{{date from}} → {{date to}}</td><td data-label="km/l" class="text-end">{{num kmPerL 1}}</td><td data-label="km" class="text-end">{{num km 0}}</td><td data-label="升数" class="text-end">{{num liters 2}}</td><td data-label="R$/km" class="text-end">{{brl costPerKm}}</td><td data-label="燃料">{{fuelName fuelType}}</td>{{#if ../fuel.reference}}<td data-label="对比 Inmetro" class="text-end">{{signedPct vsRef}}</td>{{/if}}</tr>
           {{/each}}
         </tbody>
       </table>
     </div>
     {{#if fuel.reference}}
-    <p class="small text-body-secondary mt-2 mb-0">Consumo oficial (PBE/Inmetro, perfil do carro):{{#if fuel.reference.gasoline}} gasolina {{num fuel.reference.gasoline.city 1}} cidade e {{num fuel.reference.gasoline.highway 1}} estrada{{/if}}{{#if fuel.reference.ethanol}}; etanol {{num fuel.reference.ethanol.city 1}} cidade e {{num fuel.reference.ethanol.highway 1}} estrada{{/if}} km/l.{{#if fuel.reference.gasoline.adjustPct}} A gasolina já está corrigida para a de hoje{{#if fuel.reference.gasoline.ethanolPct}} (E{{num fuel.reference.gasoline.ethanolPct 0}}){{/if}}: o Inmetro mediu com a E{{#if fuel.reference.gasoline.testEthanolPct}}{{num fuel.reference.gasoline.testEthanolPct 0}}{{else}}22{{/if}}, e a energia por litro muda {{signedPct fuel.reference.gasoline.adjustPct}}.{{/if}} Cada intervalo de um combustível só é comparado com a média combinada (55% cidade, 45% estrada).</p>
+    <p class="small text-body-secondary mt-2 mb-0">官方油耗（PBE/Inmetro，车辆配置档案）：{{#if fuel.reference.gasoline}}汽油 城市 {{num fuel.reference.gasoline.city 1}}、公路 {{num fuel.reference.gasoline.highway 1}}{{/if}}{{#if fuel.reference.ethanol}}；乙醇燃料 城市 {{num fuel.reference.ethanol.city 1}}、公路 {{num fuel.reference.ethanol.highway 1}}{{/if}} km/l。{{#if fuel.reference.gasoline.adjustPct}}汽油数据已按当前汽油校正{{#if fuel.reference.gasoline.ethanolPct}}（E{{num fuel.reference.gasoline.ethanolPct 0}}）{{/if}}：Inmetro 测试使用的是 E{{#if fuel.reference.gasoline.testEthanolPct}}{{num fuel.reference.gasoline.testEthanolPct 0}}{{else}}22{{/if}}，每升能量变化 {{signedPct fuel.reference.gasoline.adjustPct}}。{{/if}}每种燃料的区间仅与综合平均值（55% 城市、45% 公路）比较。</p>
     {{/if}}
     {{else}}
-    <p class="small text-body-secondary mb-0">O consumo real aparece depois de dois tanques cheios com hodômetro.</p>
+    <p class="small text-body-secondary mb-0">有两次带里程表读数的加满记录后即可显示实测油耗。</p>
     {{/if}}
     {{else}}
-    {{> emptyState icon="fa-gas-pump" title="Nenhum abastecimento ainda" text="Os registrados no app chegam aqui com a telemetria remota ligada."}}
+    {{> emptyState icon="fa-gas-pump" title="尚无加油记录" text="开启远程遥测后，应用中记录的加油会发送到这里。"}}
     {{/if}}
   </section>
   </div>
 
   <div class="tab-pane fade" id="pane-faults" role="tabpanel" aria-labelledby="tab-faults" tabindex="0">
   <section class="stat-panel mb-3" aria-labelledby="faults-title">
-    <h2 class="h6 mb-3" id="faults-title"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Falhas</h2>
+    <h2 class="h6 mb-3" id="faults-title"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>故障</h2>
     {{#if faults.length}}
-    <p class="small text-body-secondary mb-2">Códigos enviados pelo app. A descrição é a genérica da norma SAE; a análise detalhada e a do fabricante ficam no app.</p>
+    <p class="small text-body-secondary mb-2">应用发送的故障码。说明为 SAE 标准的通用描述；详细分析和厂商分析请在应用中查看。</p>
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover table-stack align-middle mb-0">
         <thead class="table-dark">
-          <tr><th scope="col">Código</th><th scope="col">Descrição</th><th scope="col">Situação</th><th scope="col">Primeira vez</th><th scope="col">Última vez</th></tr>
+          <tr><th scope="col">故障码</th><th scope="col">说明</th><th scope="col">状态</th><th scope="col">首次</th><th scope="col">最近</th></tr>
         </thead>
         <tbody>
           {{#each faults}}
-          <tr><td data-label="Código" class="font-monospace fw-semibold">{{code}}</td><td data-label="Descrição" data-dtc-describe="{{code}}">—</td><td data-label="Situação">{{#if active}}<span class="badge text-bg-danger">Ativa</span>{{else}}<span class="badge text-bg-secondary">Não aparece mais</span>{{/if}}</td><td data-label="Primeira vez">{{date firstSeen}}</td><td data-label="Última vez">{{date lastSeen}}</td></tr>
+          <tr><td data-label="故障码" class="font-monospace fw-semibold">{{code}}</td><td data-label="说明" data-dtc-describe="{{code}}">—</td><td data-label="状态">{{#if active}}<span class="badge text-bg-danger">活跃</span>{{else}}<span class="badge text-bg-secondary">已消失</span>{{/if}}</td><td data-label="首次">{{date firstSeen}}</td><td data-label="最近">{{date lastSeen}}</td></tr>
           {{/each}}
         </tbody>
       </table>
     </div>
     {{else}}
-    {{> emptyState icon="fa-circle-check" tone="ok" title="Nenhuma falha" text="Este veículo não enviou nenhum código de falha."}}
+    {{> emptyState icon="fa-circle-check" tone="ok" title="无故障" text="此车辆未发送任何故障码。"}}
     {{/if}}
   </section>
   <section class="stat-panel mb-3" aria-labelledby="readiness-title">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-      <h2 class="h6 mb-0" id="readiness-title"><i class="fa-solid fa-list-check me-1" aria-hidden="true"></i>Monitores de prontidão</h2>
+      <h2 class="h6 mb-0" id="readiness-title"><i class="fa-solid fa-list-check me-1" aria-hidden="true"></i>就绪监测项</h2>
       {{#if readiness}}<span class="badge {{#if readiness.allComplete}}text-bg-success{{else}}text-bg-warning{{/if}}">{{readiness.label}}</span>{{/if}}
     </div>
     {{#if readiness}}
-    <p class="small text-body-secondary mb-2">Autodiagnósticos da central (0101), lidos em {{date readiness.at}}. "Em teste" é normal logo depois de apagar os códigos ou desligar a bateria: eles completam rodando.</p>
+    <p class="small text-body-secondary mb-2">控制单元自诊断（0101），读取时间 {{date readiness.at}}。清除故障码或断开蓄电池后，“检测中”属于正常现象：行驶后会自动完成。</p>
     {{#if readiness.monitors.length}}
     <ul class="list-inline mb-0">
-      {{#each readiness.monitors}}<li class="list-inline-item mb-1"><span class="badge {{#if complete}}text-bg-success{{else}}text-bg-secondary{{/if}}"><i class="fa-solid {{#if complete}}fa-check{{else}}fa-hourglass-half{{/if}} me-1" aria-hidden="true"></i>{{name}}<span class="visually-hidden">: {{#if complete}}completo{{else}}em teste{{/if}}</span></span></li>{{/each}}
+      {{#each readiness.monitors}}<li class="list-inline-item mb-1"><span class="badge {{#if complete}}text-bg-success{{else}}text-bg-secondary{{/if}}"><i class="fa-solid {{#if complete}}fa-check{{else}}fa-hourglass-half{{/if}} me-1" aria-hidden="true"></i>{{name}}<span class="visually-hidden">：{{#if complete}}已完成{{else}}检测中{{/if}}</span></span></li>{{/each}}
     </ul>
     {{else}}
-    <p class="mb-0">A ECU não informa monitores.</p>
+    <p class="mb-0">ECU 未报告监测项。</p>
     {{/if}}
     {{else}}
-    <p class="small text-body-secondary mb-0">Aparecem depois da primeira leitura de diagnóstico do app com a telemetria remota ligada.</p>
+    <p class="small text-body-secondary mb-0">应用开启远程遥测并完成首次诊断读取后显示。</p>
     {{/if}}
   </section>
   </div>

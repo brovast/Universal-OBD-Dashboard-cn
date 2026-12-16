@@ -51,7 +51,7 @@ describe('passkeys', () => {
     const { rows } = await pool.query('SELECT credential_id, public_key FROM passkeys');
     assert.equal(rows[0].credential_id, phone.id);
     const mails = (await pool.query('SELECT subject FROM mail_outbox')).rows.map((r) => r.subject);
-    assert.deepEqual(mails, [`Passkey adicionada na conta "${NAME}"`]);
+    assert.deepEqual(mails, [`账户“${NAME}”添加了通行密钥（Passkey）`]);
     // o mesmo aparelho não entra duas vezes
     assert.equal((await register(tok, phone)).json().error, 'passkey_exists');
   });
@@ -126,7 +126,7 @@ describe('passkeys', () => {
     assert.equal((await internal(app, 'POST', `/internal/account/passkeys/${mine.id}/remove`, { token: outro })).statusCode, 404);
     await pool.query('DELETE FROM mail_outbox');
     assert.equal((await internal(app, 'POST', `/internal/account/passkeys/${mine.id}/remove`, { token: tok })).statusCode, 200);
-    assert.deepEqual((await pool.query('SELECT subject FROM mail_outbox')).rows.map((r) => r.subject), [`Passkey removida da conta "${NAME}"`]);
+    assert.deepEqual((await pool.query('SELECT subject FROM mail_outbox')).rows.map((r) => r.subject), [`账户“${NAME}”移除了通行密钥（Passkey）`]);
     assert.equal((await loginWith(phone)).json().error, 'passkey_unknown');
   });
 

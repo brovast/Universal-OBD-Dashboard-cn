@@ -236,7 +236,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
             ProfileParser.loadSelected(this)
         } catch (e: Exception) {
             Log.e(TAG, "Perfil inválido", e)
-            TelemetryHub.update { it.copy(connection = ConnectionStatus.ERROR, statusMessage = e.message ?: "Perfil inválido") }
+            TelemetryHub.update { it.copy(connection = ConnectionStatus.ERROR, statusMessage = e.message ?: "配置档案无效") }
             requestStop(REASON_PROFILE_ERROR)
             return
         }
@@ -350,7 +350,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
             if (choice is ObdAdapters.Choice.NotPaired) return REASON_NOT_PAIRED
 
             try {
-                setStatus(if (policy.everStreamed) ConnectionStatus.RECONNECTING else ConnectionStatus.CONNECTING, "Conectando a ${ObdAdapters.displayName(names)}…")
+                setStatus(if (policy.everStreamed) ConnectionStatus.RECONNECTING else ConnectionStatus.CONNECTING, "正在连接 ${ObdAdapters.displayName(names)}…")
                 val link: ObdLink
                 val address: String
                 when (choice) {
@@ -358,7 +358,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
                     is ObdAdapters.Choice.Classic -> { serial.connect(choice.device); link = serial; address = choice.device.address }
                     ObdAdapters.Choice.NotPaired -> return REASON_NOT_PAIRED
                 }
-                setStatus(ConnectionStatus.INITIALIZING, "Inicializando ELM327 (${loaded.profile.protocol})…")
+                setStatus(ConnectionStatus.INITIALIZING, "正在初始化 ELM327（${loaded.profile.protocol}）…")
 
                 val rec = recorder
                 val transport: ElmTransport = rec?.let { LoggingTransport(link, it) } ?: link
@@ -381,11 +381,11 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
                 }
                 if (rec != null && !scanDone) {
                     scanDone = true
-                    setStatus(ConnectionStatus.INITIALIZING, "Varredura de diagnóstico da ECU…")
+                    setStatus(ConnectionStatus.INITIALIZING, "正在扫描 ECU 诊断…")
                     DiagnosticScan.run(transport, info.supportedPids, loaded.profile.adapter, rec)
                     AppSettings.setLastScanAt(this, loaded.id, System.currentTimeMillis())
                 }
-                setStatus(ConnectionStatus.STREAMING, "Capturando • ${loaded.profile.ecuModel}")
+                setStatus(ConnectionStatus.STREAMING, "正在采集 • ${loaded.profile.ecuModel}")
                 policy.onStreaming()
                 q.idleMode = idleConfirmDeadline != null
                 q.run()
@@ -400,7 +400,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
                 val engineOn = TelemetryHub.state.value.derived.engineOn == true
                 if (!canBusAlive() && !engineOn) return REASON_IGNITION_OFF
                 recorder?.event("ecu_silent_can_alive") { put("engine_vote", TelemetryHub.state.value.derived.engineSource ?: "") }
-                setStatus(ConnectionStatus.RECONNECTING, "Ignição ligada; reconectando à central…")
+                setStatus(ConnectionStatus.RECONNECTING, "点火已打开；正在重新连接 ECU…")
                 delay(ECU_RETRY_MS)
                 continue
             } catch (e: EcuNotRespondingException) {
@@ -425,7 +425,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
                 is ConnectRetryPolicy.Decision.Retry -> {
                     setStatus(
                         ConnectionStatus.RECONNECTING,
-                        if (d.waitedS != null) "Aguardando ignição… (${d.waitedS} s)" else "Tentando reconectar (${d.attempt}/${d.max})…",
+                        if (d.waitedS != null) "正在等待点火…（${d.waitedS} s）" else "正在尝试重新连接（${d.attempt}/${d.max}）…",
                     )
                     delay(d.delayMs)
                 }
@@ -473,7 +473,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
             val described = newCodes.joinToString { code -> profile.profile.describeDtc(code)?.let { "$code ($it)" } ?: code }
             notifyAlert(
                 ActiveAlert("dtc_${newCodes.joinToString("_")}", AlertLevel.CRITICAL,
-                    "Nova falha registrada: $described", timestamp, notify = true),
+                    "发现新故障：$described", timestamp, notify = true),
             )
         }
     }
@@ -1005,7 +1005,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
         val minutes = (mono - lastGpsFixMono) / 60_000
         val alert = ActiveAlert(
             "gps_lost", AlertLevel.WARNING,
-            "GPS sem sinal há $minutes min: a distância segue pela velocidade da ECU. Verifique a localização \"o tempo todo\" e a economia de bateria.",
+            "GPS 已无信号 $minutes 分钟：距离继续按 ECU 车速计算。请检查“始终允许”定位和电池优化设置。",
             since ?: now, notify = true,
         )
         if (since == null) notifyAlert(alert)
@@ -1168,26 +1168,26 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
         TelemetryHub.update { it.copy(power = PowerState.IDLE_CONFIRMATION) }
 
         val minutes = (idleTimeoutS ?: pm.idleTimeoutS) / 60
-        val text = "Veículo parado há $minutes min. A captura será encerrada em ${pm.idleConfirmTimeoutS}s para poupar bateria."
+        val text = "车辆已静止 $minutes 分钟。为节省电量，采集将在 ${pm.idleConfirmTimeoutS} 秒后结束。"
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_obd)
             .setColor(getColor(R.color.ic_launcher_background))
-            .setContentTitle("Encerrar captura?")
+            .setContentTitle("结束采集？")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setTimeoutAfter(pm.idleConfirmTimeoutS * 1000)
-            .addAction(0, "Continuar gravando", servicePendingIntent(ACTION_KEEP_ALIVE, 1))
-            .addAction(0, "Encerrar agora", servicePendingIntent(ACTION_STOP, 2, REASON_IDLE_CONFIRMED))
+            .addAction(0, "继续录制", servicePendingIntent(ACTION_KEEP_ALIVE, 1))
+            .addAction(0, "立即结束", servicePendingIntent(ACTION_STOP, 2, REASON_IDLE_CONFIRMED))
             .extend(
                 CarAppExtender.Builder()
-                    .setContentTitle("Encerrar captura?")
-                    .setContentText("Veículo parado há $minutes min")
+                    .setContentTitle("结束采集？")
+                    .setContentText("车辆已静止 $minutes 分钟")
                     .setSmallIcon(R.drawable.ic_stat_obd)
                     .setImportance(NotificationManagerCompat.IMPORTANCE_HIGH)
-                    .addAction(R.drawable.ic_stat_obd, "Continuar", servicePendingIntent(ACTION_KEEP_ALIVE, 3))
-                    .addAction(R.drawable.ic_stat_obd, "Encerrar", servicePendingIntent(ACTION_STOP, 4, REASON_IDLE_CONFIRMED))
+                    .addAction(R.drawable.ic_stat_obd, "继续", servicePendingIntent(ACTION_KEEP_ALIVE, 3))
+                    .addAction(R.drawable.ic_stat_obd, "结束", servicePendingIntent(ACTION_STOP, 4, REASON_IDLE_CONFIRMED))
                     .build(),
             )
             .build()
@@ -1367,7 +1367,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
     // Tipos de FGS são do Android 10 (API 29); abaixo disso o ServiceCompat ignora o tipo.
     @SuppressLint("InlinedApi")
     private fun promoteToForeground(): Boolean {
-        val notification = buildStatusNotification("Conectando ao adaptador OBD…")
+        val notification = buildStatusNotification("正在连接 OBD 适配器…")
         locationAllowed = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
         val withLocation = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         return try {
@@ -1518,7 +1518,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
             s.value(r.coolantTemp)?.let { "%.0f °C".format(it) },
             s.value(r.batteryVolts)?.let { "%.1f V".format(it) },
             "%.1f km".format(s.tripDistanceKm),
-            "CAN sem conexão".takeIf { s.canLink == CanListenLink.LINK_LOST },
+            "CAN 无连接".takeIf { s.canLink == CanListenLink.LINK_LOST },
         )
         return parts.joinToString(" • ")
     }
@@ -1530,7 +1530,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
         return NotificationCompat.Builder(this, CHANNEL_STATUS)
             .setSmallIcon(R.drawable.ic_stat_obd)
             .setColor(getColor(R.color.ic_launcher_background))
-            .setContentTitle("Universal OBD em execução")
+            .setContentTitle("Universal OBD 运行中")
             .setSubText(vehicle)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -1542,8 +1542,8 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(activityPendingIntent())
-            .addAction(0, "Abrir", activityPendingIntent())
-            .addAction(0, "Encerrar viagem", servicePendingIntent(ACTION_STOP, 10, REASON_USER_STOP))
+            .addAction(0, "打开", activityPendingIntent())
+            .addAction(0, "结束行程", servicePendingIntent(ACTION_STOP, 10, REASON_USER_STOP))
             .apply {
                 s.tripStartedAt?.let {
                     setWhen(it)
@@ -1566,17 +1566,17 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
         val first = (due + soon).first()
         val doc = first.item.isDocument
         val title = when {
-            due.isNotEmpty() -> if (doc) "Documento vencido" else "Manutenção vencida"
-            else -> if (doc) "Documento perto de vencer" else "Manutenção perto de vencer"
+            due.isNotEmpty() -> if (doc) "文档已逾期" else "保养已逾期"
+            else -> if (doc) "文档即将到期" else "保养即将到期"
         }
         val extra = due.size + soon.size - 1
-        val text = first.item.name + Maintenance.describe(first.status) + (if (extra > 0) " (e mais $extra)" else "")
+        val text = first.item.name + Maintenance.describe(first.status) + (if (extra > 0) "（另有 $extra 项）" else "")
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_obd)
             .setColor(getColor(R.color.ic_launcher_background))
             .setContentTitle(title)
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text + ". Veja na aba Manutenção."))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text + "。请在“保养”页查看。"))
             .setAutoCancel(true)
             .setContentIntent(activityPendingIntent())
             .build()
@@ -1593,7 +1593,7 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
         }
         // Ao dirigir, o aviso também é falado (Ajustes → Painel e alertas → Ao dirigir), no mesmo ritmo da notificação
         if (AlertSpeech.shouldSpeak(AppSettings.alertVoice(this), alert.level)) AlertVoice.speak(this, AlertSpeech.text(alert.level, alert.message))
-        val title = if (alert.level == AlertLevel.CRITICAL) "⚠ Alerta crítico" else "Atenção"
+        val title = if (alert.level == AlertLevel.CRITICAL) "⚠ 严重警报" else "注意"
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_obd)
             .setColor(getColor(R.color.ic_launcher_background))
@@ -1786,16 +1786,16 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
         }
 
         fun reasonLabel(reason: String): String = when (reason) {
-            REASON_USER_STOP -> "Viagem encerrada pelo usuário"
-            REASON_BT_DISCONNECTED -> "Bluetooth desconectado (carro desligado)"
-            REASON_IGNITION_OFF -> "ECU sem resposta (ignição desligada)"
-            REASON_IDLE_TIMEOUT -> "Encerrada por inatividade"
-            REASON_IDLE_CONFIRMED -> "Encerrada após confirmação de inatividade"
-            REASON_ADAPTER_UNREACHABLE -> "Adaptador OBD inacessível"
-            REASON_NOT_PAIRED -> "Adaptador OBD não pareado (ex.: \"OBDII\")"
-            REASON_BT_PERMISSION -> "Permissão de Bluetooth não concedida"
-            REASON_PROFILE_ERROR -> "Erro no perfil do veículo"
-            REASON_IGNITION_NOT_DETECTED -> "Ignição não detectada (ECU sem resposta)"
+            REASON_USER_STOP -> "用户结束了行程"
+            REASON_BT_DISCONNECTED -> "蓝牙已断开（车辆熄火）"
+            REASON_IGNITION_OFF -> "ECU 无响应（点火开关关闭）"
+            REASON_IDLE_TIMEOUT -> "因长时间静止而结束"
+            REASON_IDLE_CONFIRMED -> "确认长时间静止后结束"
+            REASON_ADAPTER_UNREACHABLE -> "无法访问 OBD 适配器"
+            REASON_NOT_PAIRED -> "OBD 适配器未配对（例如“OBDII”）"
+            REASON_BT_PERMISSION -> "未授予蓝牙权限"
+            REASON_PROFILE_ERROR -> "车辆配置档案错误"
+            REASON_IGNITION_NOT_DETECTED -> "未检测到点火（ECU 无响应）"
             else -> reason
         }
 
@@ -1803,8 +1803,8 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
             val nm = context.getSystemService(NotificationManager::class.java)
             nm.deleteNotificationChannel(CHANNEL_STATUS_OLD)
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_STATUS, "Captura em andamento", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                    description = "Indica que a telemetria OBD está sendo capturada em segundo plano"
+                NotificationChannel(CHANNEL_STATUS, "正在采集", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "表示正在后台采集 OBD 遥测数据"
                     setSound(null, null)
                     enableVibration(false)
                     setShowBadge(false)
@@ -1812,8 +1812,8 @@ class ObdForegroundService : Service(), CommandQueue.Listener {
                 },
             )
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ALERTS, "Alertas do veículo", NotificationManager.IMPORTANCE_HIGH)
-                    .apply { description = "Superaquecimento, falhas (DTC) e inatividade" },
+                NotificationChannel(CHANNEL_ALERTS, "车辆警报", NotificationManager.IMPORTANCE_HIGH)
+                    .apply { description = "过热、故障（DTC）与长时间静止" },
             )
         }
     }

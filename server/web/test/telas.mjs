@@ -260,7 +260,7 @@ for (const escuro of [false, true]) {
       if (!v.sairVisivel) throw new Error('o Sair não ficou visível embaixo');
       if (!v.rola) throw new Error('o menu não rola numa tela baixa');
       if (!v.temaNaRolagem || !v.rodapeSoSair) throw new Error('o rodapé do menu tem mais que o Sair');
-      if (!['Monitoramento', 'Projeto', 'Conta'].every((g) => v.grupos.includes(g))) throw new Error(`grupos do menu: ${v.grupos.join(', ')}`);
+      if (!['监控', '项目', '账户'].every((g) => v.grupos.includes(g))) throw new Error(`grupos do menu: ${v.grupos.join(', ')}`);
     });
   }
   // Avisos por local e horário (Meus Dados): o card cabe sem rolar para o lado
@@ -294,7 +294,7 @@ for (const escuro of [false, true]) {
       const v = JSON.parse(r);
       if (v.falta) throw new Error('sem a seção dos monitores de prontidão');
       if (v.fora || v.rola) throw new Error(`monitores saindo da caixa: ${r}`);
-      if (v.etiqueta !== '2 em teste' || v.monitores !== 5) throw new Error(`monitores: ${r}`);
+      if (v.etiqueta !== '2 项检测中' || v.monitores !== 5) throw new Error(`monitores: ${r}`);
     });
   }
   // Aba Manutenção: a vida do óleo (barra com a largura do %), o óleo colocado e o aviso; nada rola para o lado
@@ -311,7 +311,7 @@ for (const escuro of [false, true]) {
         const fora = [...oil.querySelectorAll('*')].some((e) => e.getBoundingClientRect().right > caixa.right + 1);
         return JSON.stringify({
           fora, rola: document.documentElement.scrollWidth > innerWidth, largura: bar ? bar.style.width : null, pct: bar?.dataset.oilPct,
-          aviso: /O manual pede 5W-30 API SL ou superior/.test(oil.innerText), oleo: /Mineral/.test(oil.innerText) && /Classificação API/.test(oil.innerText),
+          aviso: /手册要求 5W-30 API SL 或以上/.test(oil.innerText), oleo: /矿物油/.test(oil.innerText) && /API 等级/.test(oil.innerText),
         });
       })()`);
       await esperar(200);
@@ -325,7 +325,7 @@ for (const escuro of [false, true]) {
     await conferir(`${tema}-${nome}`, async () => {
       await aba.ir(u(`/dispositivos/${painel.dev.id}#resumo`), { escuro, largura, altura, ...dono });
       await esperar(800);
-      const ok = await aba.avaliar(`document.getElementById('pane-summary').classList.contains('active') && /Gasolina × etanol/.test(document.getElementById('pane-summary').innerText)`);
+      const ok = await aba.avaliar(`document.getElementById('pane-summary').classList.contains('active') && /汽油 × 乙醇燃料/.test(document.getElementById('pane-summary').innerText)`);
       if (!ok) throw new Error('a aba Resumo não abriu');
     });
   }
@@ -360,7 +360,7 @@ for (const escuro of [false, true]) {
   // A oficina abre o link sem login: cai no veículo, só leitura e sem o Percurso
   await conferir(`${tema}-oficina-link`, async () => {
     await aba.ir(u(`/oficina/${painel.linkOficina}`), { escuro });
-    const ok = await aba.avaliar(`location.pathname.startsWith('/dispositivos/') && !document.getElementById('pane-route') && /Oficina \\(link\\)/.test(document.body.innerText)`);
+    const ok = await aba.avaliar(`location.pathname.startsWith('/dispositivos/') && !document.getElementById('pane-route') && /维修厂（链接）/.test(document.body.innerText)`);
     if (!ok) throw new Error('o link da oficina não abriu o veículo como deveria');
   });
   // Abas no celular: o que não cabe vai para o "Mais"; nenhuma aba cortada e o menu abre a aba certa
@@ -481,8 +481,8 @@ for (const escuro of [false, true]) {
         situacao: document.getElementById('fw-situacao').textContent, botao: document.getElementById('fw-update').textContent.trim(),
         esp: document.getElementById('fw-esp').textContent, app: document.getElementById('fw-app').textContent,
         dica: document.getElementById('fw-msg').textContent })`);
-      if (!r.altura || r.aberta || !r.situacao.includes('Versão nova disponível') || r.botao !== 'Atualizar o firmware'
-        || r.esp !== '2.5' || r.app !== '2.6' || !r.dica.includes('Segure')) throw new Error(`cartão do firmware: ${JSON.stringify(r)}`);
+      if (!r.altura || r.aberta || !r.situacao.includes('有新版本可用') || r.botao !== '更新固件'
+        || r.esp !== '2.5' || r.app !== '2.6' || !r.dica.includes('长按')) throw new Error(`cartão do firmware: ${JSON.stringify(r)}`);
       const fundos = await aba.avaliar(`[...document.querySelectorAll('#sub-conexoes .sub-body > .col')].map((c) => Math.round(c.lastElementChild.getBoundingClientRect().bottom))`);
       if (largura >= 840 && fundos.length === 2 && new Set(fundos).size !== 1) throw new Error(`colunas terminam em ${fundos.join(' e ')}`);
       await aba.avaliar(`document.getElementById('fw-box').scrollIntoView({ block: 'center' }), true`);
@@ -510,7 +510,7 @@ for (const escuro of [false, true]) {
       const r = await aba.avaliar(`({ aberta: document.getElementById('fw-same-dialog').open, texto: document.getElementById('fw-same-dialog-text').textContent,
         chamadas: window.fwChamadas.slice() })`);
       const antes = nome === 'conhecida' ? [] : [false];
-      if (!r.aberta || !r.texto.includes('firmware 3.0') || JSON.stringify(r.chamadas) !== JSON.stringify(antes)) throw new Error(`pergunta da mesma versão: ${JSON.stringify(r)}`);
+      if (!r.aberta || !r.texto.includes('固件 3.0') || JSON.stringify(r.chamadas) !== JSON.stringify(antes)) throw new Error(`pergunta da mesma versão: ${JSON.stringify(r)}`);
       await aba.avaliar(`document.getElementById('fw-same-dialog-go').click(), true`);
       await esperar(300);
       const depois = await aba.avaliar(`({ aberta: document.getElementById('fw-same-dialog').open, chamadas: window.fwChamadas.slice() })`);
@@ -565,8 +565,8 @@ for (const escuro of [false, true]) {
           destaque: document.getElementById('senha-app').classList.contains('fw-attention'),
           tipo: document.getElementById('senha-app').type, auto: document.getElementById('senha-app').getAttribute('autocomplete') })`);
         const esperado = nome === 'padrao'
-          ? r.situacao === 'Troque a senha do Bluetooth: ainda é a de fábrica (1234).' && !r.trocar && !r.dica && !r.destaque
-          : r.situacao === 'O ESP32 recusou a senha. Digite a senha do Bluetooth da escuta.' && r.trocar && r.dica && r.destaque;
+          ? r.situacao === '请修改蓝牙密码：当前仍为出厂密码（1234）。' && !r.trocar && !r.dica && !r.destaque
+          : r.situacao === 'ESP32 拒绝了密码。请输入监听的蓝牙密码。' && r.trocar && r.dica && r.destaque;
         if (!r.altura || !esperado || r.tipo !== 'password' || r.auto !== 'off') throw new Error(`bloco da senha (${nome}): ${JSON.stringify(r)}`);
         await conferirColunas(largura);
         await aba.avaliar(`document.getElementById('senha-box').scrollIntoView({ block: 'center' }), true`);
@@ -586,8 +586,8 @@ for (const escuro of [false, true]) {
         nova.value = 'Nova1234'; rep.value = 'Nova1235'; ok.click(); const diferente = msg();
         return { curta, simbolo, diferente, tipos: [nova.type, rep.type].join(','), auto: [nova, rep].map((i) => i.getAttribute('autocomplete')).join(',') };
       })()`);
-      if (msgs.curta !== 'A senha precisa ter pelo menos 4 caracteres.' || !msgs.simbolo.startsWith('Use só letras')
-        || msgs.diferente !== 'As duas senhas não são iguais.' || msgs.tipos !== 'password,password' || msgs.auto !== 'off,off') {
+      if (msgs.curta !== '密码至少需要 4 个字符。' || !msgs.simbolo.startsWith('只能使用不带重音的字母和数字')
+        || msgs.diferente !== '两次输入的密码不一致。' || msgs.tipos !== 'password,password' || msgs.auto !== 'off,off') {
         throw new Error(`validação da troca: ${JSON.stringify(msgs)}`);
       }
       if (!(await aba.avaliar(`document.getElementById('senha-dialog').open`))) throw new Error('o diálogo fechou com a senha errada');

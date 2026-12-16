@@ -121,8 +121,8 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
                 val m = device.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType)
                 (m.invoke(device, 1) as BluetoothSocket).also { it.connect() }
             } catch (second: Exception) {
-                _state.value = LinkState.Lost("Falha ao conectar em $name: ${first.message}")
-                throw IOException("Não foi possível conectar ao adaptador $name", second)
+                _state.value = LinkState.Lost("连接 $name 失败：${first.message}")
+                throw IOException("无法连接到适配器 $name", second)
             }
         }
 
@@ -139,7 +139,7 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
      */
     override suspend fun sendRaw(command: String, timeoutMs: Long): String = ioMutex.withLock {
         ObdReadOnly.require(command)   // carro só consulta: última barreira antes do Bluetooth
-        if (output == null) throw IOException("Bluetooth desconectado")
+        if (output == null) throw IOException("蓝牙已断开")
         val deferred = CompletableDeferred<String>()
         synchronized(lock) {
             rxBuffer.setLength(0)      // descarta restos de uma resposta anterior que expirou
@@ -190,7 +190,7 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
      * @throws IOException quando o link cai
      */
     suspend fun listenLines(meter: com.universal.obddashboard.can.LinkMeter? = null, onLine: (String) -> Unit) {
-        if (socket == null) throw IOException("Bluetooth desconectado")
+        if (socket == null) throw IOException("蓝牙已断开")
         val done = CompletableDeferred<String>()
         val queue = LinkedBlockingQueue<String>(LISTEN_QUEUE_MAX)
         val worker = Thread({
@@ -234,13 +234,13 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
      * adaptador OBD: quem chama só escreve depois de o ESP32 dizer, na própria conexão, que aceita a atualização.
      */
     suspend fun writeFirmwareBytes(data: ByteArray) {
-        val out = output ?: throw IOException("Bluetooth desconectado")
+        val out = output ?: throw IOException("蓝牙已断开")
         withContext(Dispatchers.IO) {
             try {
                 out.write(data)
                 out.flush()
             } catch (e: IOException) {
-                onLinkLost("Falha de escrita: ${e.message}")
+                onLinkLost("写入失败：${e.message}")
                 throw e
             }
         }
@@ -254,26 +254,26 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
      * ao log.
      */
     fun writeEscutaLine(line: String) {
-        val out = output ?: throw IOException("Bluetooth desconectado")
+        val out = output ?: throw IOException("蓝牙已断开")
         try {
             synchronized(out) {
                 out.write(line.toByteArray(Charsets.US_ASCII))
                 out.flush()
             }
         } catch (e: IOException) {
-            onLinkLost("Falha de escrita: ${e.message}")
+            onLinkLost("写入失败：${e.message}")
             throw e
         }
     }
 
     private suspend fun write(text: String) {
-        val out = output ?: throw IOException("Bluetooth desconectado")
+        val out = output ?: throw IOException("蓝牙已断开")
         withContext(Dispatchers.IO) {
             try {
                 out.write(text.toByteArray(Charsets.US_ASCII))
                 out.flush()
             } catch (e: IOException) {
-                onLinkLost("Falha de escrita: ${e.message}")
+                onLinkLost("写入失败：${e.message}")
                 throw e
             }
         }
@@ -292,7 +292,7 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
         socket = null
         output = null
         synchronized(lock) {
-            pending?.completeExceptionally(IOException("Conexão encerrada"))
+            pending?.completeExceptionally(IOException("连接已断开"))
             pending = null
             lineSink = null
             rxBuffer.setLength(0)
@@ -307,7 +307,7 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
             try {
                 while (!Thread.currentThread().isInterrupted) {
                     val n = input.read(buf)
-                    if (n < 0) throw IOException("Fim de stream")
+                    if (n < 0) throw IOException("数据流结束")
                     meter?.onRead(System.currentTimeMillis(), n)
                     synchronized(lock) {
                         for (i in 0 until n) {
@@ -329,7 +329,7 @@ class BluetoothSerialManager(private val context: Context) : ObdLink {
                     }
                 }
             } catch (e: IOException) {
-                if (!closing) onLinkLost(e.message ?: "Leitura interrompida")
+                if (!closing) onLinkLost(e.message ?: "读取已中断")
             }
         }, "elm327-reader").apply {
             isDaemon = true

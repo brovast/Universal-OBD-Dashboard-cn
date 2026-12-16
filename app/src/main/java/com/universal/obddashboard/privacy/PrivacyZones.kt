@@ -61,11 +61,11 @@ object PrivacyZones {
 
     /** Problema da lista, em texto para a tela, ou null se estiver tudo certo. */
     fun problem(zones: List<PrivacyZone>): String? = when {
-        zones.size > MAX_ZONES -> "Limite de $MAX_ZONES zonas de privacidade. Remova uma antes de adicionar outra."
-        zones.any { it.name.isBlank() } -> "Dê um nome à zona."
+        zones.size > MAX_ZONES -> "隐私区域上限为 $MAX_ZONES 个。添加前请先移除一个。"
+        zones.any { it.name.isBlank() } -> "请为区域命名。"
         zones.any { it.lat !in -90.0..90.0 || it.lon !in -180.0..180.0 || !it.lat.isFinite() || !it.lon.isFinite() } ->
-            "Centro inválido: a latitude vai de -90 a 90 e a longitude de -180 a 180."
-        zones.any { it.radiusM !in MIN_RADIUS_M..MAX_RADIUS_M } -> "O raio vai de $MIN_RADIUS_M a $MAX_RADIUS_M m."
+            "中心无效：纬度范围为 -90 至 90，经度范围为 -180 至 180。"
+        zones.any { it.radiusM !in MIN_RADIUS_M..MAX_RADIUS_M } -> "半径范围为 $MIN_RADIUS_M 至 $MAX_RADIUS_M m。"
         else -> null
     }
 

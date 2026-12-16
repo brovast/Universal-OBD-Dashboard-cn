@@ -4,7 +4,7 @@
 
   var KEY = 'obd-theme';
   var MODES = ['auto', 'light', 'dark'];
-  var LABELS = { auto: 'Tema automático', light: 'Tema claro', dark: 'Tema escuro' };
+  var LABELS = { auto: '自动主题', light: '浅色主题', dark: '深色主题' };
   var ICONS = { auto: 'fa-circle-half-stroke', light: 'fa-sun', dark: 'fa-moon' };
   var root = document.documentElement;
   var system = window.matchMedia('(prefers-color-scheme: dark)');
@@ -23,8 +23,8 @@
     }
     document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
       var next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
-      b.setAttribute('title', LABELS[mode] + '. Tocar: ' + LABELS[next].toLowerCase());
-      b.setAttribute('aria-label', LABELS[mode] + '. Trocar para ' + LABELS[next].toLowerCase());
+      b.setAttribute('title', LABELS[mode] + '。点击：' + LABELS[next].toLowerCase());
+      b.setAttribute('aria-label', LABELS[mode] + '。切换为 ' + LABELS[next].toLowerCase());
       var icon = b.querySelector('[data-theme-icon]');
       if (icon) icon.className = 'fa-solid fa-fw ' + ICONS[mode];
       var text = b.querySelector('[data-theme-label]');

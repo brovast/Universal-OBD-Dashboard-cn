@@ -87,7 +87,7 @@ object FirmwareUpdate {
      * [overwrite]: a pessoa confirmou gravar de novo a mesma versão que o ESP32 já tem.
      */
     suspend fun run(context: Context, stopCapture: Boolean, overwrite: Boolean = false): Result {
-        if (!running.compareAndSet(false, true)) return Result(false, "Já há uma atualização do firmware em andamento.")
+        if (!running.compareAndSet(false, true)) return Result(false, "已有固件更新正在进行中。")
         val c = context.applicationContext
         val job = scope.async {
             val rec = openRecorder(c, stopCapture, overwrite)
@@ -95,13 +95,13 @@ object FirmwareUpdate {
                 val r = try {
                     session(c, stopCapture, overwrite)
                 } catch (e: Stop) {
-                    Result(false, e.message ?: "Falhou.")
+                    Result(false, e.message ?: "失败。")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.w(TAG, "Atualização do firmware", e)
                     rec?.error("firmware_ota", e)
-                    Result(false, "Falha inesperada: ${e.message ?: e.javaClass.simpleName}. A versão atual continua.")
+                    Result(false, "意外错误：${e.message ?: e.javaClass.simpleName}。当前版本仍保持不变。")
                 }
                 val p = progress
                 if (r.sameVersion != null) set("mesma_versao", null, r.message, active = false)
@@ -173,14 +173,14 @@ object FirmwareUpdate {
     private fun fail(message: String): Nothing = throw Stop(message)
 
     /** A mesma frase da tela, antes de gravar de novo a versão que o ESP32 já tem. */
-    fun sameVersionMessage(version: String) = "O ESP32 já está com o firmware $version, a versão deste app. Gravar de novo mesmo assim?"
+    fun sameVersionMessage(version: String) = "ESP32 当前已运行固件 $version，即本应用的版本。仍要重新写入吗？"
 
     private suspend fun session(c: Context, stopCapture: Boolean, overwrite: Boolean): Result {
         lastRemembered = null
         val vehicleId = Vehicles.selectedId(c)
-        set("preparando", null, "Conferindo o pacote do firmware…")
+        set("preparando", null, "正在检查固件包…")
         val loaded = FirmwarePackage.fromAssets(c)
-        val pkg = loaded.pkg ?: fail(loaded.problem ?: "Este app não traz firmware para o ESP32.")
+        val pkg = loaded.pkg ?: fail(loaded.problem ?: "本应用未包含适用于 ESP32 的固件。")
         recorder?.event("ota_package") {
             put("version", pkg.version)
             put("size", pkg.size)
@@ -188,50 +188,50 @@ object FirmwareUpdate {
         }
 
         if (ObdForegroundService.isRunning) {
-            if (!stopCapture) fail("Encerre a captura antes de atualizar o firmware.")
-            set("encerrando", null, "Encerrando a captura…")
+            if (!stopCapture) fail("更新固件前请先结束采集。")
+            set("encerrando", null, "正在结束采集…")
             ObdForegroundService.stop(c)
             withTimeoutOrNull(CAPTURE_STOP_WAIT_MS) { while (ObdForegroundService.isRunning) delay(300) }
-                ?: fail("A captura não encerrou. Encerre pelo botão e tente de novo.")
+                ?: fail("采集未结束。请点击按钮结束采集后重试。")
             delay(RESTART_PAUSE_MS) // o ESP32 solta a conexão da captura
         }
 
         val serial = BluetoothSerialManager(c)
-        if (!serial.hasConnectPermission()) fail("Permita o Bluetooth para o app.")
-        if (!serial.isBluetoothOn()) fail("Ligue o Bluetooth do celular.")
+        if (!serial.hasConnectPermission()) fail("请授予应用蓝牙权限。")
+        if (!serial.isBluetoothOn()) fail("请打开手机的蓝牙。")
         val names = AppSettings.canAdapterNames(c)
-        if (names.isEmpty()) fail("Escolha o adaptador de escuta CAN (ESP32) e salve.")
-        val device = serial.findBondedDevice(names) ?: fail("O ESP32 da escuta não está pareado neste celular.")
+        if (names.isEmpty()) fail("请选择 CAN 监听适配器（ESP32）并保存。")
+        val device = serial.findBondedDevice(names) ?: fail("监听用 ESP32 未在此手机配对上。")
 
-        set("conectando", null, "Conectando ao ESP32…")
+        set("conectando", null, "正在连接 ESP32…")
         val senha = { AppSettings.esp32Senha(c, vehicleId) }
-        val link = connect(serial, device, senha, attempts = 3) ?: fail("Não deu para conectar ao ESP32. Confira se a chave está ligada e o celular perto do carro.")
+        val link = connect(serial, device, senha, attempts = 3) ?: fail("无法连接 ESP32。请检查点火开关是否已打开，并让手机靠近车辆。")
         val before: Esp32Info
         try {
-            set("conferindo", null, "Esperando o ESP32 dizer a versão (até 15 s)…")
+            set("conferindo", null, "正在等待 ESP32 报告版本（最多 15 秒）…")
             before = waitSaude(link, SAUDE_WAIT_MS)
-                ?: fail("O ESP32 não disse a versão em 15 s. Confira se a chave está ligada e tente de novo.")
+                ?: fail("ESP32 在 15 秒内未报告版本。请检查点火开关是否已打开后重试。")
             remember(c, vehicleId, before)
             val esp = before.firmware
-            if (before.ota != true) fail("O firmware ${esp ?: "deste ESP32"} não aceita atualização pelo app: gravação só pelo cabo USB.")
-            val cmp = FirmwareVersion.compare(pkg.version, esp) ?: fail("O ESP32 não informou uma versão válida.")
-            if (cmp < 0) fail("O ESP32 já tem uma versão mais nova ($esp) que a do app (${pkg.version}).")
+            if (before.ota != true) fail("此 ESP32 的固件${esp?.let { " $it" } ?: ""}不支持通过应用更新：只能使用 USB 线写入。")
+            val cmp = FirmwareVersion.compare(pkg.version, esp) ?: fail("ESP32 未报告有效版本。")
+            if (cmp < 0) fail("ESP32 当前版本（$esp）比应用内版本（${pkg.version}）更新。")
             if (cmp == 0 && !overwrite) return Result(false, sameVersionMessage(pkg.version), sameVersion = pkg.version)
 
             AppSettings.setEsp32Firmware(c, vehicleId, AppSettings.esp32Firmware(c, vehicleId).trying(pkg.version, esp))
-            set("enviando", 0, "Enviando o firmware ao ESP32…", 0, pkg.size)
+            set("enviando", 0, "正在向 ESP32 发送固件…", 0, pkg.size)
             try {
                 OtaProtocol(link).send(pkg) { step, done, total ->
                     when (step) {
-                        OtaProtocol.Step.HEADER -> set("enviando", 0, "Pedindo ao ESP32 para receber o firmware…", 0, total)
-                        OtaProtocol.Step.SENDING -> set("enviando", done * 100 / total, "Enviando o firmware ao ESP32…", done, total)
-                        OtaProtocol.Step.VERIFYING -> set("verificando", 100, "O ESP32 está conferindo a imagem e a assinatura…", done, total)
-                        OtaProtocol.Step.RESTARTING -> set("reiniciando", 100, "Firmware conferido. O ESP32 está reiniciando com a versão nova…", done, total)
+                        OtaProtocol.Step.HEADER -> set("enviando", 0, "正在请求 ESP32 接收固件…", 0, total)
+                        OtaProtocol.Step.SENDING -> set("enviando", done * 100 / total, "正在向 ESP32 发送固件…", done, total)
+                        OtaProtocol.Step.VERIFYING -> set("verificando", 100, "ESP32 正在校验镜像和签名…", done, total)
+                        OtaProtocol.Step.RESTARTING -> set("reiniciando", 100, "固件校验通过。ESP32 正在重启并切换到新版本…", done, total)
                     }
                 }
             } catch (e: OtaException) {
                 AppSettings.setEsp32Firmware(c, vehicleId, AppSettings.esp32Firmware(c, vehicleId).notWritten())
-                fail(e.message ?: "Falhou a gravação. A versão atual continua.")
+                fail(e.message ?: "写入失败。当前版本仍保持不变。")
             }
         } finally {
             link.close()
@@ -245,7 +245,7 @@ object FirmwareUpdate {
     private suspend fun confirm(
         c: Context, vehicleId: String, serial: BluetoothSerialManager, device: BluetoothDevice, senha: () -> String, version: String, old: String?,
     ): Result {
-        set("reconectando", 100, "Reconectando ao ESP32 depois do reinício (até 1 min)…")
+        set("reconectando", 100, "重启后正在重新连接 ESP32（最多 1 分钟）…")
         val reconnectUntil = System.currentTimeMillis() + RECONNECT_WINDOW_MS
         var confirmUntil: Long? = null
         var sawPending = false
@@ -256,26 +256,26 @@ object FirmwareUpdate {
                 continue
             }
             if (confirmUntil == null) confirmUntil = System.currentTimeMillis() + CONFIRM_WINDOW_MS
-            set("confirmando", 100, "Conectado. Esperando o ESP32 confirmar a versão nova…")
+            set("confirmando", 100, "已连接。正在等待 ESP32 确认新版本…")
             try {
                 var info = Esp32Info()
                 while (true) {
                     val left = confirmUntil - System.currentTimeMillis()
                     if (left <= 0) break
                     val line = link.nextLine(left) ?: break
-                    senhaRecusada(link.senhaResposta)?.let { return Result(false, "$it O firmware $version já foi gravado; confira a versão quando a escuta conectar.") }
+                    senhaRecusada(link.senhaResposta)?.let { return Result(false, "$it 固件 $version 已写入；请在监听连接后检查版本。") }
                     info = Esp32Info.apply(info, line, System.currentTimeMillis(), 0) ?: continue
                     if (line.startsWith("# saude ")) {
                         remember(c, vehicleId, info)
                         if (info.firmware != version || info.otaVoltou == true) {
-                            return Result(false, "A versão $version não subiu; o ESP32 voltou para a ${info.firmware ?: old ?: "anterior"}. Ele continua funcionando com ela.")
+                            return Result(false, "版本 $version 未启动成功；ESP32 已回退到 ${info.firmware ?: old ?: "原版本"}。它仍可继续正常运行。")
                         }
-                        if (info.otaEstado != "pendente") return Result(true, "Firmware $version gravado e confirmado no ESP32.")
+                        if (info.otaEstado != "pendente") return Result(true, "固件 $version 已写入并在 ESP32 上确认。")
                         sawPending = true
-                        set("confirmando", 100, "O ESP32 subiu com a $version; esperando ele se confirmar (cerca de 30 s)…")
+                        set("confirmando", 100, "ESP32 已启动 $version；正在等待确认（约 30 秒）…")
                     } else if (line == "# ota confirmada" && info.firmware == version) {
                         remember(c, vehicleId, info.copy(ota = info.ota ?: true))
-                        return Result(true, "Firmware $version gravado e confirmado no ESP32.")
+                        return Result(true, "固件 $version 已写入并在 ESP32 上确认。")
                     }
                 }
             } catch (e: IOException) {
@@ -286,9 +286,9 @@ object FirmwareUpdate {
             delay(RETRY_PAUSE_MS)
         }
         return when {
-            sawPending -> Result(false, "O ESP32 subiu com a $version, mas ainda não se confirmou. Deixe a chave ligada mais um minuto e confira aqui de novo.")
-            confirmUntil != null -> Result(false, "O ESP32 voltou a conectar, mas não disse a versão. Confira aqui de novo daqui a pouco.")
-            else -> Result(false, "O ESP32 não voltou a conversar depois de reiniciar. Desligue e ligue a chave; se ele voltar na versão anterior, a atualização não pegou.")
+            sawPending -> Result(false, "ESP32 已启动 $version，但尚未确认。请保持点火开关打开约一分钟，然后再次在此检查。")
+            confirmUntil != null -> Result(false, "ESP32 已重新连接，但未报告版本。请稍后再次在此检查。")
+            else -> Result(false, "ESP32 重启后未恢复通信。请关闭再打开点火开关；如果回到原版本，则更新未生效。")
         }
     }
 
@@ -306,7 +306,7 @@ object FirmwareUpdate {
                 serial.close()
                 if (n < attempts - 1) delay(RETRY_PAUSE_MS)
             } catch (e: SecurityException) {
-                fail("Permita o Bluetooth para o app.")
+                fail("请授予应用蓝牙权限。")
             }
         }
         return null
@@ -321,20 +321,20 @@ object FirmwareUpdate {
                 val left = until - System.currentTimeMillis()
                 if (left <= 0) return null
                 val line = link.nextLine(left) ?: return null
-                senhaRecusada(link.senhaResposta)?.let { fail("$it A versão atual continua.") }
+                senhaRecusada(link.senhaResposta)?.let { fail("$it 当前版本仍保持不变。") }
                 info = Esp32Info.apply(info, line, System.currentTimeMillis(), 0) ?: continue
                 if (line.startsWith("# saude ")) return info
             }
         } catch (e: IOException) {
-            senhaRecusada(link.senhaResposta)?.let { fail("$it A versão atual continua.") }
-            fail("A conexão com o ESP32 caiu antes de começar. A versão atual continua.")
+            senhaRecusada(link.senhaResposta)?.let { fail("$it 当前版本仍保持不变。") }
+            fail("在开始前与 ESP32 的连接已断开。当前版本仍保持不变。")
         }
     }
 
     /** Mensagem se o ESP32 recusou a senha do Bluetooth nesta conexão (firmware 2.7); null se não. */
     internal fun senhaRecusada(r: EscutaSenha.Resposta?): String? = when (r) {
-        EscutaSenha.Resposta.Errada -> "o ESP32 recusou a senha do Bluetooth. Digite a senha em Ajustes → Escuta CAN → Senha do Bluetooth."
-        is EscutaSenha.Resposta.Espera -> "o ESP32 recusou a senha do Bluetooth (muitas tentativas erradas). Espere${r.segundos?.let { " $it s" }.orEmpty()} e confira a senha em Ajustes → Escuta CAN."
+        EscutaSenha.Resposta.Errada -> "ESP32 拒绝了蓝牙密码。请在“设置 → CAN 监听 → 蓝牙密码”中输入密码。"
+        is EscutaSenha.Resposta.Espera -> "ESP32 拒绝了蓝牙密码（错误尝试次数过多）。请等待${r.segundos?.let { " $it 秒" }.orEmpty()}并在“设置 → CAN 监听”中检查密码。"
         else -> null
     }?.replaceFirstChar { it.uppercase() }
 }

@@ -3,10 +3,10 @@
    feita. Os itens do manual do veículo só sugerem valores no select. Os arquivos app-*.js compartilham o escopo
    global e são carregados em ordem (index.html). */
 const MT_LEVEL = {
-  DUE: { text: 'Vencido', cls: 'pill-bad' },
-  SOON: { text: 'Perto de vencer', cls: 'pill-warn' },
-  OK: { text: 'Em dia', cls: 'pill-ok' },
-  UNKNOWN: { text: 'Sem registro', cls: '' },
+  DUE: { text: '已逾期', cls: 'pill-bad' },
+  SOON: { text: '即将到期', cls: 'pill-warn' },
+  OK: { text: '正常', cls: 'pill-ok' },
+  UNKNOWN: { text: '无记录', cls: '' },
 };
 const MT_OUTRO = '__outro__';
 const dateOnly = (ms) => new Date(ms).toLocaleDateString('pt-BR');
@@ -72,12 +72,12 @@ const mtRecNext = mtLinkNext('mt-rec', 'mt-rec-km', 'mt-rec-when');
 
 /* ---------------------------------------------------------------- lista */
 function mtWhenText(s) {
-  if (!s || s.level === 'UNKNOWN') return 'Registre a última vez e a próxima troca.';
+  if (!s || s.level === 'UNKNOWN') return '请记录上次更换和下次更换。';
   const p = [];
-  if (s.remainingKm != null) p.push(s.remainingKm <= 0 ? `vencido há ${fmt(-s.remainingKm, 0)} km (era aos ${fmt(s.nextKm, 0)} km)` : `faltam ${fmt(s.remainingKm, 0)} km (aos ${fmt(s.nextKm, 0)} km)`);
-  else if (s.nextKm != null) p.push(`aos ${fmt(s.nextKm, 0)} km`);
-  if (s.remainingDays != null) p.push(s.remainingDays < 0 ? `vencido há ${-s.remainingDays} dias` : `até ${dateOnly(s.nextAt)} (${s.remainingDays} dias)`);
-  return p.join(' · ') || 'Sem próxima troca anotada.';
+  if (s.remainingKm != null) p.push(s.remainingKm <= 0 ? `已超期 ${fmt(-s.remainingKm, 0)} km（应在 ${fmt(s.nextKm, 0)} km 时更换）` : `还剩 ${fmt(s.remainingKm, 0)} km（在 ${fmt(s.nextKm, 0)} km 时更换）`);
+  else if (s.nextKm != null) p.push(`在 ${fmt(s.nextKm, 0)} km 时`);
+  if (s.remainingDays != null) p.push(s.remainingDays < 0 ? `已超期 ${-s.remainingDays} 天` : `至 ${dateOnly(s.nextAt)}（还剩 ${s.remainingDays} 天）`);
+  return p.join(' · ') || '尚未记录下次更换。';
 }
 
 /* ---------------------------------------------------------------- óleo do motor (vida pelo uso) */
@@ -100,21 +100,21 @@ function oilFillAll() {
   const visc = mtOil.viscosities.map((v) => [v, v]);
   const bases = mtOil.bases.map((b) => [b.id, b.label]);
   const api = mtOil.apiGrades.map((a) => [a, 'API ' + a]);
-  for (const id of ['mt-oil-visc', 'mt-rec-oil-visc']) oilFill(id, visc, 'Não sei');
-  for (const id of ['mt-oil-base', 'mt-rec-oil-base']) oilFill(id, bases, 'Não sei');
-  for (const id of ['mt-oil-api', 'mt-rec-oil-api']) oilFill(id, api, 'Não sei');
-  oilFill('mt-oil-spec-visc', visc, 'Não informado');
-  oilFill('mt-oil-spec-api', api, 'Não informada');
+  for (const id of ['mt-oil-visc', 'mt-rec-oil-visc']) oilFill(id, visc, '不知道');
+  for (const id of ['mt-oil-base', 'mt-rec-oil-base']) oilFill(id, bases, '不知道');
+  for (const id of ['mt-oil-api', 'mt-rec-oil-api']) oilFill(id, api, '不知道');
+  oilFill('mt-oil-spec-visc', visc, '未填写');
+  oilFill('mt-oil-spec-api', api, '未填写');
 }
 
 /** Rótulo do fator de uso, o mesmo do painel. */
-const oilFactorLabel = (f) => (f >= 1.3 ? 'Uso severo' : f > 1.05 ? 'Uso moderado' : 'Uso normal');
+const oilFactorLabel = (f) => (f >= 1.3 ? '严苛工况' : f > 1.05 ? '中等工况' : '正常工况');
 
 /** "5W-30 API SL ou superior" do manual, para os avisos. */
 function oilSpecText(it) {
   const p = [];
   if (it.oilViscosity) p.push(it.oilViscosity);
-  if (it.oilApiMin) p.push(`API ${it.oilApiMin} ou superior`);
+  if (it.oilApiMin) p.push(`API ${it.oilApiMin} 或更高`);
   return p.join(' ');
 }
 
@@ -124,13 +124,13 @@ function oilBlock(it, lv) {
   if (!o) return '';
   const used = [o.viscosity, oilBaseLabel(o.base), o.api ? 'API ' + o.api : ''].filter(Boolean).join(' · ');
   const life = o.lifePct != null
-    ? html`<div class="oil-life-head"><span>Vida do óleo</span><b>${fmt(o.lifePct, 0)}%</b></div>
+    ? html`<div class="oil-life-head"><span>机油寿命</span><b>${fmt(o.lifePct, 0)}%</b></div>
       <progress class="fw-progress oil-life ${lv}" max="100" value="${Math.round(o.lifePct)}"></progress>
-      <div class="small">${fmt(o.usedKm, 0)} km de uso em ${fmt(o.realKm, 0)} km rodados · ${oilFactorLabel(o.factor)} ${fmt(o.factor, 1)}× · troca aos ${fmt(o.intervalKm, 0)} km de uso</div>`
-    : html`<div class="small muted">Vida do óleo: aparece depois das primeiras viagens com o motor lido pelo app.</div>`;
+      <div class="small">已行驶 ${fmt(o.realKm, 0)} km，其中机油使用 ${fmt(o.usedKm, 0)} km · ${oilFactorLabel(o.factor)} ${fmt(o.factor, 1)}× · 使用 ${fmt(o.intervalKm, 0)} km 后更换</div>`
+    : html`<div class="small muted">机油寿命：应用读取到发动机运行的前几次行程后显示。</div>`;
   return html`<div class="oil-life-box">${life}
-    ${used ? html`<div class="small">Óleo colocado: <span class="no-num">${used}</span></div>` : ''}
-    ${o.specOk ? '' : html`<div class="small flag-warn">Óleo colocado fora do manual. O manual pede ${oilSpecText(it)}.</div>`}</div>`;
+    ${used ? html`<div class="small">已加注机油：<span class="no-num">${used}</span></div>` : ''}
+    ${o.specOk ? '' : html`<div class="small flag-warn">所加注机油不符合手册要求。手册要求 ${oilSpecText(it)}。</div>`}</div>`;
 }
 
 function mtOilShow() {
@@ -144,57 +144,57 @@ function mtFillSelect() {
   const cur = sel.value;
   sel.textContent = '';
   const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
-  add('', 'Escolha o item…');
+  add('', '选择保养项目…');
   mtPresets.forEach((p, i) => add(String(i), p.name));
-  add(MT_OUTRO, 'Outro…');
+  add(MT_OUTRO, '其他…');
   if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
 }
 
 /* ---------------------------------------------------------------- Saúde do carro (pré-diagnóstico) */
-const HL_LEVEL = { NO_DATA: ['Sem dados', 'pill'], LEARNING: ['Aprendendo', 'pill'], OK: ['Normal', 'pill pill-ok'], WATCH: ['Atenção', 'pill pill-warn'], ALERT: ['Verificar', 'pill pill-bad'] };
+const HL_LEVEL = { NO_DATA: ['无数据', 'pill'], LEARNING: ['学习中', 'pill'], OK: ['正常', 'pill pill-ok'], WATCH: ['注意', 'pill pill-warn'], ALERT: ['需检查', 'pill pill-bad'] };
 const HL_SUB = {
-  central: 'Central (injeção)', cooling: 'Arrefecimento', electric: 'Elétrica', intake: 'Admissão', idle: 'Marcha lenta',
-  mixture: 'Mistura', exhaust: 'Escape', sensors: 'Sensores de temperatura', clutch: 'Embreagem',
+  central: '控制单元（喷射）', cooling: '冷却系统', electric: '电气系统', intake: '进气系统', idle: '怠速',
+  mixture: '混合气', exhaust: '排气系统', sensors: '温度传感器', clutch: '离合器',
 };
 /** Texto de cada checagem: o valor da última viagem e, fora do normal, o que olhar. */
 const HL_CHECK = {
-  warmup: (v, f) => (f ? `Demorou ${fmt(v, 0)} min para chegar a 80 °C: a válvula termostática pode estar presa aberta (ou o dia estava muito frio).` : `Chegou a 80 °C em ${fmt(v, 0)} min depois da partida a frio.`),
-  road_cool: (v, f) => (f ? 'Esfriou abaixo de 75 °C na estrada com o motor já quente: a válvula termostática pode estar presa aberta.' : 'Manteve a temperatura na estrada.'),
-  overheat: (v, f) => (f ? `Chegou a ${fmt(v, 0)} °C e passou um tempo acima da 2ª velocidade da ventoinha: confira o nível do líquido, a ventoinha e a termostática.` : `Máxima de ${fmt(v, 0)} °C.`),
-  charging: (v, f) => (f ? `${fmt(v, 2)} V acima de 1.500 rpm: ${v < 13.5 ? 'o alternador pode não estar carregando bem' : 'acima do normal, verifique o regulador do alternador'} (o normal é 13,5 a 14,7 V).` : `${fmt(v, 2)} V acima de 1.500 rpm.`),
-  rest_v: (v, f) => (f ? `${fmt(v, 2)} V em repouso, antes da partida: bateria descarregada ou fraca.` : `${fmt(v, 2)} V em repouso${hlSoc(v)}.`),
-  crank_v: (v, f) => (f ? `Caiu a ${fmt(v, 2)} V na partida, abaixo do normal deste carro ou de 9,6 V: bateria perdendo força ou motor de partida puxando demais.` : `${fmt(v, 2)} V na partida.`),
-  crank_s: (v, f) => (f ? `A partida levou ${fmt(v, 1)} s girando (somando as tentativas), mais que o normal: bateria, motor de partida, bomba de combustível ou ignição.` : `Pegou em ${fmt(v, 1)} s.`),
-  idle_vacuum: (v, f) => (f ? `MAP em marcha lenta a ${fmt(v * 100, 0)}% da pressão do ar, acima do normal deste carro: vácuo fraco. Vale olhar entrada de ar falso, mangueiras, cânister e compressão.` : `MAP em marcha lenta a ${fmt(v * 100, 0)}% da pressão do ar.`),
-  map_offset: (v, f) => (f ? `O sensor MAP marca ${fmt(Math.abs(v), 1)} kPa ${v > 0 ? 'acima' : 'abaixo'} da pressão do ar com o motor parado: sensor desregulado ou mangueira obstruída.` : `Sensor MAP a ${fmt(v, 1)} kPa da pressão do ar com o motor parado.`),
-  idle_rpm: (v, f) => (f ? `A rotação oscila ±${fmt(v, 0)} rpm em marcha lenta quente: corpo de borboleta sujo, ar falso ou vela/cabo.` : `Rotação estável em marcha lenta (±${fmt(v, 0)} rpm).`),
-  idle_level: (v, f) => (f ? `Marcha lenta quente em ${fmt(v, 0)} rpm, longe do que o manual do motor pede ou do normal deste carro: corpo de borboleta sujo, pedal do acelerador ou ar falso.` : `Marcha lenta quente em ${fmt(v, 0)} rpm.`),
+  warmup: (v, f) => (f ? `用了 ${fmt(v, 0)} min 才达到 80 °C：节温器可能卡在常开位置（或当天非常寒冷）。` : `冷启动后 ${fmt(v, 0)} min 达到 80 °C。`),
+  road_cool: (v, f) => (f ? '热机行驶时冷却液温度降到 75 °C 以下：节温器可能卡在常开位置。' : '行驶时温度保持稳定。'),
+  overheat: (v, f) => (f ? `达到 ${fmt(v, 0)} °C，并有一段时间超过风扇第 2 挡温度：请检查冷却液液位、风扇和节温器。` : `最高 ${fmt(v, 0)} °C。`),
+  charging: (v, f) => (f ? `${fmt(v, 2)} V（1.500 rpm 以上）：${v < 13.5 ? '发电机可能充电不良' : '高于正常值，请检查发电机调节器'}（正常为 13,5 至 14,7 V）。` : `${fmt(v, 2)} V（1.500 rpm 以上）。`),
+  rest_v: (v, f) => (f ? `${fmt(v, 2)} V（静止、启动前）：蓄电池电量耗尽或不足。` : `${fmt(v, 2)} V 静止${hlSoc(v)}。`),
+  crank_v: (v, f) => (f ? `启动时降至 ${fmt(v, 2)} V，低于本车正常值或 9,6 V：蓄电池性能下降或起动机负载过大。` : `启动时 ${fmt(v, 2)} V。`),
+  crank_s: (v, f) => (f ? `启动时拖动 ${fmt(v, 1)} s（累计各次尝试），超过正常值：可能是蓄电池、起动机、燃油泵或点火系统。` : `着车用时 ${fmt(v, 1)} s。`),
+  idle_vacuum: (v, f) => (f ? `怠速时 MAP 为大气压力的 ${fmt(v * 100, 0)}%，高于本车正常值：真空度偏弱。建议检查漏气、软管、碳罐和气缸压缩。` : `怠速时 MAP 为大气压力的 ${fmt(v * 100, 0)}%。`),
+  map_offset: (v, f) => (f ? `发动机关闭时，MAP 传感器读数比大气压力${v > 0 ? '高' : '低'} ${fmt(Math.abs(v), 1)} kPa：传感器失准或软管堵塞。` : `发动机关闭时，MAP 传感器与大气压力相差 ${fmt(v, 1)} kPa。`),
+  idle_rpm: (v, f) => (f ? `热机怠速时转速波动 ±${fmt(v, 0)} rpm：节气门体脏污、漏气或火花塞/高压线问题。` : `怠速转速稳定（±${fmt(v, 0)} rpm）。`),
+  idle_level: (v, f) => (f ? `热机怠速 ${fmt(v, 0)} rpm，明显偏离发动机手册要求或本车正常值：节气门体脏污、油门踏板或漏气。` : `热机怠速 ${fmt(v, 0)} rpm。`),
   stft_idle: (v, f) => (f
-    ? `Em marcha lenta a injeção ${v > 0 ? 'acrescenta' : 'tira'} ${fmt(Math.abs(v), 1)}% de combustível, fora do normal. Se for só na marcha lenta, o mais comum é ar falso (mangueira, junta do coletor, válvula do cânister).`
-    : `Mistura em marcha lenta com correção de ${fmt(v, 1)}%.`),
+    ? `怠速时喷射系统${v > 0 ? '增加' : '减少'}了 ${fmt(Math.abs(v), 1)}% 燃油，超出正常范围。若仅在怠速时出现，最常见的是漏气（软管、进气歧管垫、碳罐电磁阀）。`
+    : `怠速混合气修正为 ${fmt(v, 1)}%。`),
   stft_cruise: (v, f) => (f
-    ? `Rodando, a injeção ${v > 0 ? 'acrescenta' : 'tira'} ${fmt(Math.abs(v), 1)}% de combustível, fora do normal. Se acontecer também na marcha lenta, aponta combustível ou injeção (bomba, filtro, bicos, pressão) ou um sensor.`
-    : `Mistura rodando com correção de ${fmt(v, 1)}%.`),
+    ? `行驶时喷射系统${v > 0 ? '增加' : '减少'}了 ${fmt(Math.abs(v), 1)}% 燃油，超出正常范围。若怠速时也出现，则指向燃油或喷射系统（燃油泵、滤清器、喷油嘴、压力）或某个传感器。`
+    : `行驶混合气修正为 ${fmt(v, 1)}%。`),
   o2_post: (v, f) => (f
-    ? `A sonda depois do catalisador fica em ${fmt(v, 2)} V, baixa demais com o motor quente: costuma ser ar entrando no escapamento antes dela (junta ou furo) ou a própria sonda.`
-    : `Sonda depois do catalisador em ${fmt(v, 2)} V (catalisador trabalhando).`),
+    ? `热机时催化器后氧传感器电压为 ${fmt(v, 2)} V，偏低：通常是排气在到达该传感器前漏入空气（垫片或破孔），或传感器本身故障。`
+    : `催化器后氧传感器 ${fmt(v, 2)} V（催化器正常工作）。`),
   temp_plaus: (v, f) => (f
-    ? `Logo depois da partida a frio, o ar admitido estava ${fmt(Math.abs(v), 0)} °C ${v > 0 ? 'mais quente' : 'mais frio'} que a água; parados há horas, os dois deveriam estar perto. Um dos sensores pode estar errado (ou o carro ficou ao sol).`
-    : `Sensores de temperatura batendo na partida a frio (diferença de ${fmt(Math.abs(v), 0)} °C).`),
+    ? `冷启动后，进气温度比冷却液温度${v > 0 ? '高' : '低'} ${fmt(Math.abs(v), 0)} °C；车辆已停放数小时，两者本应接近。可能某个传感器不准（或车辆停在阳光下）。`
+    : `冷启动时温度传感器读数一致（相差 ${fmt(Math.abs(v), 0)} °C）。`),
   clutch_slip: (v, f) => (f
-    ? `Sob carga, a rotação sobe ${fmt(v, 1)}% acima do que a marcha pede: a embreagem pode estar patinando (disco gasto, platô ou ajuste do cabo).`
-    : `Embreagem segurando sob carga (diferença de ${fmt(v, 1)}%).`),
+    ? `带负荷时转速比挡位对应转速高 ${fmt(v, 1)}%：离合器可能打滑（摩擦片磨损、压盘或拉索调整问题）。`
+    : `带负荷时离合器抓得住（相差 ${fmt(v, 1)}%）。`),
 };
 const HL_EMPTY = {
-  warmup: 'Ainda sem partida a frio.', road_cool: 'Ainda sem trecho de estrada com o motor quente.', overheat: 'Ainda sem motor aquecido.',
-  charging: 'Ainda sem trecho acima de 1.500 rpm.', rest_v: 'Tensão em repouso: precisa do divisor da bateria no ESP32.', crank_v: 'Queda na partida: precisa do divisor da bateria e do firmware 1.7 no ESP32.',
-  crank_s: 'Tempo de partida: precisa do divisor da bateria e do firmware 2.4 no ESP32.',
-  idle_level: 'Ainda sem marcha lenta quente.',
-  idle_vacuum: 'Ainda sem marcha lenta quente (parado, sem A/C).', map_offset: 'Ainda sem leitura com a chave ligada e o motor parado.', idle_rpm: 'Ainda sem marcha lenta quente.',
-  stft_idle: 'Ainda sem marcha lenta quente.', stft_cruise: 'Ainda sem trecho rodando leve com o motor quente.',
-  o2_post: 'Ainda sem 5 min de motor quente (ou o perfil não lê a sonda depois do catalisador).',
-  temp_plaus: 'Ainda sem partida a frio, depois de o carro ficar parado por horas.',
-  clutch_slip: 'Ainda sem aceleração forte numa marcha (ou o perfil não tem as relações das marchas).',
+  warmup: '尚无冷启动记录。', road_cool: '尚无热机行驶路段记录。', overheat: '尚无热机运行记录。',
+  charging: '尚无 1.500 rpm 以上运行记录。', rest_v: '静止电压：需要在 ESP32 上安装蓄电池分压电路。', crank_v: '启动压降：需要蓄电池分压电路和 ESP32 固件 1.7。',
+  crank_s: '启动时间：需要蓄电池分压电路和 ESP32 固件 2.4。',
+  idle_level: '尚无热机怠速记录。',
+  idle_vacuum: '尚无热机怠速记录（静止、未开空调）。', map_offset: '尚无点火开关打开、发动机关闭时的读数。', idle_rpm: '尚无热机怠速记录。',
+  stft_idle: '尚无热机怠速记录。', stft_cruise: '尚无热机轻负荷行驶路段记录。',
+  o2_post: '尚无发动机热机 5 min 的记录（或配置档案不读取催化器后氧传感器）。',
+  temp_plaus: '尚无车辆停放数小时后的冷启动记录。',
+  clutch_slip: '尚无某挡位下的强力加速记录（或配置档案没有各挡位传动比）。',
 };
 // Na mistura, a atenção vem da mediana das últimas viagens (não de uma viagem só): o texto segue o estado da checagem.
 const HL_ROLLING = new Set(['stft_idle', 'stft_cruise']);
@@ -203,7 +203,7 @@ const hlFlagged = (c) => c.lastFlagged || (HL_ROLLING.has(c.id) && c.level === '
 const HL_DRIFT_UNIT = { rest_v: [' V', 2, 1], crank_v: [' V', 2, 1], crank_s: [' s', 1, 1], charging: [' V', 2, 1], idle_vacuum: ['%', 0, 100], idle_level: [' rpm', 0, 1] };
 function hlDriftText(id, d) {
   const [unit, digits, mult] = HL_DRIFT_UNIT[id] || ['', 2, 1];
-  return ` Mudando aos poucos: o normal deste carro era ${fmt(d.from * mult, digits)}${unit} e as últimas viagens ficam em ${fmt(d.to * mult, digits)}${unit}.`;
+  return ` 缓慢变化：本车正常值原为 ${fmt(d.from * mult, digits)}${unit}，最近几次行程为 ${fmt(d.to * mult, digits)}${unit}。`;
 }
 /** Carga estimada pela tensão em repouso (tabela BCI; vale com a bateria parada há horas). */
 function hlSoc(v) {
@@ -215,24 +215,24 @@ function hlSoc(v) {
     const i = t.findIndex((x) => x[0] >= v);
     p = t[i - 1][1] + (v - t[i - 1][0]) / (t[i][0] - t[i - 1][0]) * (t[i][1] - t[i - 1][1]);
   }
-  return ` (carga ≈ ${fmt(p, 0)}%, se a bateria estava parada há horas)`;
+  return `（电量约 ${fmt(p, 0)}%，前提是蓄电池已静置数小时）`;
 }
 let hlData = null;
 
 /** Bateria do ESP32 fora da rede do carro na última viagem: o repouso e a partida dela foram descartados. */
 function hlEspBattLine(e) {
   if (!e || !e.off) return null;
-  return `A bateria lida pelo ESP32 ficou ${fmt(Math.abs(e.diff), 1)} V ${e.diff < 0 ? 'abaixo' : 'acima'} da rede do carro na última viagem: repouso e partida descartados. Não é defeito do carro; confira a alimentação da placa (fusível, emendas e terra).`;
+  return `上次行程中，ESP32 读取的蓄电池电压比车辆电网${e.diff < 0 ? '低' : '高'} ${fmt(Math.abs(e.diff), 1)} V：静止和启动数据已丢弃。这不是车辆故障；请检查板卡供电（保险丝、接头和接地）。`;
 }
 
 function hlCentralLines(c) {
-  if (!c) return ['Ainda sem leitura da central.'];
+  if (!c) return ['尚无控制单元读数。'];
   const out = [];
-  if (c.mil) out.push('Luz de injeção acesa.');
-  if (c.confirmed.length) out.push('Códigos confirmados: ' + c.confirmed.join(', ') + ' (veja a aba Falhas).');
-  if (c.pending.length) out.push('Códigos pendentes: ' + c.pending.join(', ') + '.');
-  if (!out.length) out.push('Sem luz de injeção e sem códigos.');
-  if (c.incomplete && c.incomplete.length) out.push('Testes da própria central ainda não concluídos: ' + c.incomplete.join(', ') + ' (normal depois de desligar a bateria ou apagar códigos).');
+  if (c.mil) out.push('发动机故障灯亮起。');
+  if (c.confirmed.length) out.push('已确认故障码：' + c.confirmed.join(', ') + '（请查看“故障”标签页）。');
+  if (c.pending.length) out.push('待处理故障码：' + c.pending.join(', ') + '。');
+  if (!out.length) out.push('发动机故障灯未亮，无故障码。');
+  if (c.incomplete && c.incomplete.length) out.push('控制单元自检尚未完成：' + c.incomplete.join(', ') + '（断开蓄电池或清除故障码后属正常现象）。');
   return out;
 }
 
@@ -262,8 +262,8 @@ function renderHealth() {
       const z = document.createElement('button');
       z.className = 'pill hl-zero';
       z.dataset.hlZero = sub.id;
-      z.textContent = 'Zerar';
-      z.setAttribute('aria-label', `Zerar ${HL_SUB[sub.id] || sub.id}`);
+      z.textContent = '清零';
+      z.setAttribute('aria-label', `清零 ${HL_SUB[sub.id] || sub.id}`);
       side.append(z);
     }
     side.append(pill);
@@ -272,11 +272,11 @@ function renderHealth() {
     const lines = sub.id === 'central'
       ? hlCentralLines(hlData.central).map((t) => [t, sub.level !== 'OK'])
       : sub.checks.map((c) => {
-        if (c.value == null) return [HL_EMPTY[c.id] || 'Sem dados.', false];
+        if (c.value == null) return [HL_EMPTY[c.id] || '无数据。', false];
         const txt = HL_CHECK[c.id] ? HL_CHECK[c.id](c.value, hlFlagged(c)) : String(c.value);
-        const rep = c.flagged ? ` Fora do normal em ${c.flagged} das últimas ${c.recent} viagens.`
+        const rep = c.flagged ? ` 最近 ${c.recent} 次行程中有 ${c.flagged} 次异常。`
           : c.drift ? hlDriftText(c.id, c.drift)
-            : c.level === 'LEARNING' ? ' Aprendendo o normal deste carro (5 viagens).' : '';
+            : c.level === 'LEARNING' ? ' 正在学习本车正常值（5 次行程）。' : '';
         return [txt + rep, c.level === 'WATCH' || c.level === 'ALERT'];
       });
     const espLine = sub.id === 'electric' ? hlEspBattLine(hlData.espBatt) : null;
@@ -294,7 +294,7 @@ function renderHealth() {
 
 $('hl-share').addEventListener('click', () => {
   if (!hlData) return;
-  const lines = ['Saúde do carro (pré-diagnóstico do app; sugere verificar, não é diagnóstico)', ''];
+  const lines = ['车辆健康（应用预诊断；仅建议检查，并非诊断结论）', ''];
   for (const sub of hlData.subsystems) {
     lines.push(`${HL_SUB[sub.id] || sub.id}: ${HL_LEVEL[sub.level][0]}`);
     if (sub.id === 'central') hlCentralLines(hlData.central).forEach((t) => lines.push('- ' + t));
@@ -307,13 +307,13 @@ $('hl-list').addEventListener('click', (e) => {
   const b = e.target.closest('[data-hl-zero]');
   if (!b) return;
   const nome = HL_SUB[b.dataset.hlZero] || b.dataset.hlZero;
-  if (!confirm(`Zerar ${nome}? Só o histórico desta parte é apagado e ela volta a observar do zero; as outras continuam. Faça com o carro parado: uma viagem em andamento volta a contar.`)) return;
-  okOrToast(bridge.clearHealthPart(b.dataset.hlZero), `${nome}: zerado.`);
+  if (!confirm(`清零${nome}？仅清除该部分的历史记录，它将重新开始观察；其他部分不受影响。请在车辆静止时操作：进行中的行程会重新计入。`)) return;
+  okOrToast(bridge.clearHealthPart(b.dataset.hlZero), `${nome}：已清零。`);
   renderHealth();
 });
 $('hl-reset').addEventListener('click', () => {
-  if (!confirm('Recomeçar todo o pré-diagnóstico? O histórico de todas as partes é apagado e o app volta a observar do zero (bom depois de um conserto grande). Para uma parte só, use o Zerar dela.')) return;
-  okOrToast(bridge.clearHealth(), 'Pré-diagnóstico recomeçado.');
+  if (!confirm('重新开始全部预诊断？所有部分的历史记录都会被清除，应用将从头观察（适合大修之后）。若只需重置某一部分，请使用该部分的“清零”。')) return;
+  okOrToast(bridge.clearHealth(), '预诊断已重新开始。');
   renderHealth();
 });
 
@@ -338,7 +338,7 @@ async function loadMaintenance() {
   mtItems = {};
   const services = data.items.filter((i) => !isDoc(i));
   const lb = $('mt-list');
-  lb.innerHTML = html`${services.length ? '' : emptyState('maint', 'Nenhum item ainda', 'Escolha um item no formulário e anote a próxima troca: o app avisa pelo hodômetro ou pela data.')}`;
+  lb.innerHTML = html`${services.length ? '' : emptyState('maint', '尚无保养项目', '请在表单中选择项目并记录下次更换：应用会根据里程表或日期提醒您。')}`;
   renderDocs(data.items.filter(isDoc));
   services.forEach((it) => {
     mtItems[it.id] = it;
@@ -348,16 +348,16 @@ async function loadMaintenance() {
     el.className = 'item';
     el.innerHTML = html`<b class="no-num">${it.name}</b> <span class="pill ${lv.cls}">${lv.text}</span>
       <div class="small">${mtWhenText(it.status)}</div>
-      <div class="kv"><span>${last ? 'última: ' + dateOnly(last.timestamp) + (last.odometerKm != null ? ' · ' + fmt(last.odometerKm, 0) + ' km' : '') : 'nunca registrado'}</span></div>
+      <div class="kv"><span>${last ? '上次：' + dateOnly(last.timestamp) + (last.odometerKm != null ? ' · ' + fmt(last.odometerKm, 0) + ' km' : '') : '从未记录'}</span></div>
       ${oilBlock(it, lv.cls)}
       ${it.notes ? html`<div class="small muted no-num">${it.notes}</div>` : ''}
-      ${it.records.length ? html`<details class="small"><summary>Histórico (${it.records.length})</summary>${it.records.map((r) =>
-        html`<div class="kv"><span>${dateOnly(r.timestamp)}</span><span>${r.odometerKm != null ? fmt(r.odometerKm, 0) + ' km' : 'sem km'}</span>${r.oilViscosity || r.oilBase ? html`<span class="no-num">${[r.oilViscosity, oilBaseLabel(r.oilBase)].filter(Boolean).join(' ')}</span>` : ''}
+      ${it.records.length ? html`<details class="small"><summary>历史记录（${it.records.length}）</summary>${it.records.map((r) =>
+        html`<div class="kv"><span>${dateOnly(r.timestamp)}</span><span>${r.odometerKm != null ? fmt(r.odometerKm, 0) + ' km' : '无 km'}</span>${r.oilViscosity || r.oilBase ? html`<span class="no-num">${[r.oilViscosity, oilBaseLabel(r.oilBase)].filter(Boolean).join(' ')}</span>` : ''}
         <span>${r.cost != null ? 'R$ ' + fmt(r.cost, 2) : ''}</span><span>${r.notes || ''}</span>
-        <button class="btn btn-small btn-danger-outline" data-mt-rdel="${r.id}">Apagar</button></div>`)}</details>` : ''}
-      <div class="actions"><button class="btn btn-small btn-primary" data-mt-done="${it.id}">Feito</button>
-      <button class="btn btn-small" data-mt-edit="${it.id}">Editar</button>
-      <button class="btn btn-small btn-danger-outline" data-mt-del="${it.id}">Apagar</button></div>`;
+        <button class="btn btn-small btn-danger-outline" data-mt-rdel="${r.id}">删除</button></div>`)}</details>` : ''}
+      <div class="actions"><button class="btn btn-small btn-primary" data-mt-done="${it.id}">已完成</button>
+      <button class="btn btn-small" data-mt-edit="${it.id}">编辑</button>
+      <button class="btn btn-small btn-danger-outline" data-mt-del="${it.id}">删除</button></div>`;
     lb.appendChild(el);
   });
 }
@@ -367,23 +367,23 @@ async function loadMaintenance() {
    o aviso, o backup e o envio ao painel são os mesmos. */
 function renderDocs(docs) {
   const box = $('doc-list');
-  box.innerHTML = html`${docs.length ? '' : emptyState('file', 'Nenhum documento ainda', 'Anote o vencimento do licenciamento, do IPVA, do seguro e da CNH: o app avisa 30 dias antes.')}`;
+  box.innerHTML = html`${docs.length ? '' : emptyState('file', '尚无证件记录', '请记录 licenciamento（车辆年检）、IPVA（机动车税）、保险和 CNH（驾驶证）的到期日：应用会提前 30 天提醒。')}`;
   docs.forEach((it) => {
     mtItems[it.id] = it;
     const lv = MT_LEVEL[it.status.level] || MT_LEVEL.UNKNOWN;
     const last = it.records[0];
     const el = document.createElement('div');
     el.className = 'item';
-    el.innerHTML = html`<b class="no-num">${it.name}</b> <span class="pill ${lv.cls}">${it.status.level === 'UNKNOWN' ? 'Sem vencimento' : lv.text}</span>
+    el.innerHTML = html`<b class="no-num">${it.name}</b> <span class="pill ${lv.cls}">${it.status.level === 'UNKNOWN' ? '无到期日' : lv.text}</span>
       <div class="small">${mtWhenText(it.status)}</div>
-      <div class="kv"><span>${last ? 'renovado em ' + dateOnly(last.timestamp) : 'sem renovação anotada'}${it.intervalMonths ? ' · renova a cada ' + it.intervalMonths + (it.intervalMonths > 1 ? ' meses' : ' mês') : ''}</span></div>
+      <div class="kv"><span>${last ? '续期于 ' + dateOnly(last.timestamp) : '无续期记录'}${it.intervalMonths ? ' · 每 ' + it.intervalMonths + ' 个月续期一次' : ''}</span></div>
       ${it.notes ? html`<div class="small muted no-num">${it.notes}</div>` : ''}
-      ${it.records.length ? html`<details class="small"><summary>Renovações (${it.records.length})</summary>${it.records.map((r) =>
+      ${it.records.length ? html`<details class="small"><summary>续期记录（${it.records.length}）</summary>${it.records.map((r) =>
         html`<div class="kv"><span>${dateOnly(r.timestamp)}</span><span>${r.cost != null ? 'R$ ' + fmt(r.cost, 2) : ''}</span><span>${r.notes || ''}</span>
-        <button class="btn btn-small btn-danger-outline" data-mt-rdel="${r.id}">Apagar</button></div>`)}</details>` : ''}
-      <div class="actions"><button class="btn btn-small btn-primary" data-doc-renew="${it.id}">Renovado</button>
-      <button class="btn btn-small" data-doc-edit="${it.id}">Editar</button>
-      <button class="btn btn-small btn-danger-outline" data-mt-del="${it.id}">Apagar</button></div>`;
+        <button class="btn btn-small btn-danger-outline" data-mt-rdel="${r.id}">删除</button></div>`)}</details>` : ''}
+      <div class="actions"><button class="btn btn-small btn-primary" data-doc-renew="${it.id}">已续期</button>
+      <button class="btn btn-small" data-doc-edit="${it.id}">编辑</button>
+      <button class="btn btn-small btn-danger-outline" data-mt-del="${it.id}">删除</button></div>`;
     box.appendChild(el);
   });
 }
@@ -393,9 +393,9 @@ function docFillSelect() {
   const cur = sel.value;
   sel.textContent = '';
   const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
-  add('', 'Escolha o documento…');
+  add('', '选择证件…');
   docPresets.forEach((p, i) => add(String(i), p.name));
-  add(MT_OUTRO, 'Outro…');
+  add(MT_OUTRO, '其他…');
   if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
 }
 
@@ -415,7 +415,7 @@ function docResetForm() {
   $('doc-sel').value = '';
   $('doc-sel').disabled = false;
   $('doc-name-wrap').hidden = true;
-  $('doc-form-title').textContent = 'Novo documento';
+  $('doc-form-title').textContent = '新建证件';
   $('doc-cancel').hidden = true;
 }
 
@@ -423,12 +423,12 @@ $('doc-save').addEventListener('click', async () => {
   const v = $('doc-sel').value;
   const p = v !== '' && v !== MT_OUTRO ? docPresets[Number(v)] : null;
   const name = docEditingId != null || v === MT_OUTRO ? $('doc-name').value.trim() : (p ? p.name : '');
-  if (!name) { toast('Escolha o documento ou dê um nome.', true); return; }
+  if (!name) { toast('请选择证件或输入名称。', true); return; }
   const nextAt = fromDateInput($('doc-next').value);
-  if (!nextAt) { toast('Informe a data de vencimento.', true); return; }
+  if (!nextAt) { toast('请填写到期日期。', true); return; }
   const body = { kind: 'document', id: docEditingId, name, notes: $('doc-notes').value.trim(), nextAt, months: numOrNull($('doc-months').value) };
   const vencido = nextAt < Date.now();
-  const ok = (docEditingId == null ? 'Documento salvo' : 'Documento alterado') + (vencido ? '. Ele já está vencido: aparece em vermelho e o app vai lembrar você.' : '');
+  const ok = (docEditingId == null ? '证件已保存' : '证件已修改') + (vencido ? '。该证件已逾期：会以红色显示，应用将提醒您。' : '');
   if (await mtCall((id) => bridge.saveMaintenanceItem(id, JSON.stringify(body)), ok)) docResetForm();
 });
 $('doc-cancel').addEventListener('click', docResetForm);
@@ -449,9 +449,9 @@ $('doc-rec-cancel').addEventListener('click', () => { $('doc-rec-form').hidden =
 $('doc-rec-save').addEventListener('click', async () => {
   if (docRenewingId == null) return;
   const nextAt = fromDateInput($('doc-rec-next').value);
-  if (!nextAt) { toast('Informe o novo vencimento.', true); return; }
+  if (!nextAt) { toast('请填写新的到期日。', true); return; }
   const body = { itemId: docRenewingId, timestamp: doneDateInput($('doc-rec-when').value), nextAt, cost: numOrNull($('doc-rec-cost').value), notes: $('doc-rec-notes').value.trim() };
-  if (await mtCall((id) => bridge.addMaintenanceRecord(id, JSON.stringify(body)), 'Renovação registrada')) {
+  if (await mtCall((id) => bridge.addMaintenanceRecord(id, JSON.stringify(body)), '续期已记录')) {
     $('doc-rec-form').hidden = true;
     docRenewingId = null;
   }
@@ -486,15 +486,15 @@ function mtResetForm() {
   mtNext.set({});
   $('mt-wear').checked = false;
   ['mt-oil-spec-visc', 'mt-oil-spec-api', 'mt-oil-visc', 'mt-oil-base', 'mt-oil-api'].forEach((id) => { $(id).value = ''; });
-  $('mt-form-title').textContent = 'Novo item de manutenção';
+  $('mt-form-title').textContent = '新建保养项目';
   $('mt-last-wrap').hidden = false;
   $('mt-cancel').hidden = true;
   mtOilShow();
 }
 
 async function mtCall(call, okText) {
-  const r = parse(await nativeAsync(call).catch((e) => JSON.stringify({ ok: false, error: e.message })), { ok: false, error: 'erro' });
-  if (!r.ok) { toast(r.error || 'Não foi possível salvar', true); return null; }
+  const r = parse(await nativeAsync(call).catch((e) => JSON.stringify({ ok: false, error: e.message })), { ok: false, error: '错误' });
+  if (!r.ok) { toast(r.error || '无法保存', true); return null; }
   if (okText) toast(okText);
   loadMaintenance();
   return r;
@@ -508,8 +508,8 @@ function mtItemName() {
 
 $('mt-save').addEventListener('click', async () => {
   const name = mtItemName();
-  if (!name) { toast('Escolha o item ou dê um nome.', true); return; }
-  if (mtEditingId == null && numOrNull($('mt-last-km').value) == null) { toast('Informe o km da última vez (o hodômetro de hoje, se não lembrar).', true); return; }
+  if (!name) { toast('请选择项目或输入名称。', true); return; }
+  if (mtEditingId == null && numOrNull($('mt-last-km').value) == null) { toast('请填写上次更换时的里程（若不记得，可填当前里程表读数）。', true); return; }
   const body = { id: mtEditingId, name, notes: $('mt-notes').value.trim(), ...mtNext.read() };
   if ($('mt-wear').checked) {
     body.wear = WEAR_OIL;
@@ -523,7 +523,7 @@ $('mt-save').addEventListener('click', async () => {
   }
   // Próxima troca já passada (pela data ou pelo km de hoje): cadastra assim mesmo e avisa que já está vencido
   const vencido = (body.nextAt && body.nextAt < Date.now()) || (body.nextKm != null && mtTotalKm != null && body.nextKm <= mtTotalKm);
-  const ok = (mtEditingId == null ? 'Item criado' : 'Item alterado') + (vencido ? '. Ele já está vencido: aparece em vermelho e o app vai lembrar você.' : '');
+  const ok = (mtEditingId == null ? '项目已创建' : '项目已修改') + (vencido ? '。该项目已逾期：会以红色显示，应用将提醒您。' : '');
   if (await mtCall((id) => bridge.saveMaintenanceItem(id, JSON.stringify(body)), ok)) mtResetForm();
 });
 $('mt-cancel').addEventListener('click', mtResetForm);
@@ -546,7 +546,7 @@ function mtOpenRecord(it) {
     $('mt-rec-oil-visc').value = prev.oilViscosity || (mtOil.viscosities.includes(it.oilViscosity) ? it.oilViscosity : '');
     $('mt-rec-oil-base').value = prev.oilBase || '';
     $('mt-rec-oil-api').value = prev.oilApi || '';
-    $('mt-rec-oil-hint').textContent = oilSpecText(it) ? `O manual pede ${oilSpecText(it)}.` : '';
+    $('mt-rec-oil-hint').textContent = oilSpecText(it) ? `手册要求 ${oilSpecText(it)}。` : '';
   }
   $('mt-rec-form').hidden = false;
   $('mt-rec-form').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -554,7 +554,7 @@ function mtOpenRecord(it) {
 $('mt-rec-cancel').addEventListener('click', () => { $('mt-rec-form').hidden = true; mtRecordingId = null; });
 $('mt-rec-save').addEventListener('click', async () => {
   if (mtRecordingId == null) return;
-  if (numOrNull($('mt-rec-km').value) == null) { toast('Informe o km do hodômetro.', true); return; }
+  if (numOrNull($('mt-rec-km').value) == null) { toast('请填写里程表读数（km）。', true); return; }
   const body = {
     itemId: mtRecordingId, timestamp: doneDateInput($('mt-rec-when').value), odometerKm: numOrNull($('mt-rec-km').value),
     cost: numOrNull($('mt-rec-cost').value), notes: $('mt-rec-notes').value.trim(), ...mtRecNext.read(),
@@ -562,7 +562,7 @@ $('mt-rec-save').addEventListener('click', async () => {
   if (!$('mt-rec-oil').hidden) {
     Object.assign(body, { oilViscosity: $('mt-rec-oil-visc').value || null, oilBase: $('mt-rec-oil-base').value || null, oilApi: $('mt-rec-oil-api').value || null });
   }
-  if (await mtCall((id) => bridge.addMaintenanceRecord(id, JSON.stringify(body)), 'Serviço registrado')) {
+  if (await mtCall((id) => bridge.addMaintenanceRecord(id, JSON.stringify(body)), '保养已记录')) {
     $('mt-rec-form').hidden = true;
     mtRecordingId = null;
   }
@@ -583,7 +583,7 @@ function mtListClick(e) {
     $('doc-notes').value = it.notes || '';
     $('doc-next').value = it.status.nextAt ? dateInput(it.status.nextAt) : '';
     $('doc-months').value = it.intervalMonths || '';
-    $('doc-form-title').textContent = 'Editar documento';
+    $('doc-form-title').textContent = '编辑证件';
     $('doc-cancel').hidden = false;
     $('doc-name').focus();
   }
@@ -601,7 +601,7 @@ function mtListClick(e) {
     $('mt-last-when').value = last ? dateInput(last.timestamp) : dateInput(Date.now());
     $('mt-last-km').value = last && last.odometerKm != null ? Math.round(last.odometerKm) : (mtTotalKm != null ? Math.round(mtTotalKm) : '');
     mtNext.set({ nextKmV: it.status.nextKm, nextAtV: it.setNextAt || (it.intervalMonths ? it.status.nextAt : null) });
-    $('mt-form-title').textContent = 'Editar item';
+    $('mt-form-title').textContent = '编辑项目';
     $('mt-last-wrap').hidden = true;
     $('mt-cancel').hidden = false;
     $('mt-wear').checked = it.wear === WEAR_OIL;
@@ -610,11 +610,11 @@ function mtListClick(e) {
     mtOilShow();
     $('mt-name').focus();
   }
-  if (b.dataset.mtDel && confirm(`Apagar "${mtItems[b.dataset.mtDel].name}" e o histórico dele?`)) {
-    mtCall((id) => bridge.deleteMaintenanceItem(id, Number(b.dataset.mtDel)), 'Item apagado');
+  if (b.dataset.mtDel && confirm(`删除“${mtItems[b.dataset.mtDel].name}”及其历史记录？`)) {
+    mtCall((id) => bridge.deleteMaintenanceItem(id, Number(b.dataset.mtDel)), '项目已删除');
   }
-  if (b.dataset.mtRdel && confirm('Apagar este registro?')) {
-    mtCall((id) => bridge.deleteMaintenanceRecord(id, Number(b.dataset.mtRdel)), 'Registro apagado');
+  if (b.dataset.mtRdel && confirm('删除这条记录？')) {
+    mtCall((id) => bridge.deleteMaintenanceRecord(id, Number(b.dataset.mtRdel)), '记录已删除');
   }
 }
 $('mt-list').addEventListener('click', mtListClick);
@@ -641,8 +641,8 @@ function mtMostrarAviso(itens, vencidos) {
   const primeiro = itens[0];
   $('mt-aviso').classList.toggle('due', vencidos);
   const doc = isDoc(primeiro);
-  $('mt-aviso-titulo').textContent = vencidos ? (doc ? 'Documento vencido' : 'Manutenção vencida') : (doc ? 'Documento perto de vencer' : 'Manutenção perto de vencer');
-  $('mt-aviso-texto').textContent = `${primeiro.name}: ${mtWhenText(primeiro.status)}` + (itens.length > 1 ? ` (e mais ${itens.length - 1})` : '');
+  $('mt-aviso-titulo').textContent = vencidos ? (doc ? '证件已逾期' : '保养已逾期') : (doc ? '证件即将到期' : '保养即将到期');
+  $('mt-aviso-texto').textContent = `${primeiro.name}: ${mtWhenText(primeiro.status)}` + (itens.length > 1 ? `（另有 ${itens.length - 1} 项）` : '');
   // Recomeça a barra de tempo
   const barra = $('mt-aviso-barra');
   barra.classList.remove('correndo');

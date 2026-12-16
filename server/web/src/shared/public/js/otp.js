@@ -34,7 +34,7 @@
       box.autocomplete = i === 0 ? 'one-time-code' : 'off';
       box.maxLength = DIGITS; // o preenchimento automático e o colar chegam inteiros na primeira caixa
       box.id = original.id + '-' + (i + 1);
-      box.setAttribute('aria-label', 'Dígito ' + (i + 1) + ' de ' + DIGITS);
+      box.setAttribute('aria-label', '第 ' + (i + 1) + ' 位，共 ' + DIGITS + ' 位');
       boxes.push(box);
       group.appendChild(box);
     }
@@ -42,7 +42,7 @@
 
     var feedback = document.createElement('div');
     feedback.className = 'invalid-feedback';
-    feedback.textContent = 'Digite os 6 números do aplicativo.';
+    feedback.textContent = '请输入应用中的 6 位数字。';
 
     var toggle = null;
     if (recovery) {
@@ -106,7 +106,7 @@
       feedback.classList.remove('d-block');
       original.classList.toggle('d-none', boxesOn);
       original.value = boxesOn ? code() : '';
-      if (toggle) toggle.textContent = boxesOn ? 'Usar um código de recuperação' : 'Usar o código do aplicativo (6 números)';
+      if (toggle) toggle.textContent = boxesOn ? '使用恢复代码' : '使用应用验证码（6 位数字）';
       if (label && boxesOn) label.htmlFor = boxes[0].id;
       if (label && !boxesOn) label.htmlFor = original.id;
     }

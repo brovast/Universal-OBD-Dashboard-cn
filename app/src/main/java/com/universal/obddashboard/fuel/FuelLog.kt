@@ -180,15 +180,15 @@ object FuelLog {
         if (rows.isEmpty()) return emptyList()
         val header = rows[0].map { it.trim().lowercase(Locale.ROOT) }
         val idx = CSV_HEADER.associateWith { header.indexOf(it) }
-        if (idx["data_hora"]!! < 0 || idx["litros"]!! < 0) throw CsvException("Cabeçalho precisa de data_hora e litros")
+        if (idx["data_hora"]!! < 0 || idx["litros"]!! < 0) throw CsvException("表头需要包含 data_hora 和 litros")
         return rows.drop(1).mapIndexed { i, r ->
             fun col(name: String) = idx[name]!!.takeIf { it >= 0 && it < r.size }?.let { r[it].trim() }.orEmpty()
             fun num(name: String) = col(name).replace(',', '.').takeIf { it.isNotEmpty() }?.toDoubleOrNull()
             val line = i + 2
-            val ts = parseTime(col("data_hora"), zone) ?: throw CsvException("Linha $line: data_hora inválida (${col("data_hora")})")
-            val liters = num("litros")?.takeIf { it > 0 } ?: throw CsvException("Linha $line: litros inválido")
+            val ts = parseTime(col("data_hora"), zone) ?: throw CsvException("第 $line 行：data_hora 无效（${col("data_hora")}）")
+            val liters = num("litros")?.takeIf { it > 0 } ?: throw CsvException("第 $line 行：litros 无效")
             val type = col("combustivel").lowercase(Locale.ROOT).ifEmpty { GASOLINE }
-            if (type !in FUEL_TYPES) throw CsvException("Linha $line: combustivel deve ser ${FUEL_TYPES.joinToString("/")}")
+            if (type !in FUEL_TYPES) throw CsvException("第 $line 行：combustivel 必须是 ${FUEL_TYPES.joinToString("/")}")
             val total = num("valor_total")
             val ppl = num("preco_litro") ?: total?.div(liters)
             FuelUpEntity(

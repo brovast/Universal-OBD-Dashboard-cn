@@ -25,11 +25,11 @@
  */
 window.Dash = (function () {
   const SVGNS = 'http://www.w3.org/2000/svg';
-  const LOOKS = [['minimal', 'Minimal'], ['capsule', 'Cápsula'], ['hud', 'HUD'], ['sport', 'Pista'], ['classic', 'Clássico'], ['horizon', 'Horizonte']];
+  const LOOKS = [['minimal', '极简'], ['capsule', '胶囊'], ['hud', 'HUD'], ['sport', '赛道'], ['classic', '经典'], ['horizon', '地平线']];
   const MODES = ['auto', 'day', 'night'];
   // Rótulos distintos: o rodapé também tem o botão "Telas auto" (troca automática de tela).
-  const MODE_LABEL = { auto: 'Luz auto', day: 'Luz dia', night: 'Luz noite' };
-  const PAGES = [['road', 'Estrada'], ['engine', 'Motor'], ['trip', 'Viagem'], ['motion', 'Dinâmica']];
+  const MODE_LABEL = { auto: '自动灯光', day: '日间', night: '夜间' };
+  const PAGES = [['road', '道路'], ['engine', '发动机'], ['trip', '行程'], ['motion', '动态']];
   const TAU_MS = 120;            // suavização de RPM e velocidade entre leituras
   const STOP_TO_TRIP_MS = 6000;  // parado há tanto tempo → tela Viagem (com troca automática)
 
@@ -103,14 +103,14 @@ window.Dash = (function () {
   };
   const icon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;
   /** Indicador de economia: folha verde (econômico), só o contorno (na média), vermelha (gastando), apagada (sem leitura). */
-  const ECO_TITLES = ['Econômico', 'Consumo na média', 'Consumo alto'];
-  const ecoLeaf = () => `<span class="eco-leaf" data-ui="eco" title="Economia: sem leitura">${icon('leaf')}</span>`;
+  const ECO_TITLES = ['节能', '油耗平均', '油耗偏高'];
+  const ecoLeaf = () => `<span class="eco-leaf" data-ui="eco" title="经济性：无读数">${icon('leaf')}</span>`;
   const LIGHTS = [
-    ['link', 'OBD desconectado'], ['engine', 'Injeção (MIL)'], ['temp', 'Temperatura do motor'],
-    ['battery', 'Carga da bateria'], ['oil', 'Pressão do óleo'], ['fuel', 'Reserva'], ['fan', 'Eletroventilador ligado'],
+    ['link', 'OBD 未连接'], ['engine', '发动机故障灯（MIL）'], ['temp', '发动机温度'],
+    ['battery', '蓄电池充电'], ['oil', '机油压力'], ['fuel', '备用油量'], ['fan', '电子风扇已开启'],
     // Da escuta CAN (somem sem ela) e o alerta ativo mais grave do app
-    ['beam', 'Farol ou lanterna acesos'], ['ac', 'Ar-condicionado ligado'], ['defog', 'Desembaçador traseiro ligado'],
-    ['alert', 'Alerta ativo'],
+    ['beam', '前照灯或示宽灯已开启'], ['ac', '空调已开启'], ['defog', '后窗除雾已开启'],
+    ['alert', '活动警报'],
   ];
 
   /* ================================================================ Estado */
@@ -125,7 +125,7 @@ window.Dash = (function () {
   let userPage = PAGES.some((p) => p[0] === store.get('page', 'road')) ? store.get('page', 'road') : 'road';
   let autoPage = store.get('autoPage', '1') === '1';
   /** Cor dos mostradores da Cápsula: verde ou vermelho. */
-  const TINTS = [['green', 'Verde'], ['red', 'Vermelho']];
+  const TINTS = [['green', '绿色'], ['red', '红色']];
   let onPrefs = null;
   // Noite: os mostradores podem ficar mais escuros (filtro de brilho); o app usa onScheme para baixar a tela.
   const NIGHT_DIMS = [100, 80, 60, 40];
@@ -176,113 +176,113 @@ window.Dash = (function () {
   const trimTotal = () => { const a = reading('stft'); const b = reading('ltft'); return a == null && b == null ? null : (a || 0) + (b || 0); };
   const coolantFrac = (c) => { const t = thermal(); return c == null ? null : (c - 40) / ((t ? t.criticalC + 10 : 120) - 40); };
   // Sensor de movimento do ESP32 (LSM6DS3): o app aprende sozinho como o módulo está montado
-  const imuNote = (d) => (d.imuStage == null ? 'sem sensor de movimento'
-    : d.imuStage === 0 ? 'calibrando: pare o carro' : d.imuStage === 1 ? 'calibrando: arranque e freie' : null);
+  const imuNote = (d) => (d.imuStage == null ? '无运动传感器'
+    : d.imuStage === 0 ? '校准中：请停车' : d.imuStage === 1 ? '校准中：请起步并刹车' : null);
   const signed = (v, dec) => (v == null ? '--' : (v > 0.5 * Math.pow(10, -dec) ? '+' : '') + num(v, dec));
 
   const FIELDS = {
     kml: {
-      label: 'Consumo',
+      label: '油耗',
       value: (s, d) => d.instantKmPerL != null ? [num(d.instantKmPerL, 1), 'km/l'] : d.fuelLph != null ? [num(d.fuelLph, 2), 'L/h'] : ['--', ''],
-      note: (s, d) => fuelCut(d) ? 'corte de injeção' : d.instantKmPerL != null ? num(d.fuelLph, 2) + ' L/h' : d.fuelLph != null ? 'parado' : '',
+      note: (s, d) => fuelCut(d) ? '断油' : d.instantKmPerL != null ? num(d.fuelLph, 2) + ' L/h' : d.fuelLph != null ? '静止' : '',
       state: (s, d) => fuelCut(d) ? 'ok' : null,
     },
-    avg: { label: 'Média', value: (s, d) => [num(d.tripKmPerL, 1), 'km/l'], note: (s, d) => num(d.tripFuelUsedL, 2) + ' L na viagem' },
+    avg: { label: '平均', value: (s, d) => [num(d.tripKmPerL, 1), 'km/l'], note: (s, d) => num(d.tripFuelUsedL, 2) + ' L（本次行程）' },
     range: {
-      label: 'Autonomia',
+      label: '续航',
       value: (s, d) => { const kml = rangeKmPerL(d); return [d.fuelRemainingL != null && kml ? num(d.fuelRemainingL * kml, 0) : '--', 'km']; },
-      note: (s, d) => d.fuelRemainingL != null ? num(d.fuelRemainingL, 1) + ' L no tanque' : 'registre um abastecimento',
+      note: (s, d) => d.fuelRemainingL != null ? num(d.fuelRemainingL, 1) + ' L（油箱）' : '请记录一次加油',
       state: (s, d) => reserve(d) ? 'warn' : null,
       bar: (s, d) => { const f = tankFrac(d); return f == null ? null : { frac: f }; },
     },
     coolant: {
-      label: 'Motor', value: () => [num(reading('coolant')), '°C'], note: () => tempBand(reading('coolant'))[1], state: () => tempBand(reading('coolant'))[0],
+      label: '发动机', value: () => [num(reading('coolant')), '°C'], note: () => tempBand(reading('coolant'))[1], state: () => tempBand(reading('coolant'))[0],
       bar: () => { const f = coolantFrac(reading('coolant')); return f == null ? null : { frac: f }; },
     },
-    iat: { label: 'Ar admitido', value: () => [num(reading('intake')), '°C'], state: () => { const v = reading('intake'); return v != null && v > 60 ? 'warn' : null; } },
-    volts: { label: 'Bateria', value: () => [num(reading('voltage'), 1), 'V'], note: () => voltNote()[1], state: () => voltNote()[0] },
-    tps: { label: 'Acelerador', value: () => [num(reading('throttle')), '%'], bar: () => pct('throttle') },
+    iat: { label: '进气', value: () => [num(reading('intake')), '°C'], state: () => { const v = reading('intake'); return v != null && v > 60 ? 'warn' : null; } },
+    volts: { label: '蓄电池', value: () => [num(reading('voltage'), 1), 'V'], note: () => voltNote()[1], state: () => voltNote()[0] },
+    tps: { label: '节气门', value: () => [num(reading('throttle')), '%'], bar: () => pct('throttle') },
     // Com a pressão atmosférica (sensor do ESP32 ou referência do motor parado), a faixa é relativa a ela:
     // na serra, pé no fundo também é carga plena. Sem referência, vale o MAP em kPa.
     map: {
-      label: 'Coletor', value: () => [num(reading('map')), 'kPa'],
+      label: '进气歧管', value: () => [num(reading('map')), 'kPa'],
       note: (s, d) => {
         const m = reading('map');
         if (m == null) return '';
         const r = d.estimatedLoadPct != null ? d.estimatedLoadPct / 100 : m / 100;
-        const faixa = r < 0.4 ? 'vácuo alto' : r > 0.85 ? 'carga plena' : 'carga parcial';
-        return d.vacuumKpa != null ? faixa + ' · vácuo ' + num(d.vacuumKpa) : faixa;
+        const faixa = r < 0.4 ? '高真空' : r > 0.85 ? '满负荷' : '部分负荷';
+        return d.vacuumKpa != null ? faixa + ' · 真空 ' + num(d.vacuumKpa) : faixa;
       },
       bar: (s, d) => { const m = reading('map'); return m == null ? null : { frac: d.estimatedLoadPct != null ? d.estimatedLoadPct / 100 : m / 105 }; },
     },
     load: {
-      label: 'Carga',
+      label: '负荷',
       value: (s, d) => [num(d.estimatedLoadPct != null ? d.estimatedLoadPct : reading('engineLoad')), '%'],
-      note: (s, d) => (d.estimatedLoadPct != null ? 'estimada pelo coletor' : ''),
+      note: (s, d) => (d.estimatedLoadPct != null ? '按进气歧管估算' : ''),
       bar: (s, d) => (d.estimatedLoadPct != null ? { frac: d.estimatedLoadPct / 100 } : pct('engineLoad')),
     },
-    timing: { label: 'Avanço', value: () => [num(reading('timing'), 1), '°'] },
+    timing: { label: '点火提前角', value: () => [num(reading('timing'), 1), '°'] },
     lambda: {
-      label: 'Sonda', value: () => [num(reading('lambda'), 2), 'V'],
-      note: () => { const v = reading('lambda'); return v == null ? '' : v > 0.6 ? 'rica' : v < 0.3 ? 'pobre' : 'estequiométrica'; },
+      label: '氧传感器', value: () => [num(reading('lambda'), 2), 'V'],
+      note: () => { const v = reading('lambda'); return v == null ? '' : v > 0.6 ? '浓' : v < 0.3 ? '稀' : '理论空燃比'; },
       state: () => { const v = reading('lambda'); return v == null ? null : v > 0.6 ? 'warn' : v < 0.3 ? 'info' : 'ok'; },
-      bar: () => { const v = reading('lambda'); return v == null ? null : { zero: clamp((v - 0.45) / 0.45, -1, 1), ends: ['pobre', 'rica'] }; },
+      bar: () => { const v = reading('lambda'); return v == null ? null : { zero: clamp((v - 0.45) / 0.45, -1, 1), ends: ['稀', '浓'] }; },
     },
     trim: {
-      label: 'Correção',
+      label: '修正',
       value: () => { const t = trimTotal(); return [t == null ? '--' : (t > 0 ? '+' : '') + num(t, 1), '%']; },
-      note: () => { const b = reading('ltft'); return b == null ? '' : 'longo prazo ' + num(b, 1) + '%'; },
+      note: () => { const b = reading('ltft'); return b == null ? '' : '长期 ' + num(b, 1) + '%'; },
       state: () => { const t = trimTotal(); return t != null && Math.abs(t) > 25 ? 'warn' : null; },
       bar: () => { const t = trimTotal(); return t == null ? null : { zero: clamp(t / 25, -1, 1), ends: ['−25%', '+25%'] }; },
     },
-    dist: { label: 'Distância', value: (s) => [num(s.tripDistanceKm, 1), 'km'] },
+    dist: { label: '距离', value: (s) => [num(s.tripDistanceKm, 1), 'km'] },
     cost: {
-      label: 'Custo', value: (s, d) => [d.tripCost == null ? '--' : num(d.tripCost, 2), 'R$'],
-      note: (s, d) => (d.tripCost == null ? 'sem preço do combustível' : s.tripDistanceKm > 0.5 ? 'R$ ' + num(d.tripCost / s.tripDistanceKm, 2) + ' por km' : 'estimado'),
+      label: '费用', value: (s, d) => [d.tripCost == null ? '--' : num(d.tripCost, 2), 'R$'],
+      note: (s, d) => (d.tripCost == null ? '无燃油价格' : s.tripDistanceKm > 0.5 ? 'R$ ' + num(d.tripCost / s.tripDistanceKm, 2) + ' 每公里' : '估算'),
     },
     vavg: {
-      label: 'Vel. média', value: (s) => { const h = tripHours(s); return [h && s.tripDistanceKm != null ? num(s.tripDistanceKm / h) : '--', 'km/h']; },
-      note: () => 'desde o início',
+      label: '平均车速', value: (s) => { const h = tripHours(s); return [h && s.tripDistanceKm != null ? num(s.tripDistanceKm / h) : '--', 'km/h']; },
+      note: () => '自开始以来',
     },
-    time: { label: 'Tempo', value: (s) => [elapsed(s), 'h'] },
-    used: { label: 'Combustível', value: (s, d) => [num(d.tripFuelUsedL, 2), 'L'], note: () => 'usado na viagem' },
+    time: { label: '时间', value: (s) => [elapsed(s), 'h'] },
+    used: { label: '燃油', value: (s, d) => [num(d.tripFuelUsedL, 2), 'L'], note: () => '本次行程已用' },
     tank: {
-      label: 'Tanque', value: (s, d) => [num(d.fuelRemainingL, 1), 'L'], state: (s, d) => reserve(d) ? 'warn' : null,
-      note: (s, d) => reserve(d) ? 'reserva' : meta.fuel ? 'de ' + num(meta.fuel.tankCapacityL) + ' L' : '',
+      label: '油箱', value: (s, d) => [num(d.fuelRemainingL, 1), 'L'], state: (s, d) => reserve(d) ? 'warn' : null,
+      note: (s, d) => reserve(d) ? '备用油量' : meta.fuel ? '容量 ' + num(meta.fuel.tankCapacityL) + ' L' : '',
       bar: (s, d) => { const f = tankFrac(d); return f == null ? null : { frac: f }; },
     },
     accel: {
-      label: 'Aceleração', value: (s, d) => [signed(steady('long', d.accelG, 600, 0.015), 2), 'g'],
-      note: (s, d) => imuNote(d) || (d.accelG == null ? '' : d.accelG < -0.3 ? 'frenagem forte' : d.accelG < -0.05 ? 'freando'
-        : d.accelG > 0.05 ? 'acelerando' : 'constante'),
+      label: '加速度', value: (s, d) => [signed(steady('long', d.accelG, 600, 0.015), 2), 'g'],
+      note: (s, d) => imuNote(d) || (d.accelG == null ? '' : d.accelG < -0.3 ? '急刹车' : d.accelG < -0.05 ? '刹车中'
+        : d.accelG > 0.05 ? '加速中' : '匀速'),
       state: (s, d) => (d.accelG != null && d.accelG < -0.4 ? 'warn' : null),
-      bar: (s, d) => (d.accelG == null ? null : { zero: clamp(d.accelG / 0.5, -1, 1), ends: ['freio', 'acel.'] }),
+      bar: (s, d) => (d.accelG == null ? null : { zero: clamp(d.accelG / 0.5, -1, 1), ends: ['刹车', '加速'] }),
     },
     lateral: {
-      label: 'Curva', value: (s, d) => [d.lateralG == null ? '--' : num(Math.abs(steady('lat', d.lateralG, 600, 0.015)), 2), 'g'],
-      note: (s, d) => imuNote(d) || (d.lateralG == null ? '' : Math.abs(d.lateralG) < 0.05 ? 'em linha reta' : d.lateralG > 0 ? 'para a esquerda' : 'para a direita'),
+      label: '转弯', value: (s, d) => [d.lateralG == null ? '--' : num(Math.abs(steady('lat', d.lateralG, 600, 0.015)), 2), 'g'],
+      note: (s, d) => imuNote(d) || (d.lateralG == null ? '' : Math.abs(d.lateralG) < 0.05 ? '直线行驶' : d.lateralG > 0 ? '向左' : '向右'),
       state: (s, d) => (d.lateralG != null && Math.abs(d.lateralG) > 0.4 ? 'warn' : null),
-      bar: (s, d) => (d.lateralG == null ? null : { zero: clamp(-d.lateralG / 0.5, -1, 1), ends: ['esq.', 'dir.'] }),
+      bar: (s, d) => (d.lateralG == null ? null : { zero: clamp(-d.lateralG / 0.5, -1, 1), ends: ['左', '右'] }),
     },
     slope: {
-      label: 'Inclinação', value: (s, d) => [signed(steady('slope', d.slopePct, 1000, 1), 0), '%'],
-      note: (s, d) => imuNote(d) || (d.slopePct == null ? '' : Math.abs(d.slopePct) < 2 ? 'plano' : d.slopePct > 0 ? 'subida' : 'descida'),
-      bar: (s, d) => (d.slopePct == null ? null : { zero: clamp(d.slopePct / 20, -1, 1), ends: ['desce', 'sobe'] }),
+      label: '倾斜角', value: (s, d) => [signed(steady('slope', d.slopePct, 1000, 1), 0), '%'],
+      note: (s, d) => imuNote(d) || (d.slopePct == null ? '' : Math.abs(d.slopePct) < 2 ? '平坦' : d.slopePct > 0 ? '上坡' : '下坡'),
+      bar: (s, d) => (d.slopePct == null ? null : { zero: clamp(d.slopePct / 20, -1, 1), ends: ['下坡', '上坡'] }),
     },
     impact: {
-      label: 'Impacto', value: (s, d) => [num(d.impactG, 2), 'g'],
-      note: (s, d) => (d.imuStage == null ? 'sem sensor de movimento' : d.impactG == null ? '' : d.impactG >= 0.4 ? 'buraco ou lombada' : 'piso liso'),
+      label: '冲击', value: (s, d) => [num(d.impactG, 2), 'g'],
+      note: (s, d) => (d.imuStage == null ? '无运动传感器' : d.impactG == null ? '' : d.impactG >= 0.4 ? '坑洼或减速带' : '路面平整'),
       state: (s, d) => (d.impactG == null ? null : d.impactG >= 0.7 ? 'bad' : d.impactG >= 0.4 ? 'warn' : null),
       bar: (s, d) => (d.impactG == null ? null : { frac: clamp(d.impactG, 0, 1) }),
     },
-    bumps: { label: 'Buracos', value: (s, d) => [d.bumps == null ? '--' : num(d.bumps), ''], note: () => 'nesta viagem' },
+    bumps: { label: '坑洼', value: (s, d) => [d.bumps == null ? '--' : num(d.bumps), ''], note: () => '本次行程' },
     gmax: {
-      label: 'Frenagem máx.', value: (s, d) => [num(d.maxBrakeG, 2), 'g'],
-      note: (s, d) => (d.maxBrakeG == null ? '' : 'arranc. ' + num(d.maxAccelG, 2) + ' · curva ' + num(d.maxLateralG, 2)),
+      label: '最大刹车', value: (s, d) => [num(d.maxBrakeG, 2), 'g'],
+      note: (s, d) => (d.maxBrakeG == null ? '' : '起步 ' + num(d.maxAccelG, 2) + ' · 转弯 ' + num(d.maxLateralG, 2)),
     },
     gps: {
-      label: 'Vel. GPS', value: (s) => [s.gps && s.gps.ageMs < 5000 ? num(s.gps.speedKmh) : '--', 'km/h'],
-      note: (s) => s.gps && s.gps.ageMs < 5000 ? '±' + num(s.gps.accuracyM) + ' m' : 'sem sinal',
+      label: 'GPS 车速', value: (s) => [s.gps && s.gps.ageMs < 5000 ? num(s.gps.speedKmh) : '--', 'km/h'],
+      note: (s) => s.gps && s.gps.ageMs < 5000 ? '±' + num(s.gps.accuracyM) + ' m' : '无信号',
     },
   };
   /** Seis campos por tela, na ordem dos espaços de cada tema (três "esquerda", três "direita"). A Dinâmica cobre os campos. */
@@ -297,20 +297,20 @@ window.Dash = (function () {
   function tempBand(c) {
     const t = thermal();
     if (c == null || !t) return [null, ''];
-    if (c > t.criticalC) return ['bad', 'crítico'];
-    if (c >= t.fanStage2C) return ['warn', 'ventoinha 2ª'];
-    if (c >= t.fanStage1C) return [null, 'ventoinha 1ª'];
-    if (c >= t.thermostatOpenC - 5) return [null, 'normal'];
-    return ['info', 'aquecendo'];
+    if (c > t.criticalC) return ['bad', '严重'];
+    if (c >= t.fanStage2C) return ['warn', '风扇 2 档'];
+    if (c >= t.fanStage1C) return [null, '风扇 1 档'];
+    if (c >= t.thermostatOpenC - 5) return [null, '正常'];
+    return ['info', '升温中'];
   }
   function voltNote() {
     const v = reading('voltage');
     const rpm = reading('rpm') || 0;
     if (v == null) return [null, ''];
-    if (v > 15.0) return ['bad', 'sobretensão'];
-    if (rpm > 600 && v < 12.8) return ['bad', 'sem carga'];
-    if (rpm < 100 && v < 11.8) return ['warn', 'bateria fraca'];
-    return [null, rpm > 600 ? 'carregando' : 'motor desligado'];
+    if (v > 15.0) return ['bad', '过压'];
+    if (rpm > 600 && v < 12.8) return ['bad', '未充电'];
+    if (rpm < 100 && v < 11.8) return ['warn', '蓄电池电量不足'];
+    return [null, rpm > 600 ? '充电中' : '发动机已熄火'];
   }
   /** Hora do quadro: a da gravação quando o painel reproduz uma viagem (state.now), senão a do relógio. */
   const nowOf = (s) => (s && typeof s.now === 'number' ? s.now : Date.now());
@@ -342,16 +342,16 @@ window.Dash = (function () {
   function foot(opts) {
     return `<div class="cl-foot">
       <span class="cl-status" data-ui="status"><span class="cl-dot"></span><span data-ui="statusText">--</span></span>
-      <span class="cl-amb" data-ui="amb" hidden title="Sensor do ESP32 (BMP180): temperatura interna e pressão do ar"></span>
+      <span class="cl-amb" data-ui="amb" hidden title="ESP32 传感器（BMP180）：车内温度与气压"></span>
       <span class="cl-rec" data-ui="rec" hidden>● REC</span>
       ${opts.lights ? '<span class="cl-lights" data-ui="lights"></span>' : ''}
       <span class="cl-spacer"></span>
       <span class="cl-pages" data-ui="pages" role="tablist"></span>
-      <button type="button" class="cl-chip" id="dash-autopage" data-ui="autoBtn" title="Trocar de tela sozinho: Viagem quando parado">Telas auto</button>
+      <button type="button" class="cl-chip" id="dash-autopage" data-ui="autoBtn" title="自动切换屏幕：停车时显示行程">自动切屏</button>
       <span class="cl-spacer"></span>
-      ${opts.tint ? '<button type="button" class="cl-chip" id="dash-tint" data-ui="tintBtn" title="Cor dos mostradores"></button>' : ''}
-      <button type="button" class="cl-chip" id="dash-look" data-ui="lookBtn" title="Trocar tema"></button>
-      <button type="button" class="cl-chip" id="dash-mode" data-ui="modeBtn" title="Dia / noite"></button>
+      ${opts.tint ? '<button type="button" class="cl-chip" id="dash-tint" data-ui="tintBtn" title="仪表颜色"></button>' : ''}
+      <button type="button" class="cl-chip" id="dash-look" data-ui="lookBtn" title="切换主题"></button>
+      <button type="button" class="cl-chip" id="dash-mode" data-ui="modeBtn" title="日间 / 夜间"></button>
     </div>`;
   }
 
@@ -360,16 +360,16 @@ window.Dash = (function () {
     segments: 48,
     markup() {
       return `
-        <div class="cl-rpm" data-ui="rpm"><div class="cl-rpm-bar"><svg data-ui="rpmSvg" viewBox="0 0 1000 48" preserveAspectRatio="none" role="img" aria-label="Conta-giros"></svg>
+        <div class="cl-rpm" data-ui="rpm"><div class="cl-rpm-bar"><svg data-ui="rpmSvg" viewBox="0 0 1000 48" preserveAspectRatio="none" role="img" aria-label="转速表"></svg>
           <div class="cl-rpm-scale" data-ui="rpmScale" aria-hidden="true"></div></div>
           <div class="cl-rpm-num"><span data-ui="rpmNum">--</span><small>RPM</small></div></div>
-        <div class="cl-lights cl-lights-top" data-ui="lights" aria-label="Luzes de aviso"></div>
+        <div class="cl-lights cl-lights-top" data-ui="lights" aria-label="警告灯"></div>
         <div class="cl-side cl-left">${fields(3)}</div>
         <div class="cl-center">
-          <div class="cl-gear" data-ui="gear"><b data-ui="gearNum">–</b><small data-ui="gearSub">câmbio</small></div>
+          <div class="cl-gear" data-ui="gear"><b data-ui="gearNum">–</b><small data-ui="gearSub">挡位</small></div>
           <span class="cl-divider"></span>
           <div class="cl-speed"><b data-ui="speedNum">--</b><small>km/h</small></div>
-          <div class="cl-eco"><span class="in-trip">Viagem <b data-ui="tripKm">--</b><em>km</em></span>${ecoLeaf()}<span class="in-trip">Tempo <b data-ui="tripTime">--</b></span></div>
+          <div class="cl-eco"><span class="in-trip">行程 <b data-ui="tripKm">--</b><em>km</em></span>${ecoLeaf()}<span class="in-trip">时间 <b data-ui="tripTime">--</b></span></div>
         </div>
         <div class="cl-side cl-right">${fields(3)}</div>
         ${foot({})}`;
@@ -526,15 +526,15 @@ window.Dash = (function () {
           <div class="cap-lights" data-ui="lights"></div>
           <div class="cap-bars">${ecoLeaf()}${bar('fuelBar', 'fuel', ['E', 'F'])}<span class="cap-sep"></span>${bar('tempBar', 'temp', ['C', 'H'])}</div>
           <div class="cap-cells">${fields(6)}</div>
-          <div class="cap-trip"><span>Viagem <b data-ui="tripKm">--</b> km</span><span>Tempo <b data-ui="tripTime">--</b></span><span>Total <b data-ui="totalKm">--</b> km</span></div>
+          <div class="cap-trip"><span>行程 <b data-ui="tripKm">--</b> km</span><span>时间 <b data-ui="tripTime">--</b></span><span>总计 <b data-ui="totalKm">--</b> km</span></div>
         </div>
         <div class="cap-g cap-rpm" data-ui="rpmHost"></div>
         ${foot({ tint: true })}`;
     },
     build() {
       const d = dashCfg();
-      this.sg = arcGauge(ui.speedHost, { aria: 'Velocímetro', min: 0, max: speedTop(), major: 20, minor: 10, labelDiv: 1, red: null, start: 60, sweep: 240 });
-      this.rg = arcGauge(ui.rpmHost, { aria: 'Conta-giros', min: 0, max: rpmTop(), major: 1000, minor: 500, labelDiv: 1000, red: d.rpmRedline, start: 120, sweep: -240 });
+      this.sg = arcGauge(ui.speedHost, { aria: '车速表', min: 0, max: speedTop(), major: 20, minor: 10, labelDiv: 1, red: null, start: 60, sweep: 240 });
+      this.rg = arcGauge(ui.rpmHost, { aria: '转速表', min: 0, max: rpmTop(), major: 1000, minor: 500, labelDiv: 1000, red: d.rpmRedline, start: 120, sweep: -240 });
     },
     paint(sh) { this.sg.set(sh.speed); this.rg.set(sh.rpm); },
     render(c) {
@@ -583,8 +583,8 @@ window.Dash = (function () {
         <div class="hud-stage" data-ui="stage">
           <svg class="hud-road" data-ui="road" aria-hidden="true"></svg>
           <svg class="hud-frame" data-ui="frame" aria-hidden="true"></svg>
-          <div class="hud-tab-top" data-ui="tabTop"><span><small>Viagem</small><b data-ui="tripKm">--</b><em>km</em></span>
-            <span><small>Total</small><b data-ui="totalKm">--</b><em>km</em></span><span><small>Tempo</small><b data-ui="tripTime">--</b></span></div>
+          <div class="hud-tab-top" data-ui="tabTop"><span><small>行程</small><b data-ui="tripKm">--</b><em>km</em></span>
+            <span><small>总计</small><b data-ui="totalKm">--</b><em>km</em></span><span><small>时间</small><b data-ui="tripTime">--</b></span></div>
           <div class="hud-num" data-ui="rpmBox"><b data-ui="rpmNum">--</b><i></i><small>×1000 rpm</small></div>
           <div class="hud-num" data-ui="speedBox"><b data-ui="speedNum">--</b><i></i><small>km/h</small></div>
           <div class="hud-fields" data-ui="fieldsL">${fields(3)}</div>
@@ -745,7 +745,7 @@ window.Dash = (function () {
           <div class="sp-lights" data-ui="lights"></div>
           <div class="sp-cells">${fields(6)}</div>
           <div class="sp-bars">${ecoLeaf()}${bar('fuelBar', 'fuel', ['E', 'F'])}${bar('tempBar', 'temp', ['C', 'H'])}</div>
-          <div class="sp-trip"><span class="in-trip">Viagem <b data-ui="tripKm">--</b><em>km</em></span><span class="in-trip">Tempo <b data-ui="tripTime">--</b></span></div>
+          <div class="sp-trip"><span class="in-trip">行程 <b data-ui="tripKm">--</b><em>km</em></span><span class="in-trip">时间 <b data-ui="tripTime">--</b></span></div>
         </div>
         ${foot({})}`;
     },
@@ -754,7 +754,7 @@ window.Dash = (function () {
       const max = rpmTop();
       const host = ui.tachHost;
       host.innerHTML = '';
-      const root = svg('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': 'Conta-giros' }, host);
+      const root = svg('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': '转速表' }, host);
       const start = 135;
       const sweep = 270;
       const step = 250;
@@ -795,7 +795,7 @@ window.Dash = (function () {
       big(ui.speedNum, num(c.speed));
       const g = c.gear || '–';
       if (this.gear.textContent !== g) this.gear.textContent = g;
-      this.gearSub.textContent = 'câmbio';
+      this.gearSub.textContent = '挡位';
       const red = dashCfg().rpmRedline;
       const from = red - 2500;
       const lit = c.rpm == null ? 0 : clamp(Math.floor((c.rpm - from) / 250) + 1, 0, 10);
@@ -893,16 +893,16 @@ window.Dash = (function () {
             <div class="cl2-list">${fields(6)}</div>
             <div class="cl2-side cl2-side-r"><div class="cl2-cinfo"><em>${icon('temp')}</em><b data-ui="tempVal">--</b></div><div class="cl2-cbar" data-ui="tempArc"></div></div>
           </div>
-          <div class="cl2-trip"><span><span data-ui="carTripLabel">Trip</span> <b data-ui="carTrip">--</b> km</span>${ecoLeaf()}<span>Total <b data-ui="totalKm">--</b> km</span></div>
+          <div class="cl2-trip"><span><span data-ui="carTripLabel">小计</span> <b data-ui="carTrip">--</b> km</span>${ecoLeaf()}<span>总计 <b data-ui="totalKm">--</b> km</span></div>
         </div>
         <div class="cl2-g" data-ui="speedHost"></div>
         ${foot({})}`;
     },
     build() {
       const d = dashCfg();
-      this.rg = needleGauge(ui.rpmHost, { aria: 'Conta-giros', min: 0, max: rpmTop(), major: 1000, minor: 100, div: 1000, red: d.rpmRedline, unit: '1/min × 1000 RPM' });
+      this.rg = needleGauge(ui.rpmHost, { aria: '转速表', min: 0, max: rpmTop(), major: 1000, minor: 100, div: 1000, red: d.rpmRedline, unit: '1/min × 1000 RPM' });
       const top = speedTop();
-      this.sg = needleGauge(ui.speedHost, { aria: 'Velocímetro', min: 0, max: top, major: 20, minor: 5, div: 1, red: null, unit: 'km/h' });
+      this.sg = needleGauge(ui.speedHost, { aria: '车速表', min: 0, max: top, major: 20, minor: 5, div: 1, red: null, unit: 'km/h' });
       const t = thermal();
       this.fuel = curvedBar(ui.fuelArc, 'left', { top: '100', bottom: '0' });
       this.temp = curvedBar(ui.tempArc, 'right', { top: String(t ? t.criticalC + 10 : 120), bottom: '40' });
@@ -911,10 +911,10 @@ window.Dash = (function () {
     render(c) {
       const d = (state && state.derived) || {};
       const tps = reading('throttle');
-      this.rg.text(c.rpm == null ? '--' : num(c.rpm), 'acelerador', tps == null ? '--' : num(tps, 1) + ' %');
+      this.rg.text(c.rpm == null ? '--' : num(c.rpm), '油门', tps == null ? '--' : num(tps, 1) + ' %');
       this.rg.progress(tps == null ? null : tps / 100);
       const tf = tankFrac(d);
-      this.sg.text(num(c.speed), c.gear ? 'câmbio' : 'tanque', c.gear ? c.gear : tf == null ? '--' : num(tf * 100) + ' %');
+      this.sg.text(num(c.speed), c.gear ? '挡位' : '油箱', c.gear ? c.gear : tf == null ? '--' : num(tf * 100) + ' %');
       this.sg.progress(tf);
       const cool = reading('coolant');
       const band = tempBand(cool)[0];
@@ -932,7 +932,7 @@ window.Dash = (function () {
     markup() {
       return `
         <div class="hz-lights" data-ui="lights"></div>
-        <div class="hz-panel hz-left">${fields(3)}<div class="hz-foot"><small data-ui="carTripLabel">Trip</small> <b data-ui="carTrip">--</b> km <span class="hz-eco">${ecoLeaf()}</span></div></div>
+        <div class="hz-panel hz-left">${fields(3)}<div class="hz-foot"><small data-ui="carTripLabel">小计</small> <b data-ui="carTrip">--</b> km <span class="hz-eco">${ecoLeaf()}</span></div></div>
         <div class="hz-arc"><div class="hz-svg" data-ui="arcHost"></div></div>
         <div class="hz-panel hz-right">${fields(3)}<div class="hz-foot"><b data-ui="totalKm">--</b> km</div></div>
         ${foot({})}`;
@@ -947,7 +947,7 @@ window.Dash = (function () {
       const cy = 218;
       const R = 150;
       const BW = 40;
-      const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Conta-giros e velocímetro' }, host);
+      const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '转速表与车速表' }, host);
       const defs = svg('defs', {}, root);
       const start = 196;
       const sweep = 148;
@@ -1049,12 +1049,12 @@ window.Dash = (function () {
   const DRIVE = ['P', 'D', 'R'];
   const PX_PER_DEG = 3.2;           // escada do horizonte: 20° = 64 unidades do raio de 138
   const IMU_ACTIONS = {
-    LEVEL_PENDING: ['level', 'Zerando: fique parado…', 'info'],
-    LEVEL_DONE: ['level', 'Nível zerado', 'ok'],
-    LEVEL_FAILED: ['level', 'Não zerou: o carro andou', 'warn'],
-    FORWARD_ARMED: ['forward', 'Arranque em linha reta até 20 km/h', 'info'],
-    FORWARD_CAPTURING: ['forward', 'Calibrando a frente…', 'info'],
-    FORWARD_DONE: ['forward', 'Frente calibrada', 'ok'],
+    LEVEL_PENDING: ['level', '归零中：请保持停车…', 'info'],
+    LEVEL_DONE: ['level', '水平已归零', 'ok'],
+    LEVEL_FAILED: ['level', '未归零：车辆移动了', 'warn'],
+    FORWARD_ARMED: ['forward', '请直线起步加速至 20 km/h', 'info'],
+    FORWARD_CAPTURING: ['forward', '正在校准前方…', 'info'],
+    FORWARD_DONE: ['forward', '前方已校准', 'ok'],
   };
   const GEAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.4 4.6l1.8 1.4-2 3.4-2.1-.8a7.6 7.6 0 0 1-2.3 1.3L15.5 21h-4l-.3-2.5a7.6 7.6 0 0 1-2.3-1.3l-2.1.8-2-3.4 1.8-1.4a7.7 7.7 0 0 1 0-2.6L4.8 9.2l2-3.4 2.1.8a7.6 7.6 0 0 1 2.3-1.3L11.5 3h4l.3 2.3a7.6 7.6 0 0 1 2.3 1.3l2.1-.8 2 3.4-1.8 1.4a7.7 7.7 0 0 1 0 2.6z" fill="currentColor" fill-rule="evenodd"/></svg>';
   const TURN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4 3.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1062,24 +1062,24 @@ window.Dash = (function () {
   const dyn = {
     markup() {
       const row = (label, ui, peak) => `<div class="dyn-row"><span class="dyn-k">${label}</span><b class="dyn-v" data-ui="${ui}">--</b>` +
-        (peak ? `<span class="dyn-peak"><small>pico</small><i data-ui="${peak}">--</i></span>` : '') + '</div>';
+        (peak ? `<span class="dyn-peak"><small>峰值</small><i data-ui="${peak}">--</i></span>` : '') + '</div>';
       return `
         <div class="dyn" data-ui="dyn">
           <div class="dyn-gear"><b data-ui="dynGear">--</b><span><b data-ui="dynSpeed">--</b> km/h</span></div>
           <div class="dyn-status" data-ui="dynStatus"></div>
-          <section class="dyn-card dyn-incl"><h3>Inclinômetro</h3>${row('Lateral', 'dynRoll', 'dynRollMax')}${row('Frontal', 'dynPitch', 'dynPitchMax')}
+          <section class="dyn-card dyn-incl"><h3>倾角仪</h3>${row('侧倾', 'dynRoll', 'dynRollMax')}${row('俯仰', 'dynPitch', 'dynPitchMax')}
             <p class="dyn-note" data-ui="dynInclNote"></p></section>
-          <section class="dyn-card dyn-g"><h3>Força G</h3><div class="dyn-gbox"><div>${row('Lateral', 'dynLat')}${row('Long.', 'dynLong')}</div>
+          <section class="dyn-card dyn-g"><h3>G 值</h3><div class="dyn-gbox"><div>${row('横向', 'dynLat')}${row('纵向', 'dynLong')}</div>
             <svg class="dyn-ball" data-ui="dynBall" viewBox="-50 -50 100 100" aria-hidden="true"></svg></div></section>
-          <section class="dyn-card dyn-amb"><h3>Ambiente</h3>${row('Altitude', 'dynAlt')}${row('Pressão', 'dynHpa')}
+          <section class="dyn-card dyn-amb"><h3>环境</h3>${row('海拔', 'dynAlt')}${row('气压', 'dynHpa')}
             <p class="dyn-note" data-ui="dynAltNote"></p></section>
-          <section class="dyn-card dyn-turn"><h3>Curva</h3>${row('Direção', 'dynDir')}${row('Giro', 'dynYaw')}</section>
+          <section class="dyn-card dyn-turn"><h3>转弯</h3>${row('方向', 'dynDir')}${row('转向速率', 'dynYaw')}</section>
           <div class="dyn-dial">
-            <svg data-ui="dynDial" viewBox="-200 -200 400 400" role="img" aria-label="Horizonte artificial e bússola"></svg>
+            <svg data-ui="dynDial" viewBox="-200 -200 400 400" role="img" aria-label="人工地平仪与指南针"></svg>
             <div class="dyn-head" data-ui="dynHead"><b data-ui="dynHeadTxt">--</b><small data-ui="dynHeadSrc"></small></div>
           </div>
-          <button type="button" class="dyn-btn dyn-btn-l" id="dyn-level" data-ui="dynLevel">${GEAR_ICON}<span>Zerar nível</span></button>
-          <button type="button" class="dyn-btn dyn-btn-r" id="dyn-forward" data-ui="dynForward">${TURN_ICON}<span>Calibrar frente</span></button>
+          <button type="button" class="dyn-btn dyn-btn-l" id="dyn-level" data-ui="dynLevel">${GEAR_ICON}<span>水平归零</span></button>
+          <button type="button" class="dyn-btn dyn-btn-r" id="dyn-forward" data-ui="dynForward">${TURN_ICON}<span>校准前方</span></button>
           <p class="dyn-msg" data-ui="dynMsg" role="status"></p>
         </div>`;
     },
@@ -1111,7 +1111,7 @@ window.Dash = (function () {
       this.cardLabels = [];
       this.cardTop = null;
       const ring = this.card;
-      const CARD = { 0: 'N', 45: 'NE', 90: 'L', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' };
+      const CARD = { 0: '北', 45: '东北', 90: '东', 135: '东南', 180: '南', 225: '西南', 270: '西', 315: '西北' };
       for (let a = 0; a < 360; a += 5) {
         const major = a % 30 === 0 || a % 90 === 0;
         const [x0, y0] = polar(0, 0, 186, a - 90);
@@ -1180,7 +1180,7 @@ window.Dash = (function () {
       // Segurar para confirmar (hold.js, só no app): um toque sem querer não zera nem calibra.
       // "Cancelar" (calibração em andamento) vale com um toque.
       if (window.holdToConfirm) {
-        const short = () => this.flash('Segure ' + Math.round(window.HOLD_MS / 1000) + ' segundos para confirmar');
+        const short = () => this.flash('长按 ' + Math.round(window.HOLD_MS / 1000) + ' 秒以确认');
         window.holdToConfirm(ui.dynLevel, () => this.act('level'), { onShort: short });
         window.holdToConfirm(ui.dynForward, () => this.act('forward'), {
           onShort: short, quick: () => ui.dynForward.getAttribute('aria-pressed') === 'true' });
@@ -1191,7 +1191,7 @@ window.Dash = (function () {
     },
     act(kind) {
       if (!onImuAction) return;
-      if (onImuAction(kind) === false) this.flash('Inicie a captura para calibrar o sensor');
+      if (onImuAction(kind) === false) this.flash('请启动采集以校准传感器');
     },
     flash(text) {
       this.flashText = text;
@@ -1213,15 +1213,15 @@ window.Dash = (function () {
       // Estado: ESP32, sensor de movimento e bússola
       const info = s.canInfo || null;
       const parts = [];
-      if (s.canLink === 'connected') parts.push(['ok', 'ESP32 conectado']);
-      else if (s.canLink === 'connecting') parts.push(['warn', 'ESP32 conectando…']);
-      else if (s.canLink === 'lost') parts.push(['bad', 'ESP32 sem conexão']);
-      else if (s.canConfigured === false) parts.push(['', 'Sem ESP32']);
-      if (d.imuSource === 'celular') parts.push(['warn', 'Movimento pelo celular']);
-      else if (info && info.lsm && info.lsm !== 'ok') parts.push(['warn', 'Movimento: ' + info.lsm]);
-      else if (sensor && d.imuStage < 2) parts.push(['info', d.imuStage === 0 ? 'Calibrando: pare o carro' : 'Calibrando: arranque e freie']);
-      if (d.compassPct != null && !d.compassReady) parts.push(['info', 'Bússola ' + d.compassPct + '%']);
-      else if (info && info.mag === 'ausente' && d.headingSource == null) parts.push(['', 'Sem bússola']);
+      if (s.canLink === 'connected') parts.push(['ok', 'ESP32 已连接']);
+      else if (s.canLink === 'connecting') parts.push(['warn', 'ESP32 正在连接…']);
+      else if (s.canLink === 'lost') parts.push(['bad', 'ESP32 无连接']);
+      else if (s.canConfigured === false) parts.push(['', '无 ESP32']);
+      if (d.imuSource === 'celular') parts.push(['warn', '运动数据来自手机']);
+      else if (info && info.lsm && info.lsm !== 'ok') parts.push(['warn', '运动：' + info.lsm]);
+      else if (sensor && d.imuStage < 2) parts.push(['info', d.imuStage === 0 ? '校准中：请停车' : '校准中：请起步并刹车']);
+      if (d.compassPct != null && !d.compassReady) parts.push(['info', '指南针 ' + d.compassPct + '%']);
+      else if (info && info.mag === 'ausente' && d.headingSource == null) parts.push(['', '无指南针']);
       const key = JSON.stringify(parts);
       if (this.statusKey !== key) {
         this.statusKey = key;
@@ -1238,8 +1238,8 @@ window.Dash = (function () {
       ui.dynPitch.textContent = pitchTxt == null ? '--' : (pitchTxt >= 0.05 ? '+' : '') + fmtDeg(pitchTxt, 1);
       ui.dynRollMax.textContent = d.maxRollDeg == null ? '--' : num(d.maxRollDeg, 1) + '°';
       ui.dynPitchMax.textContent = d.maxPitchDeg == null ? '--' : num(d.maxPitchDeg, 1) + '°';
-      ui.dynInclNote.textContent = !sensor ? 'sem sensor de movimento' : d.pitchDeg == null ? 'calibrando o sensor'
-        : d.slopePct == null ? '' : 'rua ' + signed(steady('slope', d.slopePct, 1000, 1), 0) + '%';
+      ui.dynInclNote.textContent = !sensor ? '无运动传感器' : d.pitchDeg == null ? '正在校准传感器'
+        : d.slopePct == null ? '' : '路面 ' + signed(steady('slope', d.slopePct, 1000, 1), 0) + '%';
 
       // Força G
       const latTxt = steady('lat', d.lateralG, 600, 0.015);
@@ -1253,13 +1253,13 @@ window.Dash = (function () {
       ui.dynAlt.textContent = d.altitudeM == null ? '--' : (d.altitudeGps ? '' : '≈ ') + num(d.altitudeM) + ' m' + arrow;
       ui.dynHpa.textContent = hpa == null ? '--' : num(hpa) + ' hPa';
       const cabin = reading('cabinTemp');
-      ui.dynAltNote.textContent = hpa == null ? 'sem sensor de pressão'
-        : (d.altitudeGps ? 'acertada pelo GPS' : 'pela pressão') + (cabin == null ? '' : ' · interna ' + num(cabin) + ' °C');
+      ui.dynAltNote.textContent = hpa == null ? '无气压传感器'
+        : (d.altitudeGps ? '已由 GPS 校正' : '按气压估算') + (cabin == null ? '' : ' · 车内 ' + num(cabin) + ' °C');
 
       // Curva: lado pelo giro (andando) e o giro em °/s
       const yaw = steady('yaw', d.yawDps, 600, 0.3);
       const turning = yaw != null && Math.abs(yaw) >= 2 && speed != null && speed >= 3;
-      ui.dynDir.textContent = yaw == null ? '--' : !turning ? 'Reta' : yaw > 0 ? '← Esquerda' : 'Direita →';
+      ui.dynDir.textContent = yaw == null ? '--' : !turning ? '直线' : yaw > 0 ? '← 左转' : '右转 →';
       ui.dynYaw.textContent = yaw == null ? '--' : num(Math.abs(yaw), 1) + '°/s';
 
       // Horizonte: gira ao contrário da rolagem e desce quando a frente sobe
@@ -1268,8 +1268,8 @@ window.Dash = (function () {
       this.hz.style.transform = `rotate(${(-rl).toFixed(2)}deg) translateY(${(pitch * PX_PER_DEG).toFixed(1)}px)`;
       this.rollPtr.style.transform = `rotate(${(-rl).toFixed(2)}deg)`;
       this.hz.classList.toggle('off', d.pitchDeg == null);
-      this.pitchTxt.textContent = 'Inclinação ' + (pitchTxt == null ? '--' : (pitchTxt >= 0.05 ? '+' : '') + fmtDeg(pitchTxt, 1));
-      this.rollTxt.textContent = 'Rolagem ' + (rollTxt == null ? '--' : (rollTxt >= 0.05 ? '+' : '') + fmtDeg(rollTxt, 1));
+      this.pitchTxt.textContent = '倾斜角 ' + (pitchTxt == null ? '--' : (pitchTxt >= 0.05 ? '+' : '') + fmtDeg(pitchTxt, 1));
+      this.rollTxt.textContent = '侧倾 ' + (rollTxt == null ? '--' : (rollTxt >= 0.05 ? '+' : '') + fmtDeg(rollTxt, 1));
 
       // Rumo: sem pular de 359° para 0° (gira pelo caminho mais curto)
       const h = d.headingDeg;
@@ -1286,7 +1286,7 @@ window.Dash = (function () {
       } else {
         this.headArc.setAttribute('d', '');
         ui.dynHeadTxt.textContent = '--';
-        ui.dynHeadSrc.textContent = 'sem rumo';
+        ui.dynHeadSrc.textContent = '无航向';
       }
 
       // Botões: só no app, com o sensor; Zerar nível só parado
@@ -1295,7 +1295,7 @@ window.Dash = (function () {
       ui.dynLevel.disabled = !sensor || (speed != null && speed >= 1) || d.imuAction === 'LEVEL_PENDING';
       ui.dynForward.disabled = !sensor || d.imuStage === 0;
       ui.dynForward.setAttribute('aria-pressed', String(d.imuAction === 'FORWARD_ARMED' || d.imuAction === 'FORWARD_CAPTURING'));
-      ui.dynForward.querySelector('span').textContent = d.imuAction === 'FORWARD_ARMED' || d.imuAction === 'FORWARD_CAPTURING' ? 'Cancelar' : 'Calibrar frente';
+      ui.dynForward.querySelector('span').textContent = d.imuAction === 'FORWARD_ARMED' || d.imuAction === 'FORWARD_CAPTURING' ? '取消' : '校准前方';
       const flash = this.flashUntil > Date.now() ? this.flashText : null;
       ui.dynMsg.textContent = flash || (act ? act[1] : '');
       if (act && !flash) ui.dynMsg.dataset.state = act[2]; else delete ui.dynMsg.dataset.state;
@@ -1330,9 +1330,9 @@ window.Dash = (function () {
   /** Raio máximo da bolinha da força G no alvo (viewBox de ±50, bolinha de raio 6): ≈ 0,55 g. */
   const BALL_MAX_R = 44;
   /** De onde veio o rumo: GPS andando, magnetômetro do ESP32, bússola do celular ou as duas bússolas juntas. */
-  const HEAD_SRC = { gps: 'GPS', mag: 'bússola', phone: 'celular', both: 'bússola + celular' };
+  const HEAD_SRC = { gps: 'GPS', mag: '指南针', phone: '手机', both: '指南针 + 手机' };
   /** Pontos cardeais e colaterais (N, NE, L, SE, S, SO, O, NO). */
-  const cardinal = (deg) => ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(deg / 45) % 8];
+  const cardinal = (deg) => ['北', '东北', '东', '东南', '南', '西南', '西', '西北'][Math.round(deg / 45) % 8];
   /** Botões Zerar nível e Calibrar frente: o app liga (Dash.setImuAction); no painel web ficam escondidos. */
   let onImuAction = null;
 
@@ -1538,7 +1538,7 @@ window.Dash = (function () {
     // Marcha (Minimal e HUD) e velocidade (Minimal)
     if (ui.gearNum) {
       big(ui.gearNum, c.gear || '–');
-      ui.gearSub.textContent = look === 'minimal' ? 'câmbio' : '';
+      ui.gearSub.textContent = look === 'minimal' ? '挡位' : '';
       ui.gear.dataset.state = c.gear === 'R' ? 'reverse' : '';
     }
     if (ui.speedNum && look === 'minimal') big(ui.speedNum, num(c.speed));
@@ -1563,7 +1563,7 @@ window.Dash = (function () {
       const v = band == null ? '' : String(band);
       if (ui.eco.dataset.band !== v) {
         ui.eco.dataset.band = v;
-        ui.eco.title = 'Economia: ' + (band == null ? 'sem leitura' : ECO_TITLES[band]);
+        ui.eco.title = '经济性：' + (band == null ? '无读数' : ECO_TITLES[band]);
       }
     }
 
@@ -1580,8 +1580,8 @@ window.Dash = (function () {
     const streaming = s.connection === 'STREAMING';
     ui.status.dataset.state = streaming ? 'ok' : s.connection === 'ERROR' ? 'bad' : s.running ? 'warn' : '';
     ui.statusText.textContent = streaming
-      ? (s.power === 'IDLE_CONFIRMATION' ? 'Parado: encerrar captura?' : new Date(nowOf(s)).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))
-      : (s.statusMessage || 'Desconectado');
+      ? (s.power === 'IDLE_CONFIRMATION' ? '已停止：结束采集？' : new Date(nowOf(s)).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))
+      : (s.statusMessage || '已断开');
     // Ao lado do relógio, discreto: temperatura interna e pressão do ar do sensor do ESP32 (BMP180)
     const cabin = reading('cabinTemp');
     const hpa = reading('cabinPressure');
@@ -1594,7 +1594,7 @@ window.Dash = (function () {
     if (ui.carTrip) {
       const parcial = reading('carTrip');
       ui.carTrip.textContent = num(parcial != null ? parcial : s.tripDistanceKm, 1);
-      if (ui.carTripLabel) ui.carTripLabel.textContent = parcial != null ? 'Trip' : 'Viagem';
+      if (ui.carTripLabel) ui.carTripLabel.textContent = parcial != null ? '小计' : '行程';
     }
     if (ui.tripTime) ui.tripTime.textContent = elapsed(s);
     if (ui.totalKm) ui.totalKm.textContent = num(s.totalKm, 0);

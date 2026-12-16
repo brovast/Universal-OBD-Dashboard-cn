@@ -45,7 +45,7 @@ class CaptureBridge(private val activity: MainActivity) {
             .put("recording", ObdForegroundService.isRecording)
             .toString()
     } catch (e: Exception) {
-        JSONObject().put("ok", false).put("error", e.message ?: "erro").toString()
+        JSONObject().put("ok", false).put("error", e.message ?: "错误").toString()
     }
 
     /**
@@ -54,8 +54,8 @@ class CaptureBridge(private val activity: MainActivity) {
      */
     @JavascriptInterface
     fun captureMark(json: String): String {
-        val fields = CaptureMarks.sanitize(json) ?: return "Marca inválida."
-        if (!ObdForegroundService.mark(fields)) return "Sem captura gravando: ligue a Gravação de diagnóstico e toque em Iniciar."
+        val fields = CaptureMarks.sanitize(json) ?: return "标记无效。"
+        if (!ObdForegroundService.mark(fields)) return "当前没有正在录制的采集：请开启“诊断录制”并点击“启动”。"
         captureKeepAlive()
         return "ok"
     }
@@ -81,7 +81,7 @@ class CaptureBridge(private val activity: MainActivity) {
             tts = TextToSpeech(activity.applicationContext) { status ->
                 ttsReady = status == TextToSpeech.SUCCESS
                 if (ttsReady) {
-                    tts?.language = Locale.forLanguageTag("pt-BR")
+                    tts?.language = Locale.forLanguageTag("zh-CN")
                     tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "roteiro")
                 }
             }

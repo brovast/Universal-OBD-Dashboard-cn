@@ -1,31 +1,31 @@
 <div class="row justify-content-center">
   <div class="col-sm-10 col-md-6 col-lg-4">
-    <h1 class="page-title mb-3"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></span>Confirme sua senha</h1>
-    <p class="text-body-secondary">Esta é uma ação sensível. Confirme {{#if user.impersonatedBy}}a sua senha de Super Admin{{else}}sua senha{{/if}} para continuar: depois disso, ações como esta ficam liberadas por 10 minutos.</p>
+    <h1 class="page-title mb-3"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></span>确认您的密码</h1>
+    <p class="text-body-secondary">这是一项敏感操作。请确认{{#if user.impersonatedBy}}您的 Super Admin 密码{{else}}您的密码{{/if}}以继续：此后，此类操作将在 10 分钟内保持可用。</p>
     {{> formError}}
     <form method="post" action="/confirmar-senha" data-validate>
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <input type="hidden" name="volta" value="{{volta}}">
       <div class="mb-3">
-        <label class="form-label required-mark" for="reauthPassword">Senha</label>
+        <label class="form-label required-mark" for="reauthPassword">密码</label>
         <input class="form-control" id="reauthPassword" name="password" type="password" autocomplete="current-password" required autofocus>
       </div>
       {{#if user.reauthNeedsCode}}
       <div class="mb-3">
-        <label class="form-label required-mark" for="reauthCode">Código do aplicativo ou de recuperação</label>
+        <label class="form-label required-mark" for="reauthCode">应用验证码或恢复代码</label>
         <input class="form-control" id="reauthCode" name="code" data-otp="recovery" autocomplete="one-time-code" minlength="6" maxlength="16" required>
       </div>
       {{/if}}
-      <button class="btn btn-primary w-100" type="submit">Confirmar</button>
-      <a class="btn btn-outline-secondary w-100 mt-2" href="{{volta}}">Cancelar</a>
+      <button class="btn btn-primary w-100" type="submit">确认</button>
+      <a class="btn btn-outline-secondary w-100 mt-2" href="{{volta}}">取消</a>
     </form>
     <div data-passkey-ui hidden>
-      <div class="login-divider my-3"><span>ou</span></div>
+      <div class="login-divider my-3"><span>或</span></div>
       <form method="post" action="/confirmar-senha/passkey" data-passkey="get" data-passkey-options="/confirmar-senha/passkey/opcoes">
         <input type="hidden" name="_csrf" value="{{csrf}}">
         <input type="hidden" name="volta" value="{{volta}}">
         <input type="hidden" name="credential">
-        <button class="btn btn-outline-primary w-100" type="submit"><i class="fa-solid fa-fingerprint me-1" aria-hidden="true"></i>Confirmar com passkey</button>
+        <button class="btn btn-outline-primary w-100" type="submit"><i class="fa-solid fa-fingerprint me-1" aria-hidden="true"></i>使用通行密钥（Passkey）确认</button>
         <div data-passkey-status role="status" hidden></div>
       </form>
     </div>

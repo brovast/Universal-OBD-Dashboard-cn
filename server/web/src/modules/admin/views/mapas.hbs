@@ -1,12 +1,12 @@
-{{#> pageHeader title="Mapas" icon="fa-map-location-dot" subtitle="Mapa base e encaixe do percurso nas ruas, de qualquer lugar do mundo"}}{{/pageHeader}}
+{{#> pageHeader title="地图" icon="fa-map-location-dot" subtitle="全球任意区域的基础地图与道路轨迹匹配"}}{{/pageHeader}}
 
 {{> formError}}
 
 <div class="alert alert-info d-flex gap-2" role="note">
   <i class="fa-solid fa-circle-info mt-1" aria-hidden="true"></i>
   <div>
-    Os dois mapas são opcionais. O <b>mapa base</b> é o fundo do mapa (ruas e nomes) e fica só no disco. O <b>encaixe nas ruas</b> ajusta o desenho do percurso às ruas e ocupa memória enquanto estiver instalado; distância, consumo e velocidade não dependem dele.
-    O ideal é baixar só a região onde os carros rodam: um estado ou uma região ocupa pouco; um país grande, muitos GB; o planeta inteiro, centenas de GB de disco e de memória.
+    两种地图均为可选。<b>基础地图</b>是地图底图（道路与名称），仅占用磁盘空间。<b>道路匹配</b>会将行程轨迹贴合到道路上，安装后会占用内存；距离、油耗和速度不依赖它。
+    建议只下载车辆行驶所在的区域：一个州或一个地区占用较小；一个大国需要数十 GB；整个地球则需要数百 GB 的磁盘和内存。
   </div>
 </div>
 
@@ -15,21 +15,21 @@
 {{/if}}
 
 {{#if estado}}
-{{#unless estado.gravavel.mapas}}<div class="alert alert-warning" role="alert"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>O serviço de mapas não consegue gravar nas pastas dos mapas. No servidor, na pasta <code>server/</code>, rode <code>chown -R 1000:1000 data/maps data/osrm</code>.</div>{{else}}{{#unless estado.gravavel.encaixe}}<div class="alert alert-warning" role="alert"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>O serviço de mapas não consegue gravar na pasta do encaixe. No servidor, na pasta <code>server/</code>, rode <code>chown -R 1000:1000 data/osrm</code>.</div>{{/unless}}{{/unless}}
+{{#unless estado.gravavel.mapas}}<div class="alert alert-warning" role="alert"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>地图服务无法写入地图目录。请在服务器的 <code>server/</code> 目录中运行 <code>chown -R 1000:1000 data/maps data/osrm</code>。</div>{{else}}{{#unless estado.gravavel.encaixe}}<div class="alert alert-warning" role="alert"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>地图服务无法写入道路匹配目录。请在服务器的 <code>server/</code> 目录中运行 <code>chown -R 1000:1000 data/osrm</code>。</div>{{/unless}}{{/unless}}
 <section id="mapas-trabalho" class="card mb-4" {{#unless estado.trabalho}}hidden{{/unless}} aria-live="polite">
   <div class="card-header d-flex justify-content-between align-items-center gap-2">
-    <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-gears me-2" aria-hidden="true"></i>Trabalho de mapa</h2>
-    <span id="mapas-trabalho-badge" class="badge text-bg-secondary">{{#if estado.trabalho.erro}}Falhou{{else if estado.trabalho.fim}}Concluído{{else}}Em andamento{{/if}}</span>
+    <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-gears me-2" aria-hidden="true"></i>地图任务</h2>
+    <span id="mapas-trabalho-badge" class="badge text-bg-secondary">{{#if estado.trabalho.erro}}失败{{else if estado.trabalho.fim}}已完成{{else}}进行中{{/if}}</span>
   </div>
   <div class="card-body">
-    <p class="mb-1"><b id="mapas-trabalho-area">{{estado.trabalho.nome}}</b> · <span id="mapas-trabalho-mapa">{{#if (eq estado.trabalho.mapa "base")}}Mapa base{{else}}Encaixe nas ruas{{/if}}</span></p>
+    <p class="mb-1"><b id="mapas-trabalho-area">{{estado.trabalho.nome}}</b> · <span id="mapas-trabalho-mapa">{{#if (eq estado.trabalho.mapa "base")}}基础地图{{else}}道路匹配{{/if}}</span></p>
     <p class="mb-2 text-body-secondary" id="mapas-trabalho-fase">{{estado.trabalho.fase}}</p>
-    <div class="progress mb-2" id="mapas-trabalho-barra" role="progressbar" aria-label="Andamento" hidden>
+    <div class="progress mb-2" id="mapas-trabalho-barra" role="progressbar" aria-label="进度" hidden>
       <div class="progress-bar" id="mapas-trabalho-barra-fill"></div>
     </div>
     <p class="text-danger mb-2" id="mapas-trabalho-erro" {{#unless estado.trabalho.erro}}hidden{{/unless}}>{{estado.trabalho.erro}}</p>
     <details>
-      <summary class="small text-body-secondary">Últimas linhas do registro</summary>
+      <summary class="small text-body-secondary">最近日志</summary>
       <pre class="mapas-registro small mb-0" id="mapas-trabalho-registro">{{#each estado.trabalho.registro}}{{this}}
 {{/each}}</pre>
     </details>
@@ -40,78 +40,78 @@
   <div class="col-lg-6">
     <section class="card h-100">
       <div class="card-header d-flex justify-content-between align-items-center gap-2">
-        <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-map me-2" aria-hidden="true"></i>Mapa base</h2>
-        {{#if estado.base.instalado}}<span class="badge text-bg-success">Instalado</span>{{else}}<span class="badge text-bg-secondary">Não instalado</span>{{/if}}
+        <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-map me-2" aria-hidden="true"></i>基础地图</h2>
+        {{#if estado.base.instalado}}<span class="badge text-bg-success">已安装</span>{{else}}<span class="badge text-bg-secondary">未安装</span>{{/if}}
       </div>
       <div class="card-body">
         {{#if estado.base.instalado}}
         <dl class="mapas-dados mb-3">
-          <dt>Área</dt><dd>{{estado.base.nome}}</dd>
-          <dt>Disco</dt><dd>{{estado.base.tamanho}}</dd>
-          <dt>Atualizado</dt><dd>{{date estado.base.atualizado}}</dd>
+          <dt>区域</dt><dd>{{estado.base.nome}}</dd>
+          <dt>磁盘</dt><dd>{{estado.base.tamanho}}</dd>
+          <dt>更新时间</dt><dd>{{date estado.base.atualizado}}</dd>
         </dl>
-        <form method="post" action="/admin/mapas/excluir" data-confirm="Apagar o mapa base? O percurso passa a aparecer sem as ruas ao fundo." data-confirm-label="Apagar" data-confirm-tone="danger">
+        <form method="post" action="/admin/mapas/excluir" data-confirm="删除基础地图？行程轨迹将不再显示道路底图。" data-confirm-label="删除" data-confirm-tone="danger">
           <input type="hidden" name="_csrf" value="{{csrf}}">
           <input type="hidden" name="map" value="base">
-          <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Apagar</button>
+          <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>删除</button>
         </form>
         {{else}}
-        <p class="text-body-secondary mb-0">Sem mapa base, o percurso aparece sem as ruas ao fundo.</p>
+        <p class="text-body-secondary mb-0">没有基础地图时，行程轨迹将不显示道路底图。</p>
         {{/if}}
-        <p class="small text-body-secondary mt-3 mb-0">Livre na pasta dos mapas: {{#if estado.discoMapas}}{{estado.discoMapas}}{{else}}—{{/if}}</p>
+        <p class="small text-body-secondary mt-3 mb-0">地图目录可用空间：{{#if estado.discoMapas}}{{estado.discoMapas}}{{else}}—{{/if}}</p>
       </div>
     </section>
   </div>
   <div class="col-lg-6">
     <section class="card h-100">
       <div class="card-header d-flex justify-content-between align-items-center gap-2">
-        <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-route me-2" aria-hidden="true"></i>Encaixe nas ruas</h2>
-        {{#if estado.encaixe.instalado}}<span class="badge text-bg-success">Instalado</span>{{else}}<span class="badge text-bg-secondary">Não instalado</span>{{/if}}
+        <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-route me-2" aria-hidden="true"></i>道路匹配</h2>
+        {{#if estado.encaixe.instalado}}<span class="badge text-bg-success">已安装</span>{{else}}<span class="badge text-bg-secondary">未安装</span>{{/if}}
       </div>
       <div class="card-body">
         {{#if estado.encaixe.instalado}}
         <dl class="mapas-dados mb-3">
-          <dt>Área</dt><dd>{{estado.encaixe.nome}}</dd>
-          <dt>Disco</dt><dd>{{estado.encaixe.tamanho}}</dd>
-          <dt>Memória</dt><dd>{{#if estado.encaixe.memoriaTxt}}cerca de {{estado.encaixe.memoriaTxt}}{{else}}—{{/if}}</dd>
-          <dt>Atualizado</dt><dd>{{date estado.encaixe.atualizado}}</dd>
+          <dt>区域</dt><dd>{{estado.encaixe.nome}}</dd>
+          <dt>磁盘</dt><dd>{{estado.encaixe.tamanho}}</dd>
+          <dt>内存</dt><dd>{{#if estado.encaixe.memoriaTxt}}约 {{estado.encaixe.memoriaTxt}}{{else}}—{{/if}}</dd>
+          <dt>更新时间</dt><dd>{{date estado.encaixe.atualizado}}</dd>
         </dl>
-        <form method="post" action="/admin/mapas/excluir" data-confirm="Apagar o encaixe nas ruas? A memória é liberada e o percurso volta a ser o traço do GPS." data-confirm-label="Apagar" data-confirm-tone="danger">
+        <form method="post" action="/admin/mapas/excluir" data-confirm="删除道路匹配？内存将被释放，行程轨迹将恢复为原始 GPS 轨迹。" data-confirm-label="删除" data-confirm-tone="danger">
           <input type="hidden" name="_csrf" value="{{csrf}}">
           <input type="hidden" name="map" value="encaixe">
-          <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Apagar</button>
+          <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>删除</button>
         </form>
         {{else}}
-        <p class="text-body-secondary mb-0">Sem o encaixe, o percurso aparece como o traço do GPS e o serviço de encaixe fica parado, sem ocupar memória.</p>
+        <p class="text-body-secondary mb-0">未安装道路匹配时，行程轨迹显示为原始 GPS 轨迹，匹配服务停止运行，不占用内存。</p>
         {{/if}}
-        <p class="small text-body-secondary mt-3 mb-0">Livre na pasta do encaixe: {{#if estado.discoEncaixe}}{{estado.discoEncaixe}}{{else}}—{{/if}}</p>
+        <p class="small text-body-secondary mt-3 mb-0">道路匹配目录可用空间：{{#if estado.discoEncaixe}}{{estado.discoEncaixe}}{{else}}—{{/if}}</p>
       </div>
     </section>
   </div>
 </div>
 
 <section class="card mb-4">
-  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>Baixar ou atualizar</h2></div>
+  <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>下载或更新</h2></div>
   <div class="card-body">
-    <form method="post" action="/admin/mapas/baixar" id="mapas-form" data-confirm="Baixar o mapa desta área? Pode levar de minutos a horas, conforme o tamanho." data-confirm-label="Baixar" data-confirm-tone="primary">
+    <form method="post" action="/admin/mapas/baixar" id="mapas-form" data-confirm="下载此区域的地图？根据大小可能需要数分钟到数小时。" data-confirm-label="下载" data-confirm-tone="primary">
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <input type="hidden" name="area" id="mapas-area" value="">
       <div class="mapas-campos">
         <div>
-          <label class="form-label" for="mapas-tipo">Tipo de mapa</label>
+          <label class="form-label" for="mapas-tipo">地图类型</label>
           <select class="form-select" name="map" id="mapas-tipo">
-            <option value="base">Mapa base</option>
-            <option value="encaixe">Encaixe nas ruas</option>
+            <option value="base">基础地图</option>
+            <option value="encaixe">道路匹配</option>
           </select>
         </div>
-        <div class="mapas-campos" id="mapas-niveis" role="group" aria-label="Área do mapa">
-          <span class="text-body-secondary small" id="mapas-carregando">Carregando o catálogo de áreas…</span>
+        <div class="mapas-campos" id="mapas-niveis" role="group" aria-label="地图区域">
+          <span class="text-body-secondary small" id="mapas-carregando">正在加载区域目录…</span>
         </div>
       </div>
       <p class="small mt-3 mb-2" id="mapas-tamanho" aria-live="polite"></p>
       <p class="small text-warning-emphasis mb-3" id="mapas-alerta" hidden></p>
-      <button class="btn btn-primary" type="submit" id="mapas-baixar" disabled><i class="fa-solid fa-download me-1" aria-hidden="true"></i>Baixar</button>
-      <span class="small text-body-secondary ms-2">Baixar de novo a mesma área atualiza o mapa; outra área substitui a atual.</span>
+      <button class="btn btn-primary" type="submit" id="mapas-baixar" disabled><i class="fa-solid fa-download me-1" aria-hidden="true"></i>下载</button>
+      <span class="small text-body-secondary ms-2">再次下载同一区域会更新地图；下载其他区域会替换当前地图。</span>
     </form>
   </div>
 </section>

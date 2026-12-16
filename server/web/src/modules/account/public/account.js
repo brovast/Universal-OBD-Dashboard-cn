@@ -20,7 +20,7 @@
       if (!file.files.length) return;
       var error = document.getElementById('avatar-error');
       if (file.files[0].size > 5 * 1024 * 1024) {
-        error.textContent = 'A foto passa de 5 MB. Escolha um arquivo menor.';
+        error.textContent = '照片超过 5 MB。请选择较小的文件。';
         error.hidden = false;
         file.value = '';
         return;

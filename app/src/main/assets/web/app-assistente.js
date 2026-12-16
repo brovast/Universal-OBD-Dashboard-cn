@@ -15,7 +15,7 @@ function loadAiSettings() {
   $('ai-url').value = ai.baseUrl || '';
   $('ai-model').value = ai.model || '';
   $('ai-key').value = '';
-  $('ai-key').placeholder = ai.keyMasked ? 'salva: ' + ai.keyMasked : 'cole a chave do provedor';
+  $('ai-key').placeholder = ai.keyMasked ? '已保存：' + ai.keyMasked : '粘贴服务商密钥';
   $('ai-model-list-wrap').hidden = true;
   aiHint();
   lastDtcKey = null;
@@ -23,7 +23,7 @@ function loadAiSettings() {
 
 function aiHint() {
   const p = (ai.providers || []).find((x) => x.id === $('ai-provider').value) || {};
-  $('ai-model').placeholder = p.modelHint ? 'ex.: ' + p.modelHint : 'nome do modelo';
+  $('ai-model').placeholder = p.modelHint ? '例如：' + p.modelHint : '模型名称';
   $('ai-url').readOnly = p.id !== 'CUSTOM';
 }
 
@@ -39,21 +39,21 @@ $('ai-models-btn').addEventListener('click', async () => {
   const btn = $('ai-models-btn');
   const out = $('ai-result');
   btn.disabled = true;
-  out.textContent = 'Buscando modelos…';
+  out.textContent = '正在获取模型列表…';
   out.style.color = '';
   const json = JSON.stringify({ baseUrl: $('ai-url').value.trim(), apiKey: $('ai-key').value.trim() });
-  const r = parse(await nativeAsync((id) => bridge.aiListModels(id, json)).catch(() => null), { ok: false, error: 'resposta inválida' });
+  const r = parse(await nativeAsync((id) => bridge.aiListModels(id, json)).catch(() => null), { ok: false, error: '响应无效' });
   btn.disabled = false;
   if (!r.ok || !r.models.length) {
-    out.textContent = r.ok ? 'O provedor não devolveu nenhum modelo de texto. Digite o nome no campo Modelo.' : 'Erro: ' + r.error;
+    out.textContent = r.ok ? '服务商未返回任何文本模型。请在“模型”字段中输入名称。' : '错误：' + r.error;
     out.style.color = 'var(--red)';
     return;
   }
   const cur = $('ai-model').value.trim();
-  $('ai-model-list').innerHTML = html`<option value="">Escolha um modelo…</option>${r.models.map((m) => html`<option value="${m}">${m}</option>`)}`;
+  $('ai-model-list').innerHTML = html`<option value="">选择模型…</option>${r.models.map((m) => html`<option value="${m}">${m}</option>`)}`;
   $('ai-model-list').value = r.models.includes(cur) ? cur : '';
   $('ai-model-list-wrap').hidden = false;
-  out.textContent = `${r.models.length} modelo(s) encontrados. Escolha na lista e toque em Salvar.`;
+  out.textContent = `找到 ${r.models.length} 个模型。请在列表中选择并点击“保存”。`;
 });
 $('ai-model-list').addEventListener('change', (e) => { if (e.target.value) $('ai-model').value = e.target.value; });
 
@@ -62,17 +62,17 @@ function aiSave(extra) {
     enabled: $('ai-enabled').checked, provider: $('ai-provider').value, baseUrl: $('ai-url').value.trim(),
     model: $('ai-model').value.trim(), apiKey: $('ai-key').value.trim(),
   }, extra || {})));
-  $('ai-result').textContent = res === 'ok' ? 'Salvo.' : res;
-  okOrToast(res, 'Ajustes da IA salvos.');
+  $('ai-result').textContent = res === 'ok' ? '已保存。' : res;
+  okOrToast(res, 'AI 设置已保存。');
   $('ai-result').style.color = res === 'ok' ? 'var(--accent)' : 'var(--red)';
   if (res === 'ok') loadAiSettings();
   return res === 'ok';
 }
 $('ai-save').addEventListener('click', () => aiSave());
-$('ai-clear').addEventListener('click', () => { if (confirm('Remover a chave de API deste celular?')) aiSave({ clearKey: true, apiKey: '' }); });
+$('ai-clear').addEventListener('click', () => { if (confirm('移除此手机上的 API 密钥？')) aiSave({ clearKey: true, apiKey: '' }); });
 $('ai-test').addEventListener('click', () => {
   if (!aiSave()) return;
-  $('ai-result').textContent = 'Testando…';
+  $('ai-result').textContent = '正在测试…';
   $('ai-result').style.color = '';
   aiPending = { id: 'test-' + Date.now() };
   bridge.aiTest(aiPending.id);
@@ -101,14 +101,14 @@ async function aiOpen(flow) {
   $('ai-chat').hidden = flow.kind !== 'ask';
   $('ai-saved').hidden = true;
   const p = (ai.providers || []).find((x) => x.id === ai.provider) || {};
-  $('ai-provider-name').textContent = (p.label || 'o provedor') + (ai.model ? ' · ' + ai.model : '');
+  $('ai-provider-name').textContent = (p.label || '服务商') + (ai.model ? ' · ' + ai.model : '');
   if (flow.kind === 'ask') { aiRenderChat(); $('ai-question').focus(); return; }
   const saved = flow.saved ? parse(await nativeAsync(flow.saved).catch(() => null), null) : null;
   if (aiFlow !== flow) return; // painel fechado ou trocado enquanto consultava
   if (saved && saved.text) {
     // Resposta guardada: mostra sem consultar (e sem gastar créditos) até pedir de novo
     $('ai-answer').innerHTML = html`${aiHtml(saved.text)}`;
-    $('ai-saved-info').textContent = `Resposta de ${dt(saved.createdAt)}${saved.model ? ' · ' + saved.model : ''}.`;
+    $('ai-saved-info').textContent = `回答时间：${dt(saved.createdAt)}${saved.model ? ' · ' + saved.model : ''}。`;
     $('ai-saved').hidden = false;
     return;
   }
@@ -119,9 +119,9 @@ $('ai-again').addEventListener('click', () => { $('ai-saved').hidden = true; $('
 
 async function aiStart() {
   const flow = aiFlow;
-  $('ai-status').textContent = 'preparando…';
+  $('ai-status').textContent = '正在准备…';
   $('ai-ask').disabled = true; // a pergunta não sai duas vezes enquanto o texto é montado
-  const preview = parse(await nativeAsync(flow.preview).catch(() => null), { ok: false, error: 'resposta inválida' });
+  const preview = parse(await nativeAsync(flow.preview).catch(() => null), { ok: false, error: '响应无效' });
   $('ai-ask').disabled = false;
   if (aiFlow !== flow) return; // painel fechado ou trocado enquanto montava o texto
   $('ai-status').textContent = '';
@@ -129,7 +129,7 @@ async function aiStart() {
   $('ai-sent-text').textContent = preview.text;
   $('ai-sent').hidden = false;
   if (!aiConsented(aiFlow.kind)) {
-    $('ai-sent-label').textContent = 'O que será enviado';
+    $('ai-sent-label').textContent = '将要发送的内容';
     $('ai-consent').hidden = false;
     $('ai-sent').open = true;
     return;
@@ -140,27 +140,27 @@ async function aiStart() {
 function aiDispatch() {
   $('ai-consent').hidden = true;
   $('ai-sent').open = false;
-  $('ai-sent-label').textContent = 'O que foi enviado';
-  $('ai-status').textContent = 'consultando…';
-  if (aiFlow.kind === 'ask') aiRenderChat(true); else $('ai-answer').textContent = 'Consultando a IA…';
+  $('ai-sent-label').textContent = '已发送的内容';
+  $('ai-status').textContent = '正在查询…';
+  if (aiFlow.kind === 'ask') aiRenderChat(true); else $('ai-answer').textContent = '正在咨询 AI…';
   aiPending = { id: aiFlow.kind + '-' + Date.now() };
   aiFlow.send(aiPending.id);
 }
 
 function aiShowError(msg) {
-  $('ai-status').textContent = 'erro';
+  $('ai-status').textContent = '错误';
   if (aiFlow && aiFlow.kind === 'ask') { aiRenderChat(false, msg); return; }
-  $('ai-answer').textContent = 'Não foi possível consultar: ' + msg;
+  $('ai-answer').textContent = '无法查询：' + msg;
 }
 
 function aiRenderChat(waiting, error) {
   const box = $('ai-turns');
-  box.innerHTML = aiChat.turns.length || waiting ? '' : '<p class="muted small">Pergunte sobre consumo, gastos, viagens ou falhas. A IA recebe um resumo do histórico do carro.</p>';
+  box.innerHTML = aiChat.turns.length || waiting ? '' : '<p class="muted small">可以询问油耗、费用、行程或故障。AI 会收到车辆历史记录的摘要。</p>';
   // Texto comum entra escapado; só a resposta da IA passa por aiHtml (escapa e marca o negrito).
   const add = (cls, content) => { const d = document.createElement('div'); d.className = 'ai-turn ' + cls; d.innerHTML = html`${content}`; box.appendChild(d); };
   aiChat.turns.forEach((t) => add(t.role, t.role === 'user' ? t.content : aiHtml(t.content)));
-  if (waiting) { add('user', aiChat.question); add('assistant muted', 'Consultando a IA…'); }
-  if (error) add('error', 'Não foi possível consultar: ' + error);
+  if (waiting) { add('user', aiChat.question); add('assistant muted', '正在咨询 AI…'); }
+  if (error) add('error', '无法查询：' + error);
   $('ai-ask').disabled = !!waiting;
   $('ai-suggestions').hidden = aiChat.turns.length > 0 || !!waiting;
   box.lastElementChild && box.lastElementChild.scrollIntoView({ block: 'end' });
@@ -168,20 +168,20 @@ function aiRenderChat(waiting, error) {
 
 function explainDtc(req) {
   const json = JSON.stringify(req);
-  aiOpen({ kind: 'dtc', title: 'Falha ' + req.code, preview: (id) => bridge.aiPreviewDtc(id, json), send: (id) => bridge.aiExplainDtc(id, json),
+  aiOpen({ kind: 'dtc', title: '故障 ' + req.code, preview: (id) => bridge.aiPreviewDtc(id, json), send: (id) => bridge.aiExplainDtc(id, json),
     saved: (id) => bridge.aiSavedAnswer(id, 'dtc', String(req.code).toUpperCase()) });
 }
 
 function analyzeTrip(t) {
-  aiOpen({ kind: 'trip', title: 'Viagem de ' + dt(t.startTime), preview: (id) => bridge.aiPreviewTrip(id, t.id), send: (id) => bridge.aiAnalyzeTrip(id, t.id),
+  aiOpen({ kind: 'trip', title: '行程 ' + dt(t.startTime), preview: (id) => bridge.aiPreviewTrip(id, t.id), send: (id) => bridge.aiAnalyzeTrip(id, t.id),
     saved: (id) => bridge.aiSavedAnswer(id, 'trip', String(t.id)) });
 }
 
-const AI_SUGGESTIONS = ['Quanto gastei de combustível este mês?', 'Por que o consumo variou entre as viagens?', 'O etanol compensa no meu carro?', 'Alguma viagem mostrou sinal de problema no motor?'];
+const AI_SUGGESTIONS = ['这个月我花了多少燃油费？', '为什么各次行程的油耗不一样？', '我的车用乙醇燃料划算吗？', '有没有哪次行程显示发动机可能有问题？'];
 
 function openAsk() {
   aiOpen({
-    kind: 'ask', title: 'Perguntar à IA',
+    kind: 'ask', title: '向 AI 提问',
     preview: (id) => bridge.aiPreviewAsk(id, aiChat.question, JSON.stringify(aiChat.turns)),
     send: (id) => bridge.aiAsk(id, aiChat.question, JSON.stringify(aiChat.turns)),
   });
@@ -213,7 +213,7 @@ window.onAiResult = (r) => {
   if (!aiPending || r.id !== aiPending.id) return; // resposta de um pedido já fechado
   aiPending = null;
   if (r.id.startsWith('test-')) {
-    $('ai-result').textContent = r.ok ? 'Conexão OK: ' + r.text : 'Falhou: ' + r.error;
+    $('ai-result').textContent = r.ok ? '连接正常：' + r.text : '失败：' + r.error;
     $('ai-result').style.color = r.ok ? 'var(--accent)' : 'var(--red)';
     return;
   }
@@ -238,39 +238,39 @@ window.onPermissions = renderPermissions;
 $('profile-select').addEventListener('change', (e) => {
   const res = bridge.selectProfile(e.target.value);
   if (res !== 'ok') { alert(res); return; }
-  toast('Perfil do modelo salvo para este veículo.');
+  toast('已为此车辆保存该车型的配置档案。');
   meta = parse(bridge.getProfileMeta(), meta);
   setupGauge();
   Dash.setMeta(meta);
   loadSettings();
-  if (lastState && lastState.running) alert('O novo perfil será usado na próxima captura.');
+  if (lastState && lastState.running) alert('新配置档案将在下次采集时生效。');
 });
 /* Lista em vez de controle deslizante: arrastar a página não muda o % sem querer. */
 function setEthanolSelect(pct) {
   const sel = $('ethanol');
   const v = Math.round(pct);
   const values = [...new Set([...Array(21).keys()].map((i) => i * 5).concat(v))].sort((a, b) => a - b);
-  sel.innerHTML = html`${values.map((x) => html`<option value="${x}">${x}%${x === 0 ? ' (só gasolina)' : x === 100 ? ' (só etanol)' : ''}</option>`)}`;
+  sel.innerHTML = html`${values.map((x) => html`<option value="${x}">${x}%${x === 0 ? '（纯汽油）' : x === 100 ? '（纯乙醇燃料）' : ''}</option>`)}`;
   sel.value = String(v);
 }
-$('ethanol').addEventListener('change', (e) => { bridge.setEthanolPercent(Number(e.target.value)); toast('Etanol no tanque salvo.'); });
+$('ethanol').addEventListener('change', (e) => { bridge.setEthanolPercent(Number(e.target.value)); toast('油箱乙醇比例已保存。'); });
 $('gasoline-ethanol').addEventListener('change', (e) => {
   const raw = String(e.target.value).trim();
   const v = raw === '' ? NaN : Number(raw.replace(',', '.'));
-  if (raw !== '' && !(v >= 0 && v <= 40)) { toast('Informe de 0 a 40%.', true); return; }
+  if (raw !== '' && !(v >= 0 && v <= 40)) { toast('请输入 0 到 40% 之间的数值。', true); return; }
   bridge.setGasolineEthanolPercent(v);
   // A referência do Inmetro da gasolina depende do teor: relê os metadados e redesenha
   meta = parse(bridge.getProfileMeta(), meta);
   if (typeof renderReference === 'function') renderReference();
-  toast(raw === '' ? 'Gasolina comum volta ao teor do perfil (vale na próxima captura).' : `Gasolina comum com ${fmt(v, 0)}% de etanol (vale na próxima captura).`);
+  toast(raw === '' ? '普通汽油恢复为配置档案中的乙醇含量（下次采集时生效）。' : `普通汽油乙醇含量设为 ${fmt(v, 0)}%（下次采集时生效）。`);
 });
 $('save-fuel').addEventListener('click', () => {
   const v = parseFloat(String($('fuel-level').value).replace(',', '.'));
-  if (Number.isNaN(v)) { toast('Informe o nível em litros.', true); return; }
+  if (Number.isNaN(v)) { toast('请输入油箱液位（升）。', true); return; }
   bridge.setFuelLevel(v);
-  toast(`Nível do tanque salvo: ${fmt(v, 1)} L.`);
+  toast(`油箱液位已保存：${fmt(v, 1)} L。`);
 });
 $('tank-full').addEventListener('click', () => {
   const cap = bridge.markTankFull();
-  if (cap > 0) { $('fuel-level').value = cap.toFixed(1); toast(`Tanque cheio: ${fmt(cap, 1)} L.`); } else toast('O perfil não informa a capacidade do tanque.', true);
+  if (cap > 0) { $('fuel-level').value = cap.toFixed(1); toast(`油箱已加满：${fmt(cap, 1)} L。`); } else toast('该配置档案未提供油箱容量。', true);
 });

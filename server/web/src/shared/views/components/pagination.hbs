@@ -1,6 +1,6 @@
 {{#if pager}}
 <nav class="app-pager mt-2 mb-4" aria-label="{{label}}">
-  <span class="small text-body-secondary">{{pager.from}} a {{pager.to}} de {{pager.total}}</span>
+  <span class="small text-body-secondary">第 {{pager.from}}–{{pager.to}} 条，共 {{pager.total}} 条</span>
   <ul class="pagination pagination-sm mb-0">
     {{#each pager.links}}
     <li class="page-item{{#if active}} active{{/if}}{{#if disabled}} disabled{{/if}}">

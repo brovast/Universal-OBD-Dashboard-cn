@@ -50,10 +50,10 @@
   function draw() {
     charts.forEach(function (c) { c.destroy(); });
     charts = [];
-    line('hc-stft', [{ label: 'Rodando', data: data.stftWarm }, { label: 'Marcha lenta', data: data.stftIdle }], { unit: '%', digits: 1, min: -10, max: 10 });
-    line('hc-volts', [{ label: 'Desligado (bateria)', data: data.voltsOff }, { label: 'Ligado (alternador)', data: data.voltsRunning }], { unit: 'V', digits: 2, min: 12, max: 14.6 });
-    line('hc-cool', [{ label: 'Média aquecido', data: data.coolantWarm }, { label: 'Máxima', data: data.coolantMax }], { unit: '°C', digits: 0, min: 80, max: 105 });
-    line('hc-lambda', [{ label: 'Oscilação', data: data.lambdaSd }], { unit: 'V', digits: 3, min: 0, max: 0.25 });
+    line('hc-stft', [{ label: '行驶', data: data.stftWarm }, { label: '怠速', data: data.stftIdle }], { unit: '%', digits: 1, min: -10, max: 10 });
+    line('hc-volts', [{ label: '熄火（蓄电池）', data: data.voltsOff }, { label: '运转（发电机）', data: data.voltsRunning }], { unit: 'V', digits: 2, min: 12, max: 14.6 });
+    line('hc-cool', [{ label: '热机平均', data: data.coolantWarm }, { label: '最高', data: data.coolantMax }], { unit: '°C', digits: 0, min: 80, max: 105 });
+    line('hc-lambda', [{ label: '波动', data: data.lambdaSd }], { unit: 'V', digits: 3, min: 0, max: 0.25 });
   }
 
   // Gráfico desenhado escondido (aba fechada) fica sem tamanho: desenha ao abrir a aba e ao trocar o tema.

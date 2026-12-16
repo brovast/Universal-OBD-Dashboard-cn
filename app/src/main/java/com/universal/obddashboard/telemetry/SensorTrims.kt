@@ -13,9 +13,9 @@ data class SensorTrims(val pitchDeg: Double = 0.0, val rollDeg: Double = 0.0, va
 
     /** Mensagem de erro para mostrar, ou null se estiver tudo dentro dos limites. */
     fun problem(): String? = when {
-        listOf(pitchDeg, rollDeg, headingDeg).any { !it.isFinite() } -> "Informe números válidos."
-        abs(pitchDeg) > MAX_TILT_DEG || abs(rollDeg) > MAX_TILT_DEG -> "Inclinação: no máximo ${MAX_TILT_DEG.toInt()}° para cada lado."
-        abs(headingDeg) > MAX_HEADING_DEG -> "Rumo: no máximo ${MAX_HEADING_DEG.toInt()}° para cada lado."
+        listOf(pitchDeg, rollDeg, headingDeg).any { !it.isFinite() } -> "请输入有效数字。"
+        abs(pitchDeg) > MAX_TILT_DEG || abs(rollDeg) > MAX_TILT_DEG -> "倾斜角：每侧最大 ${MAX_TILT_DEG.toInt()}°。"
+        abs(headingDeg) > MAX_HEADING_DEG -> "航向：每侧最大 ${MAX_HEADING_DEG.toInt()}°。"
         else -> null
     }
 

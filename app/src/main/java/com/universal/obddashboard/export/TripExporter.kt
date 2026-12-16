@@ -79,7 +79,7 @@ object TripExporter {
         /** Ids das leituras que começam outro trecho (corte da zona de privacidade, ver PrivacyZones.breaks). */
         breakBefore: Set<Long> = emptySet(),
     ): String {
-        val name = "Viagem " + DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").format(Instant.ofEpochMilli(trip.startTime).atZone(zone))
+        val name = "行程 " + DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").format(Instant.ofEpochMilli(trip.startTime).atZone(zone))
         val sb = StringBuilder()
         sb.append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
         sb.append("""<gpx version="1.1" creator="Universal-OBD-Dashboard" xmlns="$GPX_NS" xmlns:obd="$OBD_NS">""").append('\n')
@@ -91,7 +91,7 @@ object TripExporter {
             val lat = d.latitude ?: continue
             val lon = d.longitude ?: continue
             val desc = listOfNotNull(
-                if (d.kind == "CONFIRMED") "Confirmada" else "Pendente",
+                if (d.kind == "CONFIRMED") "已确认" else "待定",
                 d.rpm?.let { "${number(it)} RPM" },
                 d.speedKmh?.let { "${number(it)} km/h" },
                 d.coolantC?.let { "${number(it)} °C" },
@@ -163,7 +163,7 @@ object TripExporter {
         sb.append(nl).append("[channel units]").append(nl)
         channels.forEach { sb.append(it.unit).append(nl) }
         sb.append(nl).append("[comments]").append(nl)
-        sb.append("Universal-OBD-Dashboard").append(nl).append("Viagem ").append(trip.id).append(nl)
+        sb.append("Universal-OBD-Dashboard").append(nl).append("行程 ").append(trip.id).append(nl)
         sb.append(nl).append("[column names]").append(nl)
         sb.append((listOf("time", "lat", "long", "velocity", "heading") + channels.map { it.name }).joinToString(" ")).append(nl)
         sb.append(nl).append("[data]").append(nl)
@@ -210,7 +210,7 @@ object TripExporter {
         val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
         fun at(ms: Long) = fmt.format(Instant.ofEpochMilli(ms).atZone(zone))
         val end = trip.endTime ?: samples.lastOrNull()?.timestamp ?: trip.startTime
-        val name = "Viagem " + at(trip.startTime)
+        val name = "行程 " + at(trip.startTime)
         val description = kmlDescription(at(trip.startTime), at(end), end - trip.startTime, trackKm(points.map { it.latitude!! to it.longitude!! }, points.map { it.timestamp }))
         val segments = mutableListOf<MutableList<TelemetryLogEntity>>()
         var lastAt: Long? = null
@@ -232,12 +232,12 @@ object TripExporter {
         sb.append("  ").append(KML_STYLES).append('\n')
         if (segments.isNotEmpty()) {
             val geometry = if (segments.size == 1) line(segments[0]) else "<MultiGeometry>" + segments.joinToString("") { line(it) } + "</MultiGeometry>"
-            sb.append("  <Placemark><name>Percurso</name><styleUrl>#percurso</styleUrl>").append(geometry).append("</Placemark>\n")
+            sb.append("  <Placemark><name>轨迹</name><styleUrl>#percurso</styleUrl>").append(geometry).append("</Placemark>\n")
             val first = points.first()
             val last = points.last()
-            sb.append("  <Placemark><name>Início</name><description>").append(xml(at(first.timestamp))).append("</description><styleUrl>#inicio</styleUrl><Point><coordinates>")
+            sb.append("  <Placemark><name>起点</name><description>").append(xml(at(first.timestamp))).append("</description><styleUrl>#inicio</styleUrl><Point><coordinates>")
                 .append(coord(first)).append("</coordinates></Point></Placemark>\n")
-            sb.append("  <Placemark><name>Fim</name><description>").append(xml(at(last.timestamp))).append("</description><styleUrl>#fim</styleUrl><Point><coordinates>")
+            sb.append("  <Placemark><name>终点</name><description>").append(xml(at(last.timestamp))).append("</description><styleUrl>#fim</styleUrl><Point><coordinates>")
                 .append(coord(last)).append("</coordinates></Point></Placemark>\n")
         }
         sb.append("</Document>\n</kml>\n")
@@ -253,8 +253,8 @@ object TripExporter {
 
     /** "Início: … · Fim: … · Duração: 12 min · Distância pelo GPS: 3,4 km" (igual ao do painel). */
     internal fun kmlDescription(start: String, end: String, durationMs: Long, km: Double): String =
-        "Início: $start · Fim: $end · Duração: ${(durationMs / 60_000.0).roundToLong()} min · " +
-            "Distância pelo GPS: " + String.format(Locale.US, "%.1f", km).replace('.', ',') + " km"
+        "起点：$start · 终点：$end · 时长：${(durationMs / 60_000.0).roundToLong()} min · " +
+            "GPS 距离：" + String.format(Locale.US, "%.1f", km).replace('.', ',') + " km"
 
     /** Soma do percurso em km, sem atravessar os buracos de mais de 30 s sem GPS. */
     internal fun trackKm(points: List<Pair<Double, Double>>, times: List<Long>): Double {

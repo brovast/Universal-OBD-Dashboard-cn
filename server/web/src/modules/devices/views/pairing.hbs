@@ -1,17 +1,17 @@
 <div class="row justify-content-center">
   <div class="col-md-8 col-lg-6">
-    <h1 class="page-title mb-3"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-qrcode"></i></span>{{#if repair}}Novo código de pareamento{{else}}Parear dispositivo{{/if}}</h1>
-    {{#if repair}}<div class="alert alert-info" role="status"><strong>{{name}}</strong>: o histórico continua neste dispositivo. O app que envia hoje segue funcionando até o app novo parear com este código; depois disso, só o novo envia.</div>{{/if}}
+    <h1 class="page-title mb-3"><span class="page-title-icon" aria-hidden="true"><i class="fa-solid fa-qrcode"></i></span>{{#if repair}}新配对码{{else}}配对设备{{/if}}</h1>
+    {{#if repair}}<div class="alert alert-info" role="status"><strong>{{name}}</strong>：历史记录仍保留在此设备上。当前发送数据的应用会继续工作，直到新应用使用此配对码完成配对；之后仅新应用发送数据。</div>{{/if}}
     <div class="card card-body text-center mb-3">
-      <p class="text-body-secondary mb-2">Código de pareamento</p>
+      <p class="text-body-secondary mb-2">配对码</p>
       <p class="pairing-code font-monospace mb-2">{{pairingCode}}</p>
-      <p class="small text-body-secondary mb-0">Vale por {{expiresInMinutes}} minutos, uma única vez, e não será mostrado de novo.</p>
+      <p class="small text-body-secondary mb-0">有效期 {{expiresInMinutes}} 分钟，仅可使用一次，之后不再显示。</p>
     </div>
     <ol>
-      <li>No app, abra <strong>Ajustes → Conexões → Telemetria remota</strong>.</li>
-      <li>Informe o endereço deste servidor e o código acima.</li>
-      <li>Toque em <strong>Parear</strong>.</li>
+      <li>在应用中打开 <strong>设置 → 连接 → 远程遥测</strong>。</li>
+      <li>输入本服务器地址和上方配对码。</li>
+      <li>点击 <strong>配对</strong>。</li>
     </ol>
-    <a class="btn btn-primary" href="/painel">Voltar aos dispositivos</a>
+    <a class="btn btn-primary" href="/painel">返回设备列表</a>
   </div>
 </div>

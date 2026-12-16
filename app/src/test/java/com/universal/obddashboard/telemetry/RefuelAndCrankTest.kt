@@ -187,7 +187,7 @@ class RefuelAndCrankTest {
         // Modelo por massa: E30 → 12,844 e E32 → 12,729: a diferença (+0,115) vai sobre a gasolina do perfil
         assertEquals(12.73 + 0.1147, e30.afr, 0.001)
         assertEquals(756.0 - 0.98, e30.densityGPerL, 0.01)
-        assertEquals("Gasolina C (E30)", e30.name)
+        assertEquals("汽油 C（E30）", e30.name)
         val e27 = fuel.gasolineFor(27.0)
         assertTrue(e27.afr > e30.afr)
         // O calculador usa a gasolina ajustada: menos combustível pela mesma massa de ar

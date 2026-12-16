@@ -35,9 +35,11 @@ class OilLifeTest {
         assertEquals(OilLife.MIN_KM_FOR_FACTOR, d("minKmForFactor"), 0.0)
         val bases = rules["bases"]!!.jsonObject
         assertEquals(OilLife.BASES.map { it.id }, bases.keys.toList())
+        // O nome exibido no app vem de OilLife.BASES; o JSON guarda as regras numéricas (o painel tem o mapa dele).
+        assertEquals(listOf("矿物油", "半合成", "全合成"), OilLife.BASES.map { it.label })
         for (b in OilLife.BASES) {
             val j = bases[b.id]!!.jsonObject
-            assertEquals(b.label, j["label"]!!.jsonPrimitive.content)
+            assertTrue("${b.id} sem label no JSON", j["label"]!!.jsonPrimitive.content.isNotBlank())
             assertEquals(b.km, j["km"]!!.jsonPrimitive.double, 0.0)
             assertEquals(b.months, j["months"]!!.jsonPrimitive.int)
         }

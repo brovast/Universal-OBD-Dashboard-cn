@@ -78,8 +78,12 @@ class TripExporterTest {
 
         val wpt = doc.getElementsByTagNameNS(TripExporter.GPX_NS, "wpt")
         assertEquals(1, wpt.length)
-        assertTrue(wpt.item(0).textContent.contains("P0133"))
-        assertTrue("nome com horário local", xml.contains("<name>Viagem 23/10/2025 09:00</name>"))
+        val wptText = wpt.item(0).textContent
+        assertTrue(wptText, wptText.contains("P0133"))
+        assertTrue(wptText, wptText.contains("已确认"))
+        assertTrue(wptText, wptText.contains("2100 RPM") && wptText.contains("42 km/h"))
+        assertFalse(wptText, wptText.contains("Confirmada"))
+        assertTrue("nome com horário local", xml.contains("<name>行程 23/10/2025 09:00</name>"))
     }
 
     @Test fun gpxSplitsSegmentsOnGpsGaps() {
@@ -96,7 +100,12 @@ class TripExporterTest {
         val dtc = DiagnosticTroubleCodeEntity(
             tripId = 7, code = "P<0&1>", kind = "PENDING", detectedAt = t0, latitude = 1.0, longitude = 2.0,
         )
-        parse(TripExporter.gpx(trip, listOf(sample(0)), listOf(dtc))) // não lança SAXParseException
+        val doc = parse(TripExporter.gpx(trip, listOf(sample(0)), listOf(dtc))) // não lança SAXParseException
+        val wpt = doc.getElementsByTagNameNS(TripExporter.GPX_NS, "wpt").item(0) as org.w3c.dom.Element
+        assertEquals("P<0&1>", wpt.getElementsByTagNameNS(TripExporter.GPX_NS, "name").item(0).textContent)
+        val desc = wpt.getElementsByTagNameNS(TripExporter.GPX_NS, "desc").item(0).textContent
+        assertTrue(desc, desc.contains("待定"))
+        assertFalse(desc, desc.contains("Pendente"))
     }
 
     @Test fun fileNameUsesTripIdAndLocalStart() {
@@ -117,6 +126,10 @@ class TripExporterTest {
         val header = lines.subList(lines.indexOf("[header]") + 1, lines.indexOf("[channel units]") - 1)
         assertEquals(listOf("time", "latitude", "longitude", "velocity kmh", "heading", "rpm", "fuel_lph"), header)
         assertEquals(listOf("rpm", "L/h"), lines.subList(lines.indexOf("[channel units]") + 1, lines.indexOf("[comments]") - 1))
+        assertEquals(
+            listOf("Universal-OBD-Dashboard", "行程 7"),
+            lines.subList(lines.indexOf("[comments]") + 1, lines.indexOf("[column names]") - 1),
+        )
         assertEquals("time lat long velocity heading rpm fuel_lph", lines[lines.indexOf("[column names]") + 1])
         val data = lines.subList(lines.indexOf("[data]") + 1, lines.size).filter { it.isNotEmpty() }
         assertEquals("ponto sem GPS fica de fora", 2, data.size)
@@ -131,17 +144,22 @@ class TripExporterTest {
         val kml = TripExporter.kml(trip, listOf(fake(0, -10.0), fake(1, null), fake(2, -10.001), fake(100, -10.002)), ZoneId.of("America/Sao_Paulo"))
         val doc = parse(kml)
         assertEquals(TripExporter.KML_NS, doc.documentElement.namespaceURI)
-        assertEquals("Viagem 23/10/2025 09:00", doc.getElementsByTagName("name").item(0).textContent)
+        assertEquals("行程 23/10/2025 09:00", doc.getElementsByTagName("name").item(0).textContent)
         val desc = doc.getElementsByTagName("description").item(0).textContent
-        assertTrue(desc, desc.startsWith("Início: 23/10/2025 09:00 · Fim: 23/10/2025 09:01 · Duração: 1 min · Distância pelo GPS: 0,1 km"))
+        assertTrue(desc, desc.startsWith("起点：23/10/2025 09:00 · 终点：23/10/2025 09:01 · 时长：1 min · GPS 距离：0,1 km"))
         // Buraco de mais de 30 s: duas linhas dentro de um MultiGeometry; o ponto sem GPS fica de fora.
         val lines = doc.getElementsByTagName("LineString")
         assertEquals(2, lines.length)
         assertEquals("-20,-10 -20,-10.001", (lines.item(0) as org.w3c.dom.Element).getElementsByTagName("coordinates").item(0).textContent)
-        val names = (0 until doc.getElementsByTagName("Placemark").length).map {
-            (doc.getElementsByTagName("Placemark").item(it) as org.w3c.dom.Element).getElementsByTagName("name").item(0).textContent
+        val placemarks = (0 until doc.getElementsByTagName("Placemark").length).map {
+            doc.getElementsByTagName("Placemark").item(it) as org.w3c.dom.Element
         }
-        assertEquals(listOf("Percurso", "Início", "Fim"), names)
+        val names = placemarks.map { it.getElementsByTagName("name").item(0).textContent }
+        assertEquals(listOf("轨迹", "起点", "终点"), names)
+        assertEquals(
+            listOf("#percurso", "#inicio", "#fim"),
+            placemarks.map { it.getElementsByTagName("styleUrl").item(0).textContent },
+        )
         assertTrue(kml.contains("<coordinates>-20,-10.002</coordinates>"))
         assertTrue(kml.contains("<color>ff407a0f</color>"))
     }

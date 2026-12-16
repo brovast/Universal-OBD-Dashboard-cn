@@ -77,10 +77,10 @@ class AiClientTest {
             "ecuFrame":{"rpm":853,"coolant_temp":86,"latitude":-12.3456789,"Lon":-45.67,"x":"y"}}"""
         val req = DtcPrompt.Request.fromJson(Json.parseToJsonElement(fromScreen).jsonObject)
         val all = DtcPrompt.messages(req, profile).joinToString("\n") { it.content }
-        assertTrue(all.contains("P0420 (confirmado)"))
-        assertTrue(all.contains("Fiat Uno"))
-        assertTrue(all.contains("rotação 2510 rpm") && all.contains("velocidade 96 km/h") && all.contains("88 °C"))
-        assertTrue(all, all.contains("Congelamento de quadro gravado pela ECU:") && all.contains("853"))
+        assertTrue(all.contains("故障码：P0420（已确认）"))
+        assertTrue(all.contains("菲亚特 Uno Vivace 1.0 Flex"))
+        assertTrue(all.contains("转速 2510 rpm") && all.contains("车速 96 km/h") && all.contains("88 °C"))
+        assertTrue(all, all.contains("ECU 记录的定格数据：") && all.contains("853"))
         for (secret in listOf("12.34", "45.67", "1792978490366", "9BD19713", "3112345", "tripId", "17\n")) {
             assertFalse("vazou: $secret", all.contains(secret))
         }
@@ -93,11 +93,11 @@ class AiClientTest {
             .joinToString("\n") { it.content }
         // P0105 tem descrição no perfil do Uno: a da tela é ignorada
         val own = prompt("""{"code":"P0105","kind":"CONFIRMED","description":"texto da tela"}""")
-        assertTrue(own.contains("Descrição no manual do veículo:"))
+        assertTrue(own.contains("车辆手册中的描述："))
         assertFalse(own.contains("texto da tela"))
         // P0171 não está no perfil: entra a genérica, sem caracteres de marcação
         val generic = prompt("""{"code":"P0171","kind":"PENDING","description":"Mistura pobre <b>(banco 1)</b>"}""")
-        assertTrue(generic, generic.contains("Descrição genérica do código (norma SAE): Mistura pobre b(banco 1)/b"))
+        assertTrue(generic, generic.contains("故障码通用描述（SAE 标准）：Mistura pobre b(banco 1)/b"))
     }
 
     @Test fun listsTextModelsInOpenAiFormat() {

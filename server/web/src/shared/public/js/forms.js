@@ -3,11 +3,11 @@
   'use strict';
 
   $.extend($.validator.messages, {
-    required: 'Campo obrigatório.',
-    email: 'Informe um e-mail válido.',
-    equalTo: 'Os dois campos não conferem.',
-    minlength: $.validator.format('Use pelo menos {0} caracteres.'),
-    maxlength: $.validator.format('Use no máximo {0} caracteres.'),
+    required: '必填项。',
+    email: '请输入有效的邮箱。',
+    equalTo: '两个字段不一致。',
+    minlength: $.validator.format('请至少输入 {0} 个字符。'),
+    maxlength: $.validator.format('请最多输入 {0} 个字符。'),
   });
 
   function tooRepetitive(value) {
@@ -16,16 +16,16 @@
 
   $.validator.addMethod('username', function (value, element) {
     return this.optional(element) || /^[a-z0-9][a-z0-9._-]{2,31}$/.test(value.trim().toLowerCase());
-  }, 'Use de 3 a 32 caracteres: letras, números, ponto, _ ou -.');
+  }, '请使用 3 到 32 个字符：字母、数字、点、_ 或 -。');
 
   $.validator.addMethod('strongpassword', function (value, element) {
     return this.optional(element) || (Array.from(value).length >= 15 && !tooRepetitive(value));
-  }, 'Use pelo menos 15 caracteres, sem repetir sempre os mesmos.');
+  }, '请至少使用 15 个字符，且不要总是重复同样的字符。');
 
   $.validator.addMethod('notusername', function (value, element, source) {
     var username = String($(source).val() || $(source).text() || '').trim().toLowerCase();
     return this.optional(element) || !username || !value.toLowerCase().includes(username);
-  }, 'A senha não pode conter o nome do usuário.');
+  }, '密码不能包含用户名。');
 
   $('form[data-validate]').each(function () {
     var form = $(this);
@@ -49,10 +49,10 @@
   // ---------- Força da senha ----------
 
   var LEVELS = [
-    { max: 39, label: 'Fraca', bar: 'text-bg-danger' },
-    { max: 59, label: 'Razoável', bar: 'text-bg-warning' },
-    { max: 84, label: 'Boa', bar: 'text-bg-info' },
-    { max: 100, label: 'Forte', bar: 'text-bg-success' },
+    { max: 39, label: '弱', bar: 'text-bg-danger' },
+    { max: 59, label: '一般', bar: 'text-bg-warning' },
+    { max: 84, label: '良好', bar: 'text-bg-info' },
+    { max: 100, label: '强', bar: 'text-bg-success' },
   ];
 
   function evaluate(value) {
@@ -88,7 +88,7 @@
       var level = LEVELS.find(function (l) { return result.score <= l.max; });
       bar.css('width', result.score + '%').removeClass('text-bg-danger text-bg-warning text-bg-info text-bg-success').addClass(level.bar);
       progress.attr('aria-valuenow', result.score);
-      label.text('Força da senha: ' + level.label);
+      label.text('密码强度：' + level.label);
       Object.keys(result.rules).forEach(function (name) {
         var item = meter.find('[data-rule="' + name + '"]');
         item.toggleClass('rule-ok', result.rules[name]);

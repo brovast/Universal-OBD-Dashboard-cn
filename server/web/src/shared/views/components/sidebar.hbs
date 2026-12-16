@@ -1,12 +1,12 @@
-<nav class="app-sidebar" id="app-sidebar" data-bs-theme="dark" aria-label="Menu principal">
+<nav class="app-sidebar" id="app-sidebar" data-bs-theme="dark" aria-label="主菜单">
   <div class="sidebar-brand">
     <a href="/painel" class="sidebar-link-plain sidebar-brand-link">
       <img class="brand-logo" src="/assets/logos/eletroinfo.svg" alt=""><span>Telemetria OBD</span>
     </a>
-    <button class="btn sidebar-close" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="true" aria-label="Fechar menu" title="Fechar menu">
+    <button class="btn sidebar-close" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="true" aria-label="关闭菜单" title="关闭菜单">
       <i class="fa-solid fa-xmark" aria-hidden="true"></i>
     </button>
-    <button class="btn sidebar-expand" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Abrir menu" title="Abrir menu">
+    <button class="btn sidebar-expand" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="打开菜单" title="打开菜单">
       <img class="brand-logo" src="/assets/logos/eletroinfo.svg" alt="">
     </button>
   </div>
@@ -17,47 +17,47 @@
     </div>
     <div class="sidebar-label">
       <div class="sidebar-user-name text-truncate">{{#if user.displayName}}{{user.displayName}}{{else}}{{user.username}}{{/if}}</div>
-      <div class="small text-body-secondary">{{#if user.viaLink}}Oficina (link){{else}}{{roleLabel user.role}}{{/if}}</div>
-      {{#if user.accessUntil}}<div class="small text-warning-emphasis" title="Depois disso o acesso deixa de valer">Acesso até {{date user.accessUntil}}</div>{{/if}}
-      <div class="sidebar-online small"><i class="fa-solid fa-circle" aria-hidden="true"></i>Online</div>
+      <div class="small text-body-secondary">{{#if user.viaLink}}维修厂（链接）{{else}}{{roleLabel user.role}}{{/if}}</div>
+      {{#if user.accessUntil}}<div class="small text-warning-emphasis" title="此后访问权限将失效">访问期限至 {{date user.accessUntil}}</div>{{/if}}
+      <div class="sidebar-online small"><i class="fa-solid fa-circle" aria-hidden="true"></i>在线</div>
     </div>
   </div>
 
   <div class="sidebar-scroll">
-    <p class="sidebar-group sidebar-label">Monitoramento</p>
+    <p class="sidebar-group sidebar-label">监控</p>
     <ul class="sidebar-nav">
-      <li><a href="/painel" title="Dispositivos" class="{{#if (eq activePage "painel")}}active{{/if}}" {{#if (eq activePage "painel")}}aria-current="page"{{/if}}><i class="fa-solid fa-mobile-screen fa-fw" aria-hidden="true"></i><span class="sidebar-label">Dispositivos</span><span class="nav-live" data-live-count hidden title="Veículos ao vivo"></span></a></li>
-      <li><a href="/painel-veiculo" title="Painel do veículo" class="{{#if (eq activePage "vehicle")}}active{{/if}}" {{#if (eq activePage "vehicle")}}aria-current="page"{{/if}}><i class="fa-solid fa-gauge-high fa-fw" aria-hidden="true"></i><span class="sidebar-label">Painel do veículo</span></a></li>
+      <li><a href="/painel" title="设备" class="{{#if (eq activePage "painel")}}active{{/if}}" {{#if (eq activePage "painel")}}aria-current="page"{{/if}}><i class="fa-solid fa-mobile-screen fa-fw" aria-hidden="true"></i><span class="sidebar-label">设备</span><span class="nav-live" data-live-count hidden title="实时车辆"></span></a></li>
+      <li><a href="/painel-veiculo" title="车辆仪表盘" class="{{#if (eq activePage "vehicle")}}active{{/if}}" {{#if (eq activePage "vehicle")}}aria-current="page"{{/if}}><i class="fa-solid fa-gauge-high fa-fw" aria-hidden="true"></i><span class="sidebar-label">车辆仪表盘</span></a></li>
     </ul>
 
     {{#if (canManage user)}}
-    <p class="sidebar-group sidebar-label">Administração</p>
+    <p class="sidebar-group sidebar-label">管理</p>
     <ul class="sidebar-nav">
-      <li><a href="/admin" title="{{#if (eq user.role "superadmin")}}Configurações{{else}}Usuários{{/if}}" class="{{#if (eq activePage "admin")}}active{{/if}}" {{#if (eq activePage "admin")}}aria-current="page"{{/if}}><i class="fa-solid fa-gear fa-fw" aria-hidden="true"></i><span class="sidebar-label">{{#if (eq user.role "superadmin")}}Configurações{{else}}Usuários{{/if}}</span></a></li>
-      {{#if (eq user.role "superadmin")}}<li><a href="/admin/mapas" title="Mapas" class="{{#if (eq activePage "mapas")}}active{{/if}}" {{#if (eq activePage "mapas")}}aria-current="page"{{/if}}><i class="fa-solid fa-map-location-dot fa-fw" aria-hidden="true"></i><span class="sidebar-label">Mapas</span></a></li>{{/if}}
+      <li><a href="/admin" title="{{#if (eq user.role "superadmin")}}配置{{else}}用户{{/if}}" class="{{#if (eq activePage "admin")}}active{{/if}}" {{#if (eq activePage "admin")}}aria-current="page"{{/if}}><i class="fa-solid fa-gear fa-fw" aria-hidden="true"></i><span class="sidebar-label">{{#if (eq user.role "superadmin")}}配置{{else}}用户{{/if}}</span></a></li>
+      {{#if (eq user.role "superadmin")}}<li><a href="/admin/mapas" title="地图" class="{{#if (eq activePage "mapas")}}active{{/if}}" {{#if (eq activePage "mapas")}}aria-current="page"{{/if}}><i class="fa-solid fa-map-location-dot fa-fw" aria-hidden="true"></i><span class="sidebar-label">地图</span></a></li>{{/if}}
     </ul>
     {{/if}}
 
-    <p class="sidebar-group sidebar-label">Projeto</p>
+    <p class="sidebar-group sidebar-label">项目</p>
     <ul class="sidebar-nav">
-      <li><a href="/projeto" title="O projeto"><i class="fa-solid fa-circle-info fa-fw" aria-hidden="true"></i><span class="sidebar-label">O projeto</span></a></li>
-      <li><a href="/projeto/notas" title="Notas do projeto"><i class="fa-solid fa-clipboard-list fa-fw" aria-hidden="true"></i><span class="sidebar-label">Notas do projeto</span></a></li>
-      <li><a href="/projeto/perfis" title="Perfis de carro"><i class="fa-solid fa-car fa-fw" aria-hidden="true"></i><span class="sidebar-label">Perfis de carro</span></a></li>
-      <li><a href="/projeto/veiculos" title="Veículos"><i class="fa-solid fa-car-side fa-fw" aria-hidden="true"></i><span class="sidebar-label">Veículos</span></a></li>
+      <li><a href="/projeto" title="项目"><i class="fa-solid fa-circle-info fa-fw" aria-hidden="true"></i><span class="sidebar-label">项目</span></a></li>
+      <li><a href="/projeto/notas" title="项目动态"><i class="fa-solid fa-clipboard-list fa-fw" aria-hidden="true"></i><span class="sidebar-label">项目动态</span></a></li>
+      <li><a href="/projeto/perfis" title="车辆配置档案"><i class="fa-solid fa-car fa-fw" aria-hidden="true"></i><span class="sidebar-label">车辆配置档案</span></a></li>
+      <li><a href="/projeto/veiculos" title="车辆库"><i class="fa-solid fa-car-side fa-fw" aria-hidden="true"></i><span class="sidebar-label">车辆库</span></a></li>
     </ul>
 
-    <p class="sidebar-group sidebar-label">Conta</p>
+    <p class="sidebar-group sidebar-label">账户</p>
     <ul class="sidebar-nav">
-      {{#unless user.viaLink}}<li><a href="/meus-dados" title="Meus Dados" class="{{#if (eq activePage "conta")}}active{{/if}}" {{#if (eq activePage "conta")}}aria-current="page"{{/if}}><i class="fa-solid fa-circle-user fa-fw" aria-hidden="true"></i><span class="sidebar-label">Meus Dados</span></a></li>{{/unless}}
-      {{#unless user.viaLink}}<li><a href="/meus-dados/sessoes" title="Sessões" class="{{#if (eq activePage "sessoes")}}active{{/if}}" {{#if (eq activePage "sessoes")}}aria-current="page"{{/if}}><i class="fa-solid fa-shield-halved fa-fw" aria-hidden="true"></i><span class="sidebar-label">Sessões</span></a></li>{{/unless}}
-      <li><button type="button" class="sidebar-button" data-theme-toggle aria-label="Tema"><i class="fa-solid fa-fw fa-circle-half-stroke" data-theme-icon aria-hidden="true"></i><span class="sidebar-label" data-theme-label>Tema automático</span></button></li>
+      {{#unless user.viaLink}}<li><a href="/meus-dados" title="我的数据" class="{{#if (eq activePage "conta")}}active{{/if}}" {{#if (eq activePage "conta")}}aria-current="page"{{/if}}><i class="fa-solid fa-circle-user fa-fw" aria-hidden="true"></i><span class="sidebar-label">我的数据</span></a></li>{{/unless}}
+      {{#unless user.viaLink}}<li><a href="/meus-dados/sessoes" title="会话" class="{{#if (eq activePage "sessoes")}}active{{/if}}" {{#if (eq activePage "sessoes")}}aria-current="page"{{/if}}><i class="fa-solid fa-shield-halved fa-fw" aria-hidden="true"></i><span class="sidebar-label">会话</span></a></li>{{/unless}}
+      <li><button type="button" class="sidebar-button" data-theme-toggle aria-label="主题"><i class="fa-solid fa-fw fa-circle-half-stroke" data-theme-icon aria-hidden="true"></i><span class="sidebar-label" data-theme-label>自动主题</span></button></li>
     </ul>
   </div>
 
   <div class="sidebar-footer">
     <form method="post" action="/logout" class="m-0">
       <input type="hidden" name="_csrf" value="{{csrf}}">
-      <button type="submit" title="Sair" class="sidebar-logout"><i class="fa-solid fa-right-from-bracket fa-fw" aria-hidden="true"></i><span class="sidebar-label">Sair</span></button>
+      <button type="submit" title="退出" class="sidebar-logout"><i class="fa-solid fa-right-from-bracket fa-fw" aria-hidden="true"></i><span class="sidebar-label">退出</span></button>
     </form>
   </div>
 </nav>

@@ -123,14 +123,14 @@ object Vehicles {
         fun year(text: String, label: String): Int? {
             val t = text.trim()
             if (t.isEmpty()) return null
-            val y = t.toIntOrNull() ?: throw IllegalArgumentException("$label: use quatro dígitos, como 2012.")
-            require(y in MIN_YEAR..thisYear + 1) { "$label: informe um ano entre $MIN_YEAR e ${thisYear + 1}." }
+            val y = t.toIntOrNull() ?: throw IllegalArgumentException("$label：请输入四位数字，例如 2012。")
+            require(y in MIN_YEAR..thisYear + 1) { "$label：请输入 $MIN_YEAR 至 ${thisYear + 1} 之间的年份。" }
             return y
         }
         return runCatching {
-            val fab = year(manufacture, "Ano de fabricação")
-            val mod = year(model, "Ano do modelo")
-            if (fab != null && mod != null) require(mod == fab || mod == fab + 1) { "O ano do modelo é o mesmo da fabricação ou o seguinte." }
+            val fab = year(manufacture, "生产年份")
+            val mod = year(model, "车型年份")
+            if (fab != null && mod != null) require(mod == fab || mod == fab + 1) { "车型年份应与生产年份相同或晚一年。" }
             fab to mod
         }
     }
@@ -167,7 +167,7 @@ object Vehicles {
         val p = prefs(c)
         if (decode(p.getString(KEY_LIST, null)).isEmpty()) {
             val profileId = p.getString(KEY_PROFILE, null) ?: ProfileParser.DEFAULT_PROFILE_ID
-            val name = runCatching { ProfileParser.load(c, profileId).profile.vehicleName }.getOrNull() ?: "Meu veículo"
+            val name = runCatching { ProfileParser.load(c, profileId).profile.vehicleName }.getOrNull() ?: "我的车辆"
             p.edit {
                 putString(KEY_LIST, Json.encodeToString(LIST, listOf(Vehicle(FIRST_ID, name, profileId))))
                 putString(KEY_SELECTED, FIRST_ID)

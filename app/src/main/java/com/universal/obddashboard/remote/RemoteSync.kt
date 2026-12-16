@@ -191,9 +191,9 @@ object RemoteSync {
         when (result.outcome) {
             RemoteUploader.Outcome.REVOKED -> {
                 Log.w(TAG, "Dispositivo revogado no servidor")
-                RemoteSettings.clearPairing(c, "Este veículo foi revogado no painel. Pareie de novo para voltar a enviar.", v)
+                RemoteSettings.clearPairing(c, "此车辆已在面板中被吊销。请重新配对后恢复发送。", v)
             }
-            RemoteUploader.Outcome.RETRY -> RemoteSettings.recordResult(c, result.sent > 0, "Sem conexão com o servidor. Os dados ficam guardados e sobem depois.", v)
+            RemoteUploader.Outcome.RETRY -> RemoteSettings.recordResult(c, result.sent > 0, "无法连接服务器。数据会保留并在之后上传。", v)
             else -> RemoteSettings.recordResult(c, result.sent > 0, null, v)
         }
         return result

@@ -3,14 +3,14 @@
 
 /** Motivo do último início do ESP32 (campo motivo= da linha "# inicio"). */
 export const BOOT_REASON = {
-  energia: 'ligou pela energia',
-  pino_en: 'botão EN',
-  programa: 'reinício pelo programa',
-  sono: 'acordou do descanso',
-  queda_de_tensao: 'queda de tensão',
-  travamento: 'travamento',
-  cao_de_guarda: 'cão de guarda (travou e reiniciou)',
-  desconhecido: 'desconhecido',
+  energia: '通过电源启动',
+  pino_en: 'EN 按钮',
+  programa: '程序重启',
+  sono: '从休眠中唤醒',
+  queda_de_tensao: '电压跌落',
+  travamento: '死机',
+  cao_de_guarda: '看门狗（死机后重启）',
+  desconhecido: '未知',
 };
 const BOOT_ABNORMAL = new Set(['queda_de_tensao', 'travamento', 'cao_de_guarda']);
 
@@ -19,26 +19,26 @@ const BOOT_ABNORMAL = new Set(['queda_de_tensao', 'travamento', 'cao_de_guarda']
  * ou a economia de bateria do fabricante) ou bug (erro do app).
  */
 export const APP_EXIT = {
-  USER_REQUESTED: ['Fechado pela pessoa', 'normal'],
-  USER_STOPPED: ['Forçado a parar pela pessoa', 'normal'],
-  EXIT_SELF: ['O app se encerrou', 'normal'],
-  PACKAGE_UPDATED: ['Atualização do app', 'normal'],
-  PACKAGE_STATE_CHANGE: ['App desativado ou alterado', 'normal'],
-  PERMISSION_CHANGE: ['Permissão alterada', 'normal'],
-  LOW_MEMORY: ['Falta de memória', 'system'],
-  SIGNALED: ['Encerrado pelo sistema (em geral, a economia de bateria do fabricante)', 'system'],
-  FREEZER: ['Congelado pelo Android', 'system'],
-  EXCESSIVE_RESOURCE_USAGE: ['Uso excessivo de recursos', 'system'],
-  DEPENDENCY_DIED: ['Parou um serviço de que dependia', 'system'],
-  OTHER: ['Outro motivo do sistema', 'system'],
-  UNKNOWN: ['Motivo desconhecido', 'system'],
-  ANR: ['Travou sem responder (ANR)', 'bug'],
-  CRASH: ['Erro do app', 'bug'],
-  CRASH_NATIVE: ['Erro nativo do app', 'bug'],
-  INITIALIZATION_FAILURE: ['Falha ao iniciar', 'bug'],
+  USER_REQUESTED: ['用户关闭', 'normal'],
+  USER_STOPPED: ['用户强制停止', 'normal'],
+  EXIT_SELF: ['应用自行退出', 'normal'],
+  PACKAGE_UPDATED: ['应用更新', 'normal'],
+  PACKAGE_STATE_CHANGE: ['应用被停用或更改', 'normal'],
+  PERMISSION_CHANGE: ['权限已更改', 'normal'],
+  LOW_MEMORY: ['内存不足', 'system'],
+  SIGNALED: ['被系统终止（通常是厂商的电池优化）', 'system'],
+  FREEZER: ['被 Android 冻结', 'system'],
+  EXCESSIVE_RESOURCE_USAGE: ['资源占用过高', 'system'],
+  DEPENDENCY_DIED: ['依赖的服务已停止', 'system'],
+  OTHER: ['其他系统原因', 'system'],
+  UNKNOWN: ['未知原因', 'system'],
+  ANR: ['无响应卡死（ANR）', 'bug'],
+  CRASH: ['应用错误', 'bug'],
+  CRASH_NATIVE: ['应用原生错误', 'bug'],
+  INITIALIZATION_FAILURE: ['启动失败', 'bug'],
 };
 
-const SENSOR = { ok: 'ok', ausente: 'não encontrado', 'sem resposta': 'sem resposta' };
+const SENSOR = { ok: '正常', ausente: '未找到', 'sem resposta': '无响应' };
 
 /** Ano do veículo cadastrado no app, como no documento do carro: "2012/2013", ou só o ano informado; null sem nenhum. */
 export function vehicleYearLabel(status) {
@@ -55,24 +55,24 @@ export function buildAdapterStatus(status) {
   const rows = [];
   if (a) {
     const build = [a.core && `core ${a.core}`, a.idf && `IDF ${a.idf}`, a.elf && `build ${a.elf}`].filter(Boolean).join(' · ');
-    rows.push(['Firmware', [a.firmware ?? '?', build].filter(Boolean).join(' · ')]);
+    rows.push(['固件', [a.firmware ?? '?', build].filter(Boolean).join(' · ')]);
     // Atualização pelo app (firmware 2.6): os mesmos textos do cartão do app
-    if (a.otaVoltou) rows.push(['Atualização pelo app', 'A última atualização não subiu; o ESP32 voltou para a versão anterior.', true]);
-    else if (a.ota === true) rows.push(['Atualização pelo app', a.otaEstado === 'pendente' ? 'Versão nova gravada, esperando se confirmar.' : `Aceita${a.particao ? ` (área ${a.particao})` : ''}.`]);
-    else if (a.ota === false) rows.push(['Atualização pelo app', 'Gravação só pelo cabo USB: este firmware não aceita atualização pelo app.']);
+    if (a.otaVoltou) rows.push(['应用内更新', '上次更新未成功，ESP32 已回退到之前的版本。', true]);
+    else if (a.ota === true) rows.push(['应用内更新', a.otaEstado === 'pendente' ? '新版本已写入，等待确认。' : `支持${a.particao ? `（分区 ${a.particao}）` : ''}。`]);
+    else if (a.ota === false) rows.push(['应用内更新', '仅支持通过 USB 线烧录：此固件不支持应用内更新。']);
     // Senha do Bluetooth da escuta (firmware 2.7): os mesmos textos do cartão do app; a senha nunca vem ao painel
-    if (a.senhaPadrao === true) rows.push(['Senha do Bluetooth', 'Padrão de fábrica (1234): troque no app.', true]);
-    else if (a.senhaPadrao === false) rows.push(['Senha do Bluetooth', 'Própria.']);
-    if (a.bootReason) rows.push(['Último início', BOOT_REASON[a.bootReason] ?? a.bootReason, BOOT_ABNORMAL.has(a.bootReason)]);
-    if (a.uptimeS != null) rows.push(['Ligado há', duration(a.uptimeS)]);
-    if (a.abnormalRestarts) rows.push(['Reinícios anormais (desde a energia)', String(a.abnormalRestarts), true]);
-    if (a.restarts) rows.push(['Reinícios na última captura', String(a.restarts), true]);
-    if (a.lost != null) rows.push(['Quadros perdidos', a.lost ? String(a.lost) : 'nenhum', a.lost > 0]);
-    if (a.rxMissed) rows.push(['Descartados pelo driver', String(a.rxMissed), true]);
-    const sensors = [['BMP180', a.bmp], ['LSM6DS3', a.lsm], [`Bússola${a.magChip ? ` (${a.magChip.toUpperCase()})` : ''}`, a.mag], ['Bateria', a.batt]]
+    if (a.senhaPadrao === true) rows.push(['蓝牙密码', '出厂密码（1234）：请在应用中修改。', true]);
+    else if (a.senhaPadrao === false) rows.push(['蓝牙密码', '自定义。']);
+    if (a.bootReason) rows.push(['上次启动', BOOT_REASON[a.bootReason] ?? a.bootReason, BOOT_ABNORMAL.has(a.bootReason)]);
+    if (a.uptimeS != null) rows.push(['已运行', duration(a.uptimeS)]);
+    if (a.abnormalRestarts) rows.push(['异常重启（自通电以来）', String(a.abnormalRestarts), true]);
+    if (a.restarts) rows.push(['上次采集期间重启', String(a.restarts), true]);
+    if (a.lost != null) rows.push(['丢失帧', a.lost ? String(a.lost) : '无', a.lost > 0]);
+    if (a.rxMissed) rows.push(['驱动丢弃', String(a.rxMissed), true]);
+    const sensors = [['BMP180', a.bmp], ['LSM6DS3', a.lsm], [`指南针${a.magChip ? `（${a.magChip.toUpperCase()}）` : ''}`, a.mag], ['蓄电池', a.batt]]
       .filter(([, v]) => v).map(([n, v]) => `${n}: ${SENSOR[v] ?? v}`);
-    if (sensors.length) rows.push(['Sensores', sensors.join(' · '), [a.bmp, a.lsm, a.mag, a.batt].some((v) => v && v !== 'ok')]);
-    if (a.error) rows.push(['Erro', a.error, true]);
+    if (sensors.length) rows.push(['传感器', sensors.join(' · '), [a.bmp, a.lsm, a.mag, a.batt].some((v) => v && v !== 'ok')]);
+    if (a.error) rows.push(['错误', a.error, true]);
   }
   const f = status.fault ?? null;
   const fault = f ? {

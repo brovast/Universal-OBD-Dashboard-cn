@@ -40,20 +40,20 @@ object FaultScan {
         val app = context.applicationContext
         if (ObdForegroundService.isRunning) {
             val scan = ObdForegroundService.scanFaultsLive()
-                ?: throw ScanException("A captura ainda não conectou à injeção. Tente de novo em alguns segundos.")
+                ?: throw ScanException("采集尚未连接到发动机控制单元。请几秒后重试。")
             return Outcome(scan, viaCapture = true)
         }
         synchronized(this) {
-            if (isActive) throw ScanException("Já há uma leitura em andamento.")
-            if (ConsoleSession.isActive) throw ScanException("Feche o console antes de ler as falhas.")
+            if (isActive) throw ScanException("已有读取正在进行中。")
+            if (ConsoleSession.isActive) throw ScanException("读取故障前请先关闭总线控制台。")
             isActive = true
         }
         val serial = BluetoothSerialManager(app)
         try {
-            if (!serial.hasConnectPermission()) throw ScanException("Sem permissão de Bluetooth.")
+            if (!serial.hasConnectPermission()) throw ScanException("无蓝牙权限。")
             val loaded = ProfileParser.loadSelected(app)
             val names = AppSettings.adapterNames(app, loaded.profile.adapter.deviceNames)
-            val device = serial.findBondedDevice(names) ?: throw ScanException("Adaptador não pareado (${names.joinToString()}).")
+            val device = serial.findBondedDevice(names) ?: throw ScanException("适配器未配对（${names.joinToString()}）。")
             try {
                 serial.connect(device)
                 val queue = CommandQueue(serial, loaded, noop)
@@ -64,7 +64,7 @@ object FaultScan {
             } catch (e: ScanException) {
                 throw e
             } catch (e: Exception) {
-                throw ScanException("Não foi possível ler a injeção: ${e.message ?: "sem resposta"}. Confira se a ignição está ligada.")
+                throw ScanException("无法读取发动机控制单元：${e.message ?: "无响应"}。请检查点火开关是否已打开。")
             }
         } finally {
             serial.close()

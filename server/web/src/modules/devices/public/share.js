@@ -7,7 +7,7 @@
   var label = button.querySelector('span');
   button.addEventListener('click', function () {
     field.select();
-    var done = function () { label.textContent = 'Copiado'; setTimeout(function () { label.textContent = 'Copiar'; }, 2000); };
+    var done = function () { label.textContent = '已复制'; setTimeout(function () { label.textContent = '复制'; }, 2000); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(field.value).then(done).catch(function () { /* fica selecionado para copiar à mão */ });
     } else {

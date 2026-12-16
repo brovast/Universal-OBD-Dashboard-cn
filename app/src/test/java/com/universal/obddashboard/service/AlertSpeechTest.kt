@@ -21,26 +21,26 @@ class AlertSpeechTest {
 
     @Test fun criticalSaysEverythingWithUnitsInWords() {
         assertEquals(
-            "Alerta crítico. Superaquecimento: 112 graus. Pare em local seguro e desligue o motor.",
-            AlertSpeech.text(AlertLevel.CRITICAL, "Superaquecimento: 112 °C. Pare em local seguro e desligue o motor."),
+            "严重警报。发动机过热：112摄氏度。请安全停车并关闭发动机。",
+            AlertSpeech.text(AlertLevel.CRITICAL, "发动机过热：112 °C。请安全停车并关闭发动机。"),
         )
     }
 
     @Test fun warningSaysOnlyTheFirstSentence() {
         assertEquals(
-            "Atenção. Tensão baixa com motor ligado, 12,1 volts: verifique alternador ou correia.",
-            AlertSpeech.text(AlertLevel.WARNING, "Tensão baixa com motor ligado (12.1 V): verifique alternador/correia."),
+            "注意。发动机运转时电压过低，12.1 伏：检查发电机或皮带。",
+            AlertSpeech.text(AlertLevel.WARNING, "发动机运转时电压过低（12.1 V）：检查发电机/皮带。"),
         )
         assertEquals(
-            "Atenção. Marcha lenta fora do normal: 1100 rotações por minuto, especificado 815 mais ou menos 50.",
-            AlertSpeech.text(AlertLevel.WARNING, "Marcha lenta fora do normal: 1100 RPM (especificado 815 ± 50). Verifique corpo de borboleta."),
+            "注意。怠速异常：每分钟1100转，规定值 815 正负 50。",
+            AlertSpeech.text(AlertLevel.WARNING, "怠速异常：1100 RPM（规定值 815 ± 50）。请检查节气门体、漏气及火花塞。"),
         )
     }
 
     @Test fun symbolsCodesAndPlurals() {
-        assertEquals("Luz de injeção acesa: 2 falhas armazenadas.", AlertSpeech.spoken("Luz de injeção (MIL) acesa: 2 falha(s) armazenada(s)."))
-        assertEquals("Nova falha registrada: P 0 3 0 1, falha de ignição no cilindro 1.", AlertSpeech.spoken("⚠ Nova falha registrada: P0301 (falha de ignição no cilindro 1)."))
-        assertEquals("Reserva estimada: 6,1 litros restantes.", AlertSpeech.spoken("Reserva estimada: 6.1 L restantes."))
-        assertEquals("Reserva no painel do carro, FUEL piscando.", AlertSpeech.spoken("Reserva no painel do carro (FUEL piscando)."))
+        assertEquals("发动机故障灯点亮：已存储 2 个故障。", AlertSpeech.spoken("发动机故障灯（MIL）点亮：已存储 2 个故障(s)。"))
+        assertEquals("发现新故障：P 0 3 0 1，第 1 缸失火。", AlertSpeech.spoken("⚠ 发现新故障：P0301（第 1 缸失火）。"))
+        assertEquals("估算备用油量：剩余 6点1 升。", AlertSpeech.spoken("估算备用油量：剩余 6,1 L。"))
+        assertEquals("车辆仪表显示备用油量，FUEL 闪烁。", AlertSpeech.spoken("车辆仪表显示备用油量（FUEL 闪烁）。"))
     }
 }

@@ -8,10 +8,10 @@ async function remoteRefresh() {
   $('remote-install').textContent = s.installationId || '';
   $('remote-enabled').checked = !!s.enabled;
   $('remote-gps').checked = !!s.sendGps;
-  $('remote-name').textContent = s.deviceName || 'Este celular';
+  $('remote-name').textContent = s.deviceName || '本手机';
   $('remote-server').textContent = s.baseUrl || '';
   $('remote-pending').textContent = fmt(s.pending || 0);
-  $('remote-last').textContent = s.lastSentAt ? new Date(s.lastSentAt).toLocaleString('pt-BR') : 'ainda não';
+  $('remote-last').textContent = s.lastSentAt ? new Date(s.lastSentAt).toLocaleString('pt-BR') : '尚未';
   remoteMessage(s.lastError || '', !!s.lastError);
 }
 
@@ -21,24 +21,24 @@ function remoteMessage(text, isError) {
 }
 
 $('remote-pair-btn').addEventListener('click', async () => {
-  remoteMessage('Pareando…', false);
+  remoteMessage('正在配对…', false);
   const payload = JSON.stringify({ baseUrl: $('remote-url').value, code: $('remote-code').value });
-  const r = parse(await nativeAsync((id) => bridge.remotePair(id, payload)), { ok: false, error: 'Resposta inválida' });
+  const r = parse(await nativeAsync((id) => bridge.remotePair(id, payload)), { ok: false, error: '响应无效' });
   if (!r.ok) { remoteMessage(r.error, true); return; }
   $('remote-code').value = '';
   await remoteRefresh();
-  remoteMessage('Pareado. O envio começa na próxima captura.', false);
-  toast('Pareado. O envio começa na próxima captura.');
+  remoteMessage('已配对。将在下次采集时开始发送。', false);
+  toast('已配对。将在下次采集时开始发送。');
 });
 
 function remoteSaveOptions() {
-  okOrToast(bridge.remoteSave(JSON.stringify({ enabled: $('remote-enabled').checked, sendGps: $('remote-gps').checked })), 'Telemetria remota salva.');
+  okOrToast(bridge.remoteSave(JSON.stringify({ enabled: $('remote-enabled').checked, sendGps: $('remote-gps').checked })), '远程遥测已保存。');
 }
 $('remote-enabled').addEventListener('change', remoteSaveOptions);
 $('remote-gps').addEventListener('change', remoteSaveOptions);
 
 $('remote-send').addEventListener('click', async () => {
-  remoteMessage('Enviando…', false);
+  remoteMessage('正在发送…', false);
   const r = parse(await nativeAsync((id) => bridge.remoteSendNow(id)), {});
   await remoteRefresh();
   remoteMessage(r.message || '', false);
@@ -46,8 +46,8 @@ $('remote-send').addEventListener('click', async () => {
 });
 
 $('remote-unpair').addEventListener('click', () => {
-  if (!confirm('Parar de enviar e remover o pareamento deste veículo?')) return;
-  okOrToast(bridge.remoteUnpair(), 'Pareamento removido.');
+  if (!confirm('停止发送并解除此车辆的配对？')) return;
+  okOrToast(bridge.remoteUnpair(), '配对已解除。');
   remoteRefresh();
 });
 

@@ -119,9 +119,9 @@ object BackupArchive {
      */
     fun read(zipFile: File, dir: File, currentDbVersion: Int): Contents {
         dir.mkdirs()
-        val zip = try { ZipFile(zipFile) } catch (e: Exception) { throw BackupException("Não é um arquivo de backup (.zip) válido") }
+        val zip = try { ZipFile(zipFile) } catch (e: Exception) { throw BackupException("不是有效的备份文件（.zip）") }
         zip.use { z ->
-            val manifestEntry = z.getEntry(MANIFEST) ?: throw BackupException("Backup sem manifesto")
+            val manifestEntry = z.getEntry(MANIFEST) ?: throw BackupException("备份缺少清单文件")
             val m = runCatching {
                 val o = Json.parseToJsonElement(z.getInputStream(manifestEntry).use { it.readBytes().toString(Charsets.UTF_8) }).jsonObject
                 Manifest(
@@ -130,20 +130,20 @@ object BackupArchive {
                     o["db_version"]!!.jsonPrimitive.int,
                     o["created_at"]?.jsonPrimitive?.longOrNull ?: 0L,
                 )
-            }.getOrElse { throw BackupException("Manifesto ilegível") }
-            if (m.format != FORMAT) throw BackupException("Formato de backup desconhecido (${m.format})")
-            if (m.dbVersion > currentDbVersion) throw BackupException("Backup feito por uma versão mais nova do app (banco v${m.dbVersion}); atualize o app antes")
+            }.getOrElse { throw BackupException("清单文件无法读取") }
+            if (m.format != FORMAT) throw BackupException("未知的备份格式（${m.format}）")
+            if (m.dbVersion > currentDbVersion) throw BackupException("该备份由更新版本的应用创建（数据库 v${m.dbVersion}）；请先更新应用")
 
             fun extract(entry: ZipEntry, target: File, max: Long) {
-                if (entry.size > max) throw BackupException("Arquivo grande demais no backup: ${entry.name}")
+                if (entry.size > max) throw BackupException("备份中的文件过大：${entry.name}")
                 z.getInputStream(entry).use { input ->
                     target.outputStream().use { out ->
                         val copied = input.copyTo(out)
-                        if (copied > max) throw BackupException("Arquivo grande demais no backup: ${entry.name}")
+                        if (copied > max) throw BackupException("备份中的文件过大：${entry.name}")
                     }
                 }
             }
-            val dbEntry = z.getEntry(DATABASE) ?: throw BackupException("Backup sem banco de dados")
+            val dbEntry = z.getEntry(DATABASE) ?: throw BackupException("备份缺少数据库")
             val db = File(dir, DATABASE).also { extract(dbEntry, it, MAX_DB_BYTES) }
             val settings = z.getEntry(SETTINGS)?.let { e -> File(dir, SETTINGS).also { extract(e, it, MAX_SMALL_BYTES) }.readText() }
             val profileDir = File(dir, "profiles").apply { mkdirs() }
@@ -153,7 +153,7 @@ object BackupArchive {
             val extras = EXTRA_FILES.mapNotNull { name ->
                 z.getEntry(name)?.let { e -> name to File(dir, name).also { extract(e, it, MAX_SMALL_BYTES) }.readText() }
             }.toMap()
-            if (!db.readHeader().startsWith("SQLite format 3")) throw BackupException("Banco de dados do backup corrompido")
+            if (!db.readHeader().startsWith("SQLite format 3")) throw BackupException("备份中的数据库已损坏")
             return Contents(m, db, settings, profiles, extras)
         }
     }

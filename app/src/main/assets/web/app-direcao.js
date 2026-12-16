@@ -80,11 +80,11 @@ document.querySelectorAll('.tab').forEach((btn) => btn.addEventListener('click',
 $('drive-lock-on').checked = driveLockEnabled();
 $('drive-lock-on').addEventListener('change', (e) => {
   try { localStorage.setItem(DRIVE_LOCK_KEY, e.target.checked ? '1' : '0'); } catch (err) { /* vale até fechar o app */ }
-  toast(e.target.checked ? 'Telas travadas com o carro andando.' : 'Telas liberadas com o carro andando.');
+  toast(e.target.checked ? '车辆行驶时已锁定页面。' : '车辆行驶时已解除页面锁定。');
   applyDriveLock();
 });
 $('alert-voice').addEventListener('change', (e) => {
   bridge.setAlertVoice(e.target.value);
-  toast('Avisos falados salvos.');
+  toast('语音警报已保存。');
 });
 $('alert-voice-test').addEventListener('click', () => bridge.testAlertVoice());

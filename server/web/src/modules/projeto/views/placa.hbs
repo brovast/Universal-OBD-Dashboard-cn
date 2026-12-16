@@ -1,104 +1,104 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
   <div>
-    <h1 class="h3 mb-1">Placa da escuta CAN em 3D</h1>
-    <p class="text-body-secondary mb-0">ESP32, transceptor {{transceptor}} e conversor RT8272 numa {{#if pcb}}PCB de duas faces{{else}}placa ilhada{{/if}} de 5 × 7 cm. {{#if kicad}}Desenhada no KiCad 9: cada peça no furo exato.{{else}}Posições do desenho; alturas estimadas.{{/if}}</p>
+    <h1 class="h3 mb-1">CAN 监听电路板 3D 模型</h1>
+    <p class="text-body-secondary mb-0">ESP32、{{transceptor}} 收发器和 RT8272 转换器，集成在 5 × 7 cm 的{{#if pcb}}双面 PCB{{else}}洞洞板{{/if}}上。{{#if kicad}}使用 KiCad 9 绘制：每个元件都位于精确孔位。{{else}}位置依据图纸；高度为估算值。{{/if}}</p>
   </div>
-  <a class="btn btn-outline-secondary btn-sm" href="{{placaUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>Desenhos e montagem</a>
+  <a class="btn btn-outline-secondary btn-sm" href="{{placaUrl}}" target="_blank" rel="noopener"><i class="fa-brands fa-github me-1" aria-hidden="true"></i>图纸与装配</a>
 </div>
 
 <div class="card">
   <div class="card-body p-2 p-sm-3">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
       {{#unless kicad}}
-      <span class="small text-body-secondary">Versão:</span>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Versão da placa">
-        <a class="btn btn-outline-primary{{#unless sn65}} active{{/unless}}" href="/projeto/placa{{#if pcb}}?placa=pcb{{/if}}"{{#unless sn65}} aria-current="page"{{/unless}}><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>TJA1050 (principal)</a>
-        <a class="btn btn-outline-primary{{#if sn65}} active{{/if}}" href="/projeto/placa?versao=sn65{{#if pcb}}&amp;placa=pcb{{/if}}"{{#if sn65}} aria-current="page"{{/if}}><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>SN65HVD230 (alternativa)</a>
+      <span class="small text-body-secondary">版本：</span>
+      <div class="btn-group btn-group-sm" role="group" aria-label="电路板版本">
+        <a class="btn btn-outline-primary{{#unless sn65}} active{{/unless}}" href="/projeto/placa{{#if pcb}}?placa=pcb{{/if}}"{{#unless sn65}} aria-current="page"{{/unless}}><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>TJA1050（主版本）</a>
+        <a class="btn btn-outline-primary{{#if sn65}} active{{/if}}" href="/projeto/placa?versao=sn65{{#if pcb}}&amp;placa=pcb{{/if}}"{{#if sn65}} aria-current="page"{{/if}}><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>SN65HVD230（替代版本）</a>
       </div>
       {{/unless}}
-      <span class="small text-body-secondary ms-md-2">Placa:</span>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Tipo de placa">
-        <a class="btn btn-outline-primary{{#unless pcb}}{{#unless kicad}} active{{/unless}}{{/unless}}" href="/projeto/placa{{#if sn65}}?versao=sn65{{/if}}"{{#unless pcb}}{{#unless kicad}} aria-current="page"{{/unless}}{{/unless}}><i class="fa-solid fa-border-all me-1" aria-hidden="true"></i>Ilhada (perfurada)</a>
-        <a class="btn btn-outline-primary{{#if kicad}} active{{/if}}" href="/projeto/placa?placa=kicad"{{#if kicad}} aria-current="page"{{/if}}><i class="fa-solid fa-crosshairs me-1" aria-hidden="true"></i>Ilhada no KiCad (fiel)</a>
-        <a class="btn btn-outline-primary{{#if pcb}} active{{/if}}" href="/projeto/placa?placa=pcb{{#if sn65}}&amp;versao=sn65{{/if}}"{{#if pcb}} aria-current="page"{{/if}}><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>PCB de fábrica</a>
+      <span class="small text-body-secondary ms-md-2">板型：</span>
+      <div class="btn-group btn-group-sm" role="group" aria-label="电路板类型">
+        <a class="btn btn-outline-primary{{#unless pcb}}{{#unless kicad}} active{{/unless}}{{/unless}}" href="/projeto/placa{{#if sn65}}?versao=sn65{{/if}}"{{#unless pcb}}{{#unless kicad}} aria-current="page"{{/unless}}{{/unless}}><i class="fa-solid fa-border-all me-1" aria-hidden="true"></i>洞洞板（打孔板）</a>
+        <a class="btn btn-outline-primary{{#if kicad}} active{{/if}}" href="/projeto/placa?placa=kicad"{{#if kicad}} aria-current="page"{{/if}}><i class="fa-solid fa-crosshairs me-1" aria-hidden="true"></i>KiCad 洞洞板（精确版）</a>
+        <a class="btn btn-outline-primary{{#if pcb}} active{{/if}}" href="/projeto/placa?placa=pcb{{#if sn65}}&amp;versao=sn65{{/if}}"{{#if pcb}} aria-current="page"{{/if}}><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>工厂 PCB</a>
       </div>
     </div>
     {{#if kicad}}
-    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>A placa ilhada da versão TJA1050 desenhada no KiCad 9 a partir do mesmo desenho de montagem: uma ilha de 1,8 mm em cada furo, só na face de baixo, como na placa comprada; cada peça no furo exato, com os modelos 3D da biblioteca da KiCad; as trilhas de fio estanhado embaixo, o fio encapado J3 por cima e F1, F2 e F3 por baixo, nas cores do desenho. A serigrafia repete a numeração impressa na placa (colunas B a Q, linhas 24 a 01). O ERC e o DRC da KiCad ficaram zerados, com a conferência das ligações: elas formam exatamente o circuito do esquema. Os arquivos (projeto, imagens, STEP e o desenho de cada face em tamanho real) estão em <a href="{{ilhadaUrl}}" target="_blank" rel="noopener">placa-pcb/ilhada</a>.</p>
+    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>TJA1050 版本的洞洞板依据同一装配图在 KiCad 9 中绘制：每个孔仅底面有一个 1,8 mm 的焊盘，与购买的板材一致；每个元件都位于精确孔位，并使用 KiCad 库中的 3D 模型；底面为镀锡导线走线，顶面为 J3 绝缘线，底面为 F1、F2、F3，颜色与图纸一致。丝印重复板上印制的编号（列 B 至 Q，行 24 至 01）。KiCad 的 ERC 和 DRC 均为零，并核对了连接：它们与原理图电路完全一致。文件（工程、图片、STEP 及每面 1:1 图纸）位于 <a href="{{ilhadaUrl}}" target="_blank" rel="noopener">placa-pcb/ilhada</a>。</p>
     <div class="small alert alert-warning py-2 mb-2">
-      <p class="mb-1"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i><strong>Antes de soldar</strong> (na numeração impressa):</p>
+      <p class="mb-1"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i><strong>焊接前</strong>（按板上印制编号）：</p>
       <ul class="mb-0 ps-3">
-        <li><strong>GND do C1:</strong> o fio estanhado sai do C1 em G06, sobe pela coluna G até G10 e vira para H10 (o IN− do RT8272, que já é GND). Pela linha 06 ele cruzaria o 12 V com fusível da coluna H em H06: um curto do 12 V no GND. Corrigido no desenho em 29/11/2026.</li>
-        <li><strong>R5:</strong> a perna de baixo (D03) fica a uns 0,3 mm da parede do porta-fusível. Solde o R5 antes do porta-fusível.</li>
-        <li><strong>C1:</strong> o disco quase encosta no corpo do R6, na linha de cima. Incline um pouco o disco para baixo.</li>
-        <li><strong>J1 e J2 agora por baixo:</strong> o RX sai do R1 em K22, desce para K21, corre pela linha 21 até Q21 e desce pela coluna Q até Q08; o CANH desce pela última coluna, de 18 a 08. Do R4 (P18) até o começo do CANH (última coluna, 18), um fio isolado curto por baixo (F3), passando por cima da trilha da coluna Q.</li>
+        <li><strong>C1 的 GND：</strong>镀锡线从 G06 处的 C1 引出，沿 G 列上行至 G10，再转向 H10（RT8272 的 IN−，本身即为 GND）。若沿 06 行走线，会在 H06 与 H 列的带保险丝 12 V 交叉，造成 12 V 对 GND 短路。已在 29/11/2026 的图纸中修正。</li>
+        <li><strong>R5：</strong>下引脚（D03）距保险丝座壁约 0,3 mm。请先焊 R5，再装保险丝座。</li>
+        <li><strong>C1：</strong>圆片电容几乎贴到上一行的 R6 本体。请将圆片略微向下倾斜。</li>
+        <li><strong>J1 和 J2 现在走底面：</strong>RX 从 K22 处的 R1 引出，下至 K21，沿 21 行至 Q21，再沿 Q 列下至 Q08；CANH 沿最后一列从 18 下至 08。从 R4（P18）到 CANH 起点（最后一列，18），底面有一段短绝缘线（F3），从 Q 列走线上方跨过。</li>
       </ul>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-      <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Vista">
-        <button type="button" class="btn btn-outline-secondary active" data-vista-kicad="perspectiva" aria-pressed="true"><i class="fa-solid fa-cube me-1" aria-hidden="true"></i>Perspectiva</button>
-        <button type="button" class="btn btn-outline-secondary" data-vista-kicad="cima" aria-pressed="false"><i class="fa-solid fa-arrow-down me-1" aria-hidden="true"></i>Cima</button>
-        <button type="button" class="btn btn-outline-secondary" data-vista-kicad="baixo" aria-pressed="false"><i class="fa-solid fa-arrow-up me-1" aria-hidden="true"></i>Baixo (lado da solda)</button>
-        <button type="button" class="btn btn-outline-secondary" data-vista-kicad="lado" aria-pressed="false"><i class="fa-solid fa-arrows-left-right me-1" aria-hidden="true"></i>Lado</button>
+      <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="视图">
+        <button type="button" class="btn btn-outline-secondary active" data-vista-kicad="perspectiva" aria-pressed="true"><i class="fa-solid fa-cube me-1" aria-hidden="true"></i>透视</button>
+        <button type="button" class="btn btn-outline-secondary" data-vista-kicad="cima" aria-pressed="false"><i class="fa-solid fa-arrow-down me-1" aria-hidden="true"></i>顶面</button>
+        <button type="button" class="btn btn-outline-secondary" data-vista-kicad="baixo" aria-pressed="false"><i class="fa-solid fa-arrow-up me-1" aria-hidden="true"></i>底面（焊接面）</button>
+        <button type="button" class="btn btn-outline-secondary" data-vista-kicad="lado" aria-pressed="false"><i class="fa-solid fa-arrows-left-right me-1" aria-hidden="true"></i>侧面</button>
       </div>
     </div>
     <div class="placa3d-palco">
-      <canvas id="cena-kicad" class="placa3d-cena" data-glb="{{asset '/modules/projeto/placa-ilhada-kicad.glb'}}" aria-label="Modelo 3D da placa ilhada no KiCad"></canvas>
+      <canvas id="cena-kicad" class="placa3d-cena" data-glb="{{asset '/modules/projeto/placa-ilhada-kicad.glb'}}" aria-label="KiCad 洞洞板 3D 模型"></canvas>
       <div id="estado-kicad" class="placa3d-dica" role="status"></div>
     </div>
-    <p id="aviso-kicad" class="alert alert-warning mt-2 mb-0" hidden>Não foi possível abrir o modelo: o navegador precisa de WebGL.</p>
-    <p class="small text-body-secondary mt-2 mb-1"><i class="fa-solid fa-computer-mouse me-1" aria-hidden="true"></i>Arraste para girar, botão direito ou Shift + arrastar para mover, roda ou pinça para aproximar.</p>
-    <p class="small text-body-secondary mb-0"><i class="fa-solid fa-palette me-1" aria-hidden="true"></i>Fios encapados: J3 vermelho por cima (OUT+ do RT8272 → 5 V); por baixo, F1 ciano (SDA), F2 verde (SCL) e F3 azul (R4 → CANH, uns 5 mm). O RX do R1 e o CANH vão por trilhas de fio estanhado embaixo (até 29/11/2026 eram os fios J1 e J2, por cima). As trilhas aparecem em cobre embaixo da placa.</p>
+    <p id="aviso-kicad" class="alert alert-warning mt-2 mb-0" hidden>无法打开模型：浏览器需要支持 WebGL。</p>
+    <p class="small text-body-secondary mt-2 mb-1"><i class="fa-solid fa-computer-mouse me-1" aria-hidden="true"></i>拖动旋转，右键或 Shift + 拖动平移，滚轮或双指缩放。</p>
+    <p class="small text-body-secondary mb-0"><i class="fa-solid fa-palette me-1" aria-hidden="true"></i>绝缘线：J3 红色在顶面（RT8272 的 OUT+ → 5 V）；底面为 F1 青色（SDA）、F2 绿色（SCL）和 F3 蓝色（R4 → CANH，约 5 mm）。R1 的 RX 和 CANH 走底面的镀锡导线（截至 29/11/2026 为顶面的 J1 和 J2 导线）。走线在板底以铜色显示。</p>
     {{else}}
     {{#if pcb}}{{#if sn65}}
-    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>PCB de fábrica da versão com o SN65HVD230 (versão 2, para encomendar numa fábrica como a JLCPCB ou a PCBWay), desenhada no KiCad 9 com o mesmo circuito da placa ilhada dessa versão: ERC e DRC zerados, Gerber, lista de peças e modelo 3D em STEP. O transceptor trabalha em 3,3 V: o CRX vai direto ao D21 (sem divisor) e o CTX fica preso no 3V3, então ele nunca transmite. O R4 vai para a coluna 18, o C1 desce para a linha 20, o R5 sobe uma linha e o TP3 vai para (10, 16). Os arquivos estão em <a href="{{pcbUrl}}/sn65" target="_blank" rel="noopener">placa-pcb/sn65</a>.</p>
+    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>SN65HVD230 版本的工厂 PCB（第 2 版，可向 JLCPCB 或 PCBWay 等工厂下单），在 KiCad 9 中按该版本洞洞板的相同电路绘制：ERC 和 DRC 为零，含 Gerber、物料清单和 STEP 格式 3D 模型。收发器工作在 3,3 V：CRX 直接接 D21（无需分压），CTX 固定接 3V3，因此永不发送。R4 移至第 18 列，C1 下移至第 20 行，R5 上移一行，TP3 移至 (10, 16)。文件位于 <a href="{{pcbUrl}}/sn65" target="_blank" rel="noopener">placa-pcb/sn65</a>。</p>
     {{else}}
-    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>PCB de fábrica (versão 2, para encomendar numa fábrica como a JLCPCB ou a PCBWay), desenhada no KiCad 9 com o mesmo circuito da placa ilhada: ERC e DRC zerados, Gerber, lista de peças e modelo 3D em STEP. Na face de cima ficam a alimentação e o RX; na de baixo, o plano de GND e as trilhas de SDA, SCL, D34 e CANH. O C1 desce para a linha 20, o R5 sobe uma linha e o TP3 vai para (10, 16). Os arquivos estão em <a href="{{pcbUrl}}" target="_blank" rel="noopener">placa-pcb</a>.</p>
+    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>工厂 PCB（第 2 版，可向 JLCPCB 或 PCBWay 等工厂下单），在 KiCad 9 中按洞洞板的相同电路绘制：ERC 和 DRC 为零，含 Gerber、物料清单和 STEP 格式 3D 模型。顶面为电源和 RX；底面为 GND 铺铜及 SDA、SCL、D34 和 CANH 走线。C1 下移至第 20 行，R5 上移一行，TP3 移至 (10, 16)。文件位于 <a href="{{pcbUrl}}" target="_blank" rel="noopener">placa-pcb</a>。</p>
     {{/if}}{{/if}}
     {{#if sn65}}{{#unless pcb}}
-    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>Versão alternativa: o SN65HVD230 trabalha em 3,3 V e dispensa o divisor do RX (R1, R2 e R3). O CTX fica preso no 3V3, então ele nunca transmite. No módulo do projeto, a medida entre CANH e CANL deu 120 Ω (10/11/2026): o R2 ("121") está ligado e precisa sair antes de ligar no carro. Ainda não testada no carro.</p>
+    <p class="small alert alert-info py-2 mb-2"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>替代版本：SN65HVD230 工作在 3,3 V，无需 RX 分压（R1、R2 和 R3）。CTX 固定接 3V3，因此永不发送。在项目所用模块上，CANH 与 CANL 之间测得 120 Ω（10/11/2026）：R2（“121”）已焊接，接入车辆前需拆除。尚未在实车上测试。</p>
     {{/unless}}{{/if}}
     <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3 mb-2">
-      <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Vista">
-        <button type="button" class="btn btn-outline-secondary" data-vista="perspectiva"><i class="fa-solid fa-cube me-1" aria-hidden="true"></i>Perspectiva</button>
-        <button type="button" class="btn btn-outline-secondary" data-vista="cima"><i class="fa-solid fa-arrow-down me-1" aria-hidden="true"></i>Cima</button>
-        <button type="button" class="btn btn-outline-secondary" data-vista="baixo"><i class="fa-solid fa-arrow-up me-1" aria-hidden="true"></i>Baixo</button>
-        <button type="button" class="btn btn-outline-secondary" data-vista="lado"><i class="fa-solid fa-arrows-left-right me-1" aria-hidden="true"></i>Lado</button>
+      <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="视图">
+        <button type="button" class="btn btn-outline-secondary" data-vista="perspectiva"><i class="fa-solid fa-cube me-1" aria-hidden="true"></i>透视</button>
+        <button type="button" class="btn btn-outline-secondary" data-vista="cima"><i class="fa-solid fa-arrow-down me-1" aria-hidden="true"></i>顶面</button>
+        <button type="button" class="btn btn-outline-secondary" data-vista="baixo"><i class="fa-solid fa-arrow-up me-1" aria-hidden="true"></i>底面</button>
+        <button type="button" class="btn btn-outline-secondary" data-vista="lado"><i class="fa-solid fa-arrows-left-right me-1" aria-hidden="true"></i>侧面</button>
       </div>
-      <div id="modo-caixa" class="btn-group btn-group-sm" role="group" aria-label="Caixa de proteção" hidden>
-        <button type="button" class="btn btn-outline-secondary active" data-caixa="sem" aria-pressed="true"><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>Sem caixa</button>
-        <button type="button" class="btn btn-outline-secondary" data-caixa="dentro" aria-pressed="false"><i class="fa-solid fa-box me-1" aria-hidden="true"></i>Dentro da caixa</button>
-        <button type="button" class="btn btn-outline-secondary" data-caixa="fora" aria-pressed="false"><i class="fa-solid fa-box-open me-1" aria-hidden="true"></i>Fora da caixa</button>
+      <div id="modo-caixa" class="btn-group btn-group-sm" role="group" aria-label="外壳" hidden>
+        <button type="button" class="btn btn-outline-secondary active" data-caixa="sem" aria-pressed="true"><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i>无外壳</button>
+        <button type="button" class="btn btn-outline-secondary" data-caixa="dentro" aria-pressed="false"><i class="fa-solid fa-box me-1" aria-hidden="true"></i>外壳内</button>
+        <button type="button" class="btn btn-outline-secondary" data-caixa="fora" aria-pressed="false"><i class="fa-solid fa-box-open me-1" aria-hidden="true"></i>外壳外</button>
       </div>
-      <div id="camadas" class="d-flex flex-wrap gap-1 small" aria-label="Partes visíveis"></div>
+      <div id="camadas" class="d-flex flex-wrap gap-1 small" aria-label="可见部件"></div>
       <div class="form-check form-switch small mb-0">
         <input class="form-check-input" type="checkbox" role="switch" id="girar3d">
-        <label class="form-check-label" for="girar3d">Girar sozinho</label>
+        <label class="form-check-label" for="girar3d">自动旋转</label>
       </div>
       <div class="form-check form-switch small mb-0">
         <input class="form-check-input" type="checkbox" role="switch" id="sinais3d">
-        <label class="form-check-label" for="sinais3d">Sinais nos fios</label>
+        <label class="form-check-label" for="sinais3d">导线信号</label>
       </div>
       <div class="form-check form-switch small mb-0">
         <input class="form-check-input" type="checkbox" role="switch" id="cores-ligacoes">
-        <label class="form-check-label" for="cores-ligacoes">Colorir as trilhas por ligação</label>
+        <label class="form-check-label" for="cores-ligacoes">按连接为走线着色</label>
       </div>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
       <span class="small text-body-secondary">LEDs:</span>
-      <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Estado mostrado nos LEDs">
-        <button type="button" class="btn btn-outline-secondary" data-led="sem_app" aria-pressed="false"><i class="fa-solid fa-circle text-primary me-1" aria-hidden="true"></i>Sem app</button>
-        <button type="button" class="btn btn-outline-secondary" data-led="sem_rede" aria-pressed="false"><i class="fa-solid fa-circle text-success me-1" aria-hidden="true"></i>Sem quadros</button>
-        <button type="button" class="btn btn-outline-secondary active" data-led="capturando" aria-pressed="true"><i class="fa-solid fa-circle text-success me-1" aria-hidden="true"></i>Capturando</button>
-        <button type="button" class="btn btn-outline-secondary" data-led="erro" aria-pressed="false"><i class="fa-solid fa-circle text-danger me-1" aria-hidden="true"></i>Erro</button>
-        <button type="button" class="btn btn-outline-secondary" data-led="descanso" aria-pressed="false"><i class="fa-regular fa-circle text-secondary me-1" aria-hidden="true"></i>Descanso</button>
+      <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="LED 显示状态">
+        <button type="button" class="btn btn-outline-secondary" data-led="sem_app" aria-pressed="false"><i class="fa-solid fa-circle text-primary me-1" aria-hidden="true"></i>无应用</button>
+        <button type="button" class="btn btn-outline-secondary" data-led="sem_rede" aria-pressed="false"><i class="fa-solid fa-circle text-success me-1" aria-hidden="true"></i>无帧</button>
+        <button type="button" class="btn btn-outline-secondary active" data-led="capturando" aria-pressed="true"><i class="fa-solid fa-circle text-success me-1" aria-hidden="true"></i>正在采集</button>
+        <button type="button" class="btn btn-outline-secondary" data-led="erro" aria-pressed="false"><i class="fa-solid fa-circle text-danger me-1" aria-hidden="true"></i>错误</button>
+        <button type="button" class="btn btn-outline-secondary" data-led="descanso" aria-pressed="false"><i class="fa-regular fa-circle text-secondary me-1" aria-hidden="true"></i>休眠</button>
       </div>
     </div>
     <div class="placa3d-palco">
-      <canvas id="cena" class="placa3d-cena" data-placa="{{#if pcb}}pcb{{else}}ilhada{{/if}}" aria-label="Modelo 3D da placa"></canvas>
+      <canvas id="cena" class="placa3d-cena" data-placa="{{#if pcb}}pcb{{else}}ilhada{{/if}}" aria-label="电路板 3D 模型"></canvas>
       <div id="dica3d" class="placa3d-dica" role="status" hidden></div>
       <details id="legenda3d" class="placa3d-legenda" hidden>
-        <summary><i class="fa-solid fa-list me-1" aria-hidden="true"></i>Legenda dos fios e LEDs</summary>
+        <summary><i class="fa-solid fa-list me-1" aria-hidden="true"></i>导线与 LED 图例</summary>
         <div id="legenda3d-obd"></div>
         <div id="legenda3d-bmp"></div>
         <div id="legenda3d-lsm"></div>
@@ -106,10 +106,10 @@
         <div id="legenda3d-led"></div>
       </details>
     </div>
-    <p id="aviso" class="alert alert-warning mt-2 mb-0" hidden>Não foi possível abrir o modelo: o navegador precisa de WebGL.</p>
-    <p class="small text-body-secondary mt-2 mb-1"><i class="fa-solid fa-computer-mouse me-1" aria-hidden="true"></i>Arraste para girar, botão direito ou Shift + arrastar para mover, roda ou pinça para aproximar. Passe o mouse (ou toque) numa peça para ver o nome.</p>
-    <p class="small text-body-secondary mb-1"><i class="fa-solid fa-box me-1" aria-hidden="true"></i>Caixa para impressora 3D: 75 × 86,5 × 39,5 mm por fora, tampa com 4 parafusos M3, abas para prender no carro e aberturas para o USB e o cabo OBD. O LSM6DS3, o GY-273 (bússola) e o BMP180 ficam dentro, presos com fita dupla-face onde couberem. Os arquivos para imprimir (STL e OpenSCAD) e o desenho com as cotas estão em <a href="{{placaUrl}}#caixa-de-proteção" target="_blank" rel="noopener">Desenhos e montagem</a>.</p>
-    <p class="small text-body-secondary mb-0"><i class="fa-solid fa-palette me-1" aria-hidden="true"></i>Fios: vermelho 12 V e 5 V · roxo 12 V com fusível · preto GND · laranja 3V3 · amarelo {{#if sn65}}CRX{{else}}RX{{/if}} e D21 · azul CAN. Texturas desenhadas; alturas estimadas.</p>
+    <p id="aviso" class="alert alert-warning mt-2 mb-0" hidden>无法打开模型：浏览器需要支持 WebGL。</p>
+    <p class="small text-body-secondary mt-2 mb-1"><i class="fa-solid fa-computer-mouse me-1" aria-hidden="true"></i>拖动旋转，右键或 Shift + 拖动平移，滚轮或双指缩放。将鼠标悬停（或点击）元件可查看名称。</p>
+    <p class="small text-body-secondary mb-1"><i class="fa-solid fa-box me-1" aria-hidden="true"></i>3D 打印外壳：外形 75 × 86,5 × 39,5 mm，盖子用 4 颗 M3 螺丝，带固定到车上的卡扣以及 USB 和 OBD 线缆开口。LSM6DS3、GY-273（指南针）和 BMP180 放在内部，空间允许处用双面胶固定。打印文件（STL 和 OpenSCAD）及带尺寸的图纸位于 <a href="{{placaUrl}}#caixa-de-proteção" target="_blank" rel="noopener">图纸与装配</a>。</p>
+    <p class="small text-body-secondary mb-0"><i class="fa-solid fa-palette me-1" aria-hidden="true"></i>导线：红色 12 V 和 5 V · 紫色 带保险丝 12 V · 黑色 GND · 橙色 3V3 · 黄色 {{#if sn65}}CRX{{else}}RX{{/if}} 和 D21 · 蓝色 CAN。纹理为绘制效果；高度为估算值。</p>
     {{/if}}
   </div>
 </div>

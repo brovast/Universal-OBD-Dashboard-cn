@@ -64,7 +64,7 @@
         if (b.querySelector('.badge.text-bg-danger, .badge.text-bg-warning')) aviso = true;
         if (b.classList.contains('active')) ativoNoMenu = b;
       });
-      rotulo.textContent = ativoNoMenu ? ativoNoMenu.textContent.trim() : 'Mais';
+      rotulo.textContent = ativoNoMenu ? ativoNoMenu.textContent.trim() : '更多';
       toggle.classList.toggle('active', Boolean(ativoNoMenu));
       toggle.classList.toggle('tabs-mais-aviso', aviso && !ativoNoMenu);
     }

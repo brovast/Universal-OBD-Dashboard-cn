@@ -21,8 +21,8 @@ const C = {
 };
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const URL_LINE = /^https?:\/\/\S+$/;
-const FOOTER_START = /^Este é um aviso automático/;
-const LABEL_LINE = /^(Endereço de origem|Última tentativa): (.+)$/;
+const FOOTER_START = /^本邮件为 Telemetria OBD 自动发送的/;
+const LABEL_LINE = /^(来源地址|上次尝试)：(.+)$/;
 
 export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -39,15 +39,15 @@ function button(url) {
   const href = escapeHtml(url);
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 4px">
 <tr><td bgcolor="${C.accent}" style="border-radius:8px">
-<a href="${href}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:15px;font-weight:600;color:${C.onAccent};text-decoration:none;border-radius:8px">Abrir o link</a>
+<a href="${href}" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:15px;font-weight:600;color:${C.onAccent};text-decoration:none;border-radius:8px">打开链接</a>
 </td></tr></table>
-<p class="muted" style="margin:6px 0 0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted};word-break:break-all">Se o botão não abrir, copie o endereço: <a class="lnk" href="${href}" style="color:${C.accent}">${href}</a></p>`;
+<p class="muted" style="margin:6px 0 0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted};word-break:break-all">如果按钮无法打开，请复制以下地址：<a class="lnk" href="${href}" style="color:${C.accent}">${href}</a></p>`;
 }
 
 function lineHtml(line) {
   const label = LABEL_LINE.exec(line);
   if (label) {
-    return `<span class="muted" style="color:${C.muted}">${escapeHtml(label[1])}:</span> `
+    return `<span class="muted" style="color:${C.muted}">${escapeHtml(label[1])}：</span> `
       + `<span style="font-family:Menlo,Consolas,monospace;font-size:14px">${escapeHtml(label[2])}</span>`;
   }
   return escapeHtml(line);
@@ -81,7 +81,7 @@ export function renderMailHtml(subject, body) {
   const content = paragraphs.map(paragraphHtml).join('\n');
   const footerText = footer ? `${escapeHtml(footer)}<br><br>` : '';
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,7 +117,7 @@ ${content}
 </td></tr></table>
 </td></tr>
 <tr><td class="muted" style="padding:16px 8px 0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted};text-align:center">
-${footerText}Telemetria OBD · e-mail automático, não precisa responder.
+${footerText}Telemetria OBD · 自动发送邮件，请勿回复。
 </td></tr>
 </table>
 </td></tr>

@@ -21,13 +21,13 @@
     var gp = parseFloat(g.value);
     var ep = parseFloat(e.value);
     if (data.ratio == null) { out.textContent = ''; return; }
-    if (!(gp > 0) || !(ep > 0)) { out.textContent = 'Digite os dois preços do posto para comparar.'; return; }
+    if (!(gp > 0) || !(ep > 0)) { out.textContent = '请输入加油站的两个价格以进行对比。'; return; }
     var gKm = gp / data.gKmPerL;
     var eKm = ep / data.eKmPerL;
-    var best = eKm < gKm ? 'etanol' : 'gasolina';
+    var best = eKm < gKm ? '乙醇燃料' : '汽油';
     var diff = 1 - Math.min(gKm, eKm) / Math.max(gKm, eKm);
-    out.textContent = 'Etanol a ' + num((ep / gp) * 100, 0) + '% da gasolina: abasteça com ' + best + ' (' + brl(Math.min(gKm, eKm)) +
-      '/km, ' + num(diff * 100, 0) + '% mais barato por km). Limite para o etanol: ' + brl(gp * data.ratio) + '/L.';
+    out.textContent = '乙醇燃料价格为汽油的 ' + num((ep / gp) * 100, 0) + '%：请加' + best + '（' + brl(Math.min(gKm, eKm)) +
+      '/km，每公里便宜 ' + num(diff * 100, 0) + '%）。乙醇燃料价格上限：' + brl(gp * data.ratio) + '/L。';
   }
   g.addEventListener('input', check);
   e.addEventListener('input', check);
@@ -61,7 +61,7 @@
         animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { label: function (c) { return (data.chart[c.dataIndex].fuel === 'ethanol' ? 'Etanol' : 'Gasolina') + ': ' + c.parsed.y.toLocaleString('pt-BR') + ' km/l'; } } },
+          tooltip: { callbacks: { label: function (c) { return (data.chart[c.dataIndex].fuel === 'ethanol' ? '乙醇燃料' : '汽油') + ': ' + c.parsed.y.toLocaleString('pt-BR') + ' km/l'; } } },
         },
         scales: {
           x: { ticks: { color: muted }, grid: { display: false } },

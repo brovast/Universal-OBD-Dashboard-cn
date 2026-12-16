@@ -9,8 +9,8 @@ const TZ = 'America/Sao_Paulo';
 const DAY_MS = 86_400_000;
 const fmt = (d) => new Date(d).toLocaleString('pt-BR', { timeZone: TZ, dateStyle: 'short', timeStyle: 'short' });
 const num = (v, d = 1) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-const RODAPE = '\n\nEste é um aviso automático do carro, da Telemetria OBD. Para escolher quais avisos receber, abra '
-  + 'Meus Dados → Avisos do carro por e-mail.';
+const RODAPE = '\n\n本邮件为 Telemetria OBD 自动发送的车辆提醒。要选择接收哪些提醒，请打开 '
+  + '“我的数据” → “车辆邮件提醒”。';
 
 /** Bateria em repouso (ESP32, antes da partida) abaixo disso: cerca de 25 % de carga. */
 export const BATTERY_REST_LOW_V = 12.0;
@@ -30,65 +30,65 @@ const LOOKBACK_HOURS = 24;
 
 /** Tipos, na ordem da tela de Meus Dados, com o nome mostrado. */
 export const VEHICLE_ALERT_KINDS = [
-  ['impacto', 'Impacto: pancada forte seguida de parada (possível batida)'],
-  ['saiu_da_area', 'Saiu de uma área cadastrada (Avisos por local e horário)'],
-  ['fora_do_horario', 'Andou no horário marcado (Avisos por local e horário)'],
-  ['falha_nova', 'Falha nova lida da injeção (código DTC)'],
-  ['superaquecimento', 'Motor acima da temperatura crítica numa viagem'],
-  ['bateria_fraca', 'Bateria fraca com o carro parado'],
-  ['manutencao_vencida', 'Manutenção vencida (por km ou data)'],
-  ['aparelho_calado', `Celular sem mandar nada há ${SILENT_DAYS} dias`],
+  ['impacto', '撞击：强烈冲击后停车（可能发生碰撞）'],
+  ['saiu_da_area', '离开已登记的区域（按地点和时间提醒）'],
+  ['fora_do_horario', '在标记时段内行驶（按地点和时间提醒）'],
+  ['falha_nova', '从喷射系统读取到新故障（DTC 代码）'],
+  ['superaquecimento', '行程中发动机超过临界温度'],
+  ['bateria_fraca', '车辆停驶时蓄电池电量不足'],
+  ['manutencao_vencida', '保养逾期（按 km 或日期）'],
+  ['aparelho_calado', `手机已 ${SILENT_DAYS} 天未发送任何数据`],
 ];
 export const VEHICLE_ALERT_IDS = VEHICLE_ALERT_KINDS.map(([id]) => id);
 
 /** Assunto e corpo de cada aviso. */
 export const VEHICLE_ALERTS = {
   impacto: ({ device, g, kmh, at }) => [
-    `Possível batida no veículo "${device}"`,
-    `Em ${fmt(at)}, o sensor de movimento do veículo "${device}" sentiu uma pancada de ${num(g, 1)} g `
-      + `${kmh != null ? `a ${num(kmh, 0)} km/h ` : ''}e o carro parou logo depois.\n\n`
-      + 'Pode ter sido uma batida, um buraco muito forte ou uma freada contra algo. Se não era você ao volante, '
-      + 'confirme com quem dirigia. A hora e o ponto aparecem no painel, na viagem (mapa e lista de eventos).',
+    `车辆“${device}”可能发生碰撞`,
+    `在 ${fmt(at)}，车辆“${device}”的运动传感器检测到一次 ${num(g, 1)} g 的冲击`
+      + `${kmh != null ? `（车速 ${num(kmh, 0)} km/h）` : ''}，随后车辆立即停下。\n\n`
+      + '可能是碰撞、非常剧烈的颠簸，或撞到物体后的急刹。如果当时不是您在驾驶，'
+      + '请向当时开车的人确认。时间和地点会显示在管理面板的该次行程中（地图和事件列表）。',
   ],
   saiu_da_area: ({ device, area, radiusM, at }) => [
-    `O veículo "${device}" saiu da área "${area}"`,
-    `Em ${fmt(at)}, o veículo "${device}" saiu da área "${area}" (raio de ${num(radiusM / 1000, radiusM < 1000 ? 1 : 0)} km), `
-      + 'cadastrada em Meus Dados → Avisos por local e horário.\n\nO percurso aparece no painel, na viagem.',
+    `车辆“${device}”离开了区域“${area}”`,
+    `在 ${fmt(at)}，车辆“${device}”离开了区域“${area}”（半径 ${num(radiusM / 1000, radiusM < 1000 ? 1 : 0)} km），`
+      + '该区域登记在“我的数据” → “按地点和时间提醒”中。\n\n行驶轨迹会显示在管理面板的该次行程中。',
   ],
   fora_do_horario: ({ device, from, to, at }) => [
-    `O veículo "${device}" andou às ${new Date(at).toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })}`,
-    `Em ${fmt(at)}, o veículo "${device}" estava andando no horário marcado em Meus Dados → Avisos por local e `
-      + `horário (das ${from} às ${to}).\n\nSe não era você ao volante, confirme com quem dirigia. A viagem aparece no painel.`,
+    `车辆“${device}”在 ${new Date(at).toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })} 有行驶记录`,
+    `在 ${fmt(at)}，车辆“${device}”在“我的数据” → “按地点和时间提醒”所标记的时段`
+      + `（${from} 至 ${to}）内正在行驶。\n\n如果当时不是您在驾驶，请向当时开车的人确认。该行程会显示在管理面板中。`,
   ],
   falha_nova: ({ device, code, at }) => [
-    `Falha ${code} no veículo "${device}"`,
-    `Em ${fmt(at)}, o app leu o código de falha ${code} na injeção do veículo "${device}".\n\n`
-      + 'Veja a descrição e se ele continua ativo no painel, aba Falhas. Uma falha com a luz da injeção acesa '
-      + 'merece atenção logo; sem a luz, acompanhe se ela volta.',
+    `车辆“${device}”出现故障 ${code}`,
+    `在 ${fmt(at)}，应用从车辆“${device}”的喷射系统读取到故障码 ${code}。\n\n`
+      + '请在管理面板的“故障”标签页查看描述，并确认该故障是否仍然存在。发动机故障灯亮起时出现的 '
+      + '故障需要尽快关注；灯未亮时，请留意它是否再次出现。',
   ],
   superaquecimento: ({ device, maxC, limitC, at }) => [
-    `Motor do veículo "${device}" chegou a ${num(maxC, 0)} °C`,
-    `Na viagem de ${fmt(at)}, a temperatura do motor do veículo "${device}" chegou a ${num(maxC, 0)} °C, acima `
-      + `do limite crítico de ${num(limitC, 0)} °C.\n\nConfira o nível do líquido de arrefecimento (com o motor frio), `
-      + 'a ventoinha e vazamentos. Se o ponteiro subir de novo, pare o carro e desligue o motor.',
+    `车辆“${device}”的发动机温度达到 ${num(maxC, 0)} °C`,
+    `在 ${fmt(at)} 的行程中，车辆“${device}”的发动机温度达到 ${num(maxC, 0)} °C，超过了 `
+      + `${num(limitC, 0)} °C 的临界上限。\n\n请检查冷却液液位（发动机冷却时）、`
+      + '散热风扇和是否有泄漏。如果指针再次上升，请停车并关闭发动机。',
   ],
   bateria_fraca: ({ device, volts, source, at }) => [
-    `Bateria fraca no veículo "${device}": ${num(volts, 2)} V`,
-    `Em ${fmt(at)}, a bateria do veículo "${device}" estava com ${num(volts, 2)} V com o carro parado `
-      + `(${source}), o que indica pouca carga.\n\nSe o carro ficou muitos dias parado, rode uns 30 min ou use um `
-      + 'carregador. Se acontecer de novo logo depois de rodar, a bateria ou o alternador podem estar fracos: '
-      + 'peça um teste numa autoelétrica.',
+    `车辆“${device}”蓄电池电量不足：${num(volts, 2)} V`,
+    `在 ${fmt(at)}，车辆“${device}”在停车状态下蓄电池电压为 ${num(volts, 2)} V `
+      + `（${source}），表明电量不足。\n\n如果车辆已停驶多日，请行驶约 30 分钟或使用 `
+      + '充电器。如果行驶后很快再次出现，蓄电池或发电机可能性能下降：'
+      + '请到汽车电器维修店检测。',
   ],
   manutencao_vencida: ({ device, item, how }) => [
-    `Manutenção vencida no veículo "${device}": ${item}`,
-    `O item "${item}" do veículo "${device}" está vencido (${how}).\n\nQuando fizer, registre no app, em `
-      + 'Manutenção: o painel e os avisos acompanham.',
+    `车辆“${device}”保养逾期：${item}`,
+    `车辆“${device}”的保养项目“${item}”需要保养：${how}。\n\n完成后请在应用的“保养”页面登记：`
+      + '管理面板和提醒都会随之更新。',
   ],
   aparelho_calado: ({ device, lastSeen, days }) => [
-    `O veículo "${device}" não manda nada há ${days} dias`,
-    `O celular do veículo "${device}" mandou dados pela última vez em ${fmt(lastSeen)}.\n\nSe o carro rodou nesse `
-      + 'tempo, confira no celular se o app está aberto e com a telemetria remota ligada, se a economia de bateria '
-      + 'não está fechando o app e se ele ainda está pareado (aba Ajustes).',
+    `车辆“${device}”已 ${days} 天未发送任何数据`,
+    `车辆“${device}”的手机最后一次发送数据是在 ${fmt(lastSeen)}。\n\n如果这段时间车辆有行驶，`
+      + '请检查手机：应用是否打开并已开启远程遥测、电池优化是否在关闭该应用，'
+      + '以及它是否仍处于配对状态（“设置”标签页）。',
   ],
 };
 
@@ -227,11 +227,11 @@ export async function checkVehicleAlerts(pool, now = Date.now()) {
     // Bateria fraca com o carro parado: repouso medido pelo ESP32 antes da partida, ou o ELM327 sem o motor girando
     const { rows: [low] } = await pool.query(
       `SELECT v, ts, src FROM (
-         SELECT (metrics->>'esp_batt_rest')::float AS v, ts, 'medida em repouso pelo ESP32' AS src FROM telemetry_samples
+         SELECT (metrics->>'esp_batt_rest')::float AS v, ts, '由 ESP32 在静止状态下测得' AS src FROM telemetry_samples
           WHERE device_id = $1 AND received_at > now() - make_interval(hours => $2) AND jsonb_typeof(metrics->'esp_batt_rest') = 'number'
             AND (metrics->>'esp_batt_rest')::float BETWEEN 6 AND $3
          UNION ALL
-         SELECT (metrics->>'battery_volts')::float, ts, 'pelo ELM327, com o motor parado' FROM telemetry_samples
+         SELECT (metrics->>'battery_volts')::float, ts, '由 ELM327 在发动机停止时测得' FROM telemetry_samples
           WHERE device_id = $1 AND received_at > now() - make_interval(hours => $2) AND jsonb_typeof(metrics->'battery_volts') = 'number'
             AND (metrics->>'battery_volts')::float BETWEEN 6 AND $4
             AND coalesce((metrics->>'rpm')::float, 0) < 100) b
@@ -245,9 +245,9 @@ export async function checkVehicleAlerts(pool, now = Date.now()) {
 
     // Manutenção vencida: um aviso por item e por vencimento (a próxima data ou km muda a chave)
     for (const it of await dueMaintenance(pool, dev.id, now)) {
-      const how = [it.status.remainingKm != null && it.status.remainingKm <= 0 ? `passou ${num(-it.status.remainingKm, 0)} km` : null,
-        it.status.remainingDays != null && it.status.remainingDays < 0 ? `venceu há ${-it.status.remainingDays} dias` : null]
-        .filter(Boolean).join(' e ') || 'vencido';
+      const how = [it.status.remainingKm != null && it.status.remainingKm <= 0 ? `超出 ${num(-it.status.remainingKm, 0)} km` : null,
+        it.status.remainingDays != null && it.status.remainingDays < 0 ? `已过期 ${-it.status.remainingDays} 天` : null]
+        .filter(Boolean).join('，') || '已过期';
       await send('manutencao_vencida', `${it.id}:${it.status.nextKm ?? ''}:${it.status.nextAt ?? ''}`, { item: it.name, how });
     }
 

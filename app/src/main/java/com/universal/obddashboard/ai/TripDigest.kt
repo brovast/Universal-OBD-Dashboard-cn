@@ -51,7 +51,7 @@ object TripDigest {
     private val RPM_BANDS = listOf(0.0 to 1500.0, 1500.0 to 2500.0, 2500.0 to 3500.0, 3500.0 to 4500.0, 4500.0 to Double.MAX_VALUE)
 
     private fun bandLabel(b: Pair<Double, Double>, unit: String) =
-        if (b.second == Double.MAX_VALUE) "acima de ${b.first.toInt()} $unit" else "${b.first.toInt()}–${b.second.toInt()} $unit"
+        if (b.second == Double.MAX_VALUE) "高于 ${b.first.toInt()} $unit" else "${b.first.toInt()}–${b.second.toInt()} $unit"
 
     fun compute(trip: TripEntity, samples: List<TelemetryLogEntity>, profile: VehicleProfile, dtcCodes: List<String> = emptyList()): Digest {
         val factor = profile.obdSpeedFactor
@@ -158,42 +158,42 @@ object TripDigest {
         return out
     }
 
-    const val SYSTEM = "Você é um especialista em mecânica e condução econômica que analisa viagens para o dono do carro, " +
-        "em português do Brasil. Use só os números fornecidos (não invente dados). Responda em no máximo 300 palavras, " +
-        "em texto simples (sem tabelas), com estas partes: 1) Resumo da viagem; 2) Consumo: o que mais influenciou, citando " +
-        "os números; 3) Condução e uso das marchas; 4) Saúde do motor (temperatura, bateria, falhas), dizendo se algo merece " +
-        "atenção; 5) Duas ou três dicas práticas para a próxima viagem. O consumo e a marcha são estimados pelo app."
+    const val SYSTEM = "你是汽车机械与节油驾驶专家，负责为车主分析行程。请仅使用所提供的数字（不要编造数据），" +
+        "用简体中文回答，不超过 300 字，使用纯文本（不要表格），包含以下部分：" +
+        "1）行程摘要；2）油耗：主要影响因素，并引用具体数字；" +
+        "3）驾驶习惯与挡位使用；4）发动机健康状况（温度、蓄电池、故障），并说明是否有需要关注的情况；" +
+        "5）针对下次行程的两三条实用建议。油耗和挡位由应用估算。"
 
     private fun f(v: Double?, d: Int = 0) = v?.let { String.format(Locale("pt", "BR"), "%.${d}f", it) } ?: "--"
 
     fun text(d: Digest, profile: VehicleProfile, ethanolPct: Double): String = buildString {
-        appendLine("Veículo: ${profile.vehicleName}${profile.yearLabel?.let { " ($it)" } ?: ""}")
-        if (profile.engine.isNotBlank()) appendLine("Motor: ${profile.engine}")
-        profile.fuel?.let { appendLine("Tanque: ${f(it.tankCapacityL)} L; combustível configurado no app hoje: ${f(ethanolPct)}% etanol (0% = gasolina C)") }
+        appendLine("车辆：${profile.vehicleName}${profile.yearLabel?.let { "（$it）" } ?: ""}")
+        if (profile.engine.isNotBlank()) appendLine("发动机：${profile.engine}")
+        profile.fuel?.let { appendLine("油箱：${f(it.tankCapacityL)} L；应用当前配置的燃料乙醇比例：${f(ethanolPct)}%（0% = 汽油 C）") }
         if (profile.shiftIndicator?.gearKmhPer1000Rpm?.isNotEmpty() == true) {
-            appendLine("Relações (km/h a cada 1000 rpm): ${profile.shiftIndicator.gearKmhPer1000Rpm.joinToString(" / ") { f(it, 1) }}")
+            appendLine("齿比（每 1000 rpm 对应 km/h）：${profile.shiftIndicator.gearKmhPer1000Rpm.joinToString(" / ") { f(it, 1) }}")
         }
         appendLine()
-        appendLine("Distância: ${f(d.distanceKm, 1)} km em ${f(d.durationMin)} min (em movimento ${f(d.movingMin)} min, parado com motor ligado ${f(d.idleMin)} min)")
-        appendLine("Velocidade média em movimento: ${f(d.avgMovingSpeedKmh)} km/h; máxima ${f(d.maxSpeedKmh)} km/h")
-        if (d.speedBands.isNotEmpty()) appendLine("Tempo em movimento por velocidade: " + d.speedBands.entries.joinToString("; ") { "${it.key} ${f(it.value)}%" })
-        appendLine("Rotação média ${f(d.avgRpm)} rpm, máxima ${f(d.maxRpm)} rpm")
-        if (d.rpmBands.isNotEmpty()) appendLine("Tempo por rotação: " + d.rpmBands.entries.joinToString("; ") { "${it.key} ${f(it.value)}%" })
-        if (d.gearPct.isNotEmpty()) appendLine("Tempo em movimento por marcha estimada: " + d.gearPct.entries.joinToString("; ") { "${it.key}ª ${f(it.value)}%" } + " (o restante: embreagem/ponto morto)")
-        d.avgThrottlePct?.let { appendLine("Acelerador médio: ${f(it)}%") }
-        appendLine("Combustível estimado: ${f(d.fuelUsedL, 1)} L (${f(d.kmPerL, 1)} km/l); parado com motor ligado: ${f(d.idleFuelL, 2)} L")
+        appendLine("距离：${f(d.distanceKm, 1)} km，用时 ${f(d.durationMin)} 分钟（行驶 ${f(d.movingMin)} 分钟，发动机运转静止 ${f(d.idleMin)} 分钟）")
+        appendLine("行驶平均车速：${f(d.avgMovingSpeedKmh)} km/h；最高 ${f(d.maxSpeedKmh)} km/h")
+        if (d.speedBands.isNotEmpty()) appendLine("各车速行驶时间：" + d.speedBands.entries.joinToString("；") { "${it.key} ${f(it.value)}%" })
+        appendLine("平均转速 ${f(d.avgRpm)} rpm，最高 ${f(d.maxRpm)} rpm")
+        if (d.rpmBands.isNotEmpty()) appendLine("各转速区间时间：" + d.rpmBands.entries.joinToString("；") { "${it.key} ${f(it.value)}%" })
+        if (d.gearPct.isNotEmpty()) appendLine("各估算挡位行驶时间：" + d.gearPct.entries.joinToString("；") { "${it.key} 挡 ${f(it.value)}%" } + "（其余：离合器/空挡）")
+        d.avgThrottlePct?.let { appendLine("平均油门：${f(it)}%") }
+        appendLine("估算燃油消耗：${f(d.fuelUsedL, 1)} L（${f(d.kmPerL, 1)} km/l）；发动机运转静止：${f(d.idleFuelL, 2)} L")
         if (d.segments.isNotEmpty()) {
-            appendLine("Trechos:")
+            appendLine("分段：")
             d.segments.forEach { s ->
-                appendLine("- km ${f(s.fromKm)}–${f(s.toKm)}: ${f(s.kmPerL, 1)} km/l, ${f(s.avgSpeedKmh)} km/h de média, ${f(s.avgRpm)} rpm")
+                appendLine("- 里程 ${f(s.fromKm)}–${f(s.toKm)} km：${f(s.kmPerL, 1)} km/l，平均 ${f(s.avgSpeedKmh)} km/h，${f(s.avgRpm)} rpm")
             }
         }
-        appendLine("Temperatura do motor: mínima ${f(d.coolantMinC)} °C, média ${f(d.coolantAvgC)} °C, máxima ${f(d.coolantMaxC)} °C")
-        profile.thermal?.let { appendLine("Referências do motor: termostato abre ~${f(it.thermostatOpenC)} °C; ventoinha ${f(it.fanStage1C)} °C; crítico ${f(it.criticalC)} °C") }
-        d.intakeAvgC?.let { appendLine("Ar admitido médio: ${f(it)} °C") }
-        if (d.voltageMin != null) appendLine("Tensão elétrica: mínima ${f(d.voltageMin, 1)} V, máxima ${f(d.voltageMax, 1)} V")
-        appendLine(if (d.dtcCodes.isEmpty()) "Códigos de falha na viagem: nenhum" else "Códigos de falha na viagem: ${d.dtcCodes.joinToString(", ")}")
-        append("Analise esta viagem.")
+        appendLine("发动机温度：最低 ${f(d.coolantMinC)} °C，平均 ${f(d.coolantAvgC)} °C，最高 ${f(d.coolantMaxC)} °C")
+        profile.thermal?.let { appendLine("发动机参考值：节温器开启约 ${f(it.thermostatOpenC)} °C；风扇 ${f(it.fanStage1C)} °C；严重 ${f(it.criticalC)} °C") }
+        d.intakeAvgC?.let { appendLine("平均进气温度：${f(it)} °C") }
+        if (d.voltageMin != null) appendLine("电压：最低 ${f(d.voltageMin, 1)} V，最高 ${f(d.voltageMax, 1)} V")
+        appendLine(if (d.dtcCodes.isEmpty()) "行程中的故障码：无" else "行程中的故障码：${d.dtcCodes.joinToString("、")}")
+        append("请分析此次行程。")
     }
 
     fun messages(d: Digest, profile: VehicleProfile, ethanolPct: Double) = listOf(

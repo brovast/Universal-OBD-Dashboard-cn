@@ -1,21 +1,21 @@
 // Direção da viagem e quadro Desempenho: os mesmos nomes do app (Histórico → Resumo e Ajustes → Desempenho).
 
-export const DRIVE_EVENTS = { 1: 'Frenagem brusca', 2: 'Aceleração brusca', 3: 'Curva brusca', 4: 'Impacto' };
+export const DRIVE_EVENTS = { 1: '急刹车', 2: '急加速', 3: '急转弯', 4: '碰撞' };
 
 const nf = (v, digits = 0) => (typeof v === 'number' && Number.isFinite(v)
   ? v.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '—');
 
 /** Motivos da nota: [chave do desconto, nome, texto do valor]. */
 export const DRIVE_MOTIVES = [
-  ['rpa', 'Acelerações fortes', (s) => `RPA ${nf(s.rpa, 2)} m/s²`],
-  ['idle', 'Parado com o motor ligado', (s) => `${nf(s.idlePct)}% do tempo`],
-  ['rpm', 'Rotação alta', (s) => `${nf(s.highRpmPct)}% do tempo andando`],
-  ['events', 'Eventos bruscos', (s) => nf(s.events)],
-  ['kml', 'Consumo abaixo do costume', (s) => `${nf(typeof s.kmlDiffPct === 'number' ? -s.kmlDiffPct : null)}% abaixo da mediana`],
+  ['rpa', '急加速', (s) => `RPA ${nf(s.rpa, 2)} m/s²`],
+  ['idle', '怠速停留', (s) => `占 ${nf(s.idlePct)}% 的时间`],
+  ['rpm', '高转速', (s) => `占行驶时间 ${nf(s.highRpmPct)}%`],
+  ['events', '剧烈事件', (s) => nf(s.events)],
+  ['kml', '油耗高于平时', (s) => `低于中位数 ${nf(typeof s.kmlDiffPct === 'number' ? -s.kmlDiffPct : null)}%`],
 ];
 
 /** "0-100" → "0 a 100 km/h"; "100-0" é a frenagem. */
-export const runLabel = (band) => `${String(band).replace('-', ' a ')} km/h`;
+export const runLabel = (band) => `${String(band).replace('-', ' 至 ')} km/h`;
 
 const clock = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' });
 const day = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' });

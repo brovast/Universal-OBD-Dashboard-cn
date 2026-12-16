@@ -23,5 +23,5 @@ object ObdAdapters {
 
     /** Nome para a tela: "adaptador BLE AA:BB:..." ou o nome/MAC salvo. */
     fun displayName(names: List<String>): String =
-        bleAddress(names)?.let { "adaptador BLE $it" } ?: names.firstOrNull() ?: "adaptador"
+        bleAddress(names)?.let { "BLE 适配器 $it" } ?: names.firstOrNull() ?: "适配器"
 }

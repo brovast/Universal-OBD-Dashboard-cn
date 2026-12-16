@@ -47,8 +47,8 @@ object CanDbc {
         sb.append("\nBS_:\n\nBU_:\n\n")
 
         val comments = mutableListOf<String>()
-        comments += "CM_ \"" + text("Sinais da rede CAN do perfil $profileId ($vehicleName), gerados pelo Universal OBD Dashboard. " +
-            "Só leitura: a escuta é passiva (listen-only) e nada é transmitido para o carro.") + "\";"
+        comments += "CM_ \"" + text("配置档案 $profileId（$vehicleName）的 CAN 网络信号，由 Universal OBD Dashboard 生成。" +
+            "仅读取：监听为被动模式（listen-only），不会向车辆发送任何内容。") + "\";"
         val byFrame = signals.groupBy { it.frameId }.toSortedMap()
         for ((frameId, list) in byFrame) {
             val extended = list.any { it.def.frame.trim().length > 3 } || frameId > 0x7FF
@@ -70,15 +70,15 @@ object CanDbc {
                     .append(num(min)).append('|').append(num(max)).append("] \"").append(text(s.def.unit)).append("\" ")
                     .append(NODE).append('\n')
                 val status = when (s.def.status?.lowercase()) {
-                    "confirmado" -> "confirmado"
-                    "provavel", "provável" -> "provável"
-                    null, "" -> "não informada no perfil"
+                    "confirmado" -> "已确认"
+                    "provavel", "provável" -> "可能"
+                    null, "" -> "配置档案中未说明"
                     else -> s.def.status
                 }
                 val comment = buildString {
-                    append(s.def.name).append(". Situação: ").append(status).append(". Fórmula do perfil: ")
-                        .append(s.def.formula).append(" (bytes ").append(s.def.start).append(" a ")
-                        .append(s.def.start + s.def.length - 1).append(").")
+                    append(s.def.name).append("。状态：").append(status).append("。配置档案公式：")
+                        .append(s.def.formula).append("（字节 ").append(s.def.start).append(" 至 ")
+                        .append(s.def.start + s.def.length - 1).append("）。")
                     l.note?.let { append(' ').append(it) }
                 }
                 comments += "CM_ SG_ $dbcId ${name(s.def.id)} \"" + text(comment) + "\";"
@@ -108,7 +108,7 @@ object CanDbc {
         val lo = used.minOrNull() ?: 0
         val hi = used.maxOrNull() ?: (nBits - 1)
         val size = hi - lo + 1
-        val note = if (used.isNotEmpty() && used.size != size) "Os bits usados não são contínuos: o DBC traz o trecho inteiro." else null
+        val note = if (used.isNotEmpty() && used.size != size) "使用的位不连续：DBC 将包含整个区间。" else null
 
         fun value(field: Long) = eval(field shl lo)
         val fieldMax = if (size >= 63) Long.MAX_VALUE else (1L shl size) - 1
@@ -136,10 +136,10 @@ object CanDbc {
         // Reta fora do zero (ex.: rotação com 0 = motor parado e A*32+16 no resto).
         fit(unsigned, samples.filter { it > 0 })?.let { (f, o) ->
             val zero = value(0)
-            val n = listOfNotNull(note, "Com o valor bruto 0, o perfil dá ${num(zero)}; o resto segue a reta.").joinToString(" ")
+            val n = listOfNotNull(note, "原始值为 0 时，配置档案给出 ${num(zero)}；其余值按直线关系计算。").joinToString(" ")
             return Layout(startBit, size, !sameByte, false, f, o, n)
         }
-        val n = listOfNotNull(note, "A fórmula não é uma reta: o DBC traz o valor bruto, e o valor real sai da fórmula do perfil.")
+        val n = listOfNotNull(note, "公式不是直线：DBC 提供原始值，实际值由配置档案公式计算。")
             .joinToString(" ")
         return Layout(startBit, size, !sameByte, false, 1.0, 0.0, n)
     }

@@ -44,15 +44,15 @@ class RemoteBridge(private val activity: MainActivity) {
         try {
             val o = JSONObject(json)
             val url = RemoteClient.normalizeUrl(o.optString("baseUrl"))
-            if (!activity.isOnline()) throw IllegalStateException("Sem internet: conecte para parear.")
+            if (!activity.isOnline()) throw IllegalStateException("无网络：请联网后配对。")
             val pairing = RemoteClient(url).pair(o.optString("code"), RemoteSettings.installationId(activity), BuildConfig.VERSION_NAME)
             val cursor = AppDatabase.get(activity).tripDao().maxTelemetryId() ?: 0L
             RemoteSettings.savePairing(activity, url, pairing.deviceName, pairing.token, cursor)
             JSONObject().put("ok", true).toString()
         } catch (_: IOException) {
-            JSONObject().put("ok", false).put("error", "Não foi possível falar com o servidor. Confira o endereço e a internet.").toString()
+            JSONObject().put("ok", false).put("error", "无法连接服务器。请检查地址和网络。").toString()
         } catch (e: Exception) {
-            JSONObject().put("ok", false).put("error", e.message ?: "erro").toString()
+            JSONObject().put("ok", false).put("error", e.message ?: "错误").toString()
         }
     }
 
@@ -64,18 +64,18 @@ class RemoteBridge(private val activity: MainActivity) {
         RemoteSettings.setSendGps(activity, o.optBoolean("sendGps"))
         "ok"
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     @JavascriptInterface
     fun remoteSendNow(requestId: String) = activity.answerAsync(requestId) {
         val r = RemoteSync.drain(activity)
         val text = when (r?.outcome) {
-            null -> "O envio está desligado."
-            RemoteUploader.Outcome.IDLE -> "Nada pendente."
-            RemoteUploader.Outcome.SENT -> "${r.sent} leituras enviadas."
-            RemoteUploader.Outcome.RETRY -> "Sem conexão com o servidor. ${r.sent} leituras enviadas antes da falha."
-            RemoteUploader.Outcome.REVOKED -> "Este veículo foi revogado no painel."
+            null -> "发送已关闭。"
+            RemoteUploader.Outcome.IDLE -> "没有待处理数据。"
+            RemoteUploader.Outcome.SENT -> "已发送 ${r.sent} 条读数。"
+            RemoteUploader.Outcome.RETRY -> "无法连接服务器。故障前已发送 ${r.sent} 条读数。"
+            RemoteUploader.Outcome.REVOKED -> "此车辆已在面板中被吊销。"
         }
         JSONObject().put("ok", true).put("message", text).toString()
     }
@@ -116,7 +116,7 @@ class RemoteBridge(private val activity: MainActivity) {
             "ok"
         }
     } catch (_: Exception) {
-        "Confira o centro e o raio da zona."
+        "请检查区域中心和半径。"
     }
 
     private companion object {

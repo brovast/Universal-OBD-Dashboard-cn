@@ -2,7 +2,7 @@
   "$schema": "../../../../../docs/perfil.schema.json",
   "schema_version": 1,
   "profile_id": "fiat_uno_vivace_7gf",
-  "vehicle_name": "Fiat Uno Vivace 1.0 Flex",
+  "vehicle_name": "菲亚特 Uno Vivace 1.0 Flex",
   "manufacture_year": 2012,
   "model_year": 2013,
   "ecu_model": "Magneti Marelli IAW 7GF",
@@ -58,7 +58,7 @@
     "high_frequency": [
       {
         "id": "rpm",
-        "name": "Rotação do Motor",
+        "name": "发动机转速",
         "command": "010C",
         "formula": "((A*256)+B)/4",
         "bytes": 2,
@@ -68,7 +68,7 @@
       },
       {
         "id": "speed",
-        "name": "Velocidade",
+        "name": "车速",
         "command": "010D",
         "formula": "A",
         "bytes": 1,
@@ -78,7 +78,7 @@
       },
       {
         "id": "map",
-        "name": "Pressão Coletor (MAP)",
+        "name": "进气歧管压力（MAP）",
         "command": "010B",
         "formula": "A",
         "bytes": 1,
@@ -91,7 +91,7 @@
     "medium_frequency": [
       {
         "id": "throttle",
-        "name": "Borboleta Motorizada (TPS, relativa)",
+        "name": "电子节气门（TPS，相对开度）",
         "command": "0111",
         "formula": "clamp((A-29)*100/193, 0, 100)",
         "_comment": "Posição absoluta vai de 0x1D (11,4%, fechada) a 0xDE (87%, aberta) nesta ECU; normalizada para 0–100% (viagem de teste)",
@@ -103,7 +103,7 @@
       },
       {
         "id": "timing_advance",
-        "name": "Avanço de Ignição",
+        "name": "点火提前角",
         "command": "010E",
         "formula": "signed8(A)/2",
         "_comment": "A IAW 7GF envia o avanço sem o deslocamento SAE de -64°: com A/2 a viagem deu 5° na lenta e 22–32° em cruzeiro",
@@ -117,7 +117,7 @@
       },
       {
         "id": "coolant_temp",
-        "name": "Temperatura do Arrefecimento",
+        "name": "冷却液温度",
         "command": "0105",
         "formula": "A-40",
         "bytes": 1,
@@ -127,7 +127,7 @@
       },
       {
         "id": "intake_temp",
-        "name": "Temperatura do Ar Admitido",
+        "name": "进气温度",
         "command": "010F",
         "formula": "A-40",
         "bytes": 1,
@@ -137,7 +137,7 @@
       },
       {
         "id": "battery_volts",
-        "name": "Tensão da Bateria/Alternador",
+        "name": "蓄电池/发电机电压",
         "command": "0142",
         "formula": "((A*256)+B)/1000",
         "bytes": 2,
@@ -152,7 +152,7 @@
       },
       {
         "id": "engine_load",
-        "name": "Carga Calculada do Motor",
+        "name": "发动机计算负荷",
         "command": "0104",
         "formula": "(A*100)/255",
         "bytes": 1,
@@ -162,7 +162,7 @@
       },
       {
         "id": "stft_b1",
-        "name": "Correção de Mistura (STFT)",
+        "name": "混合气修正（STFT）",
         "command": "0106",
         "formula": "signed8(A)*100/128",
         "_comment": "Byte com sinal centrado em zero nesta ECU (00, FB, F4...), não centrado em 128 como na SAE",
@@ -174,12 +174,12 @@
       },
       {
         "id": "lambda_b1s2",
-        "name": "Sonda Lambda Pós-Catalisador (B1S2)",
+        "name": "催化器后氧传感器（B1S2）",
         "_comment": "Válida nesta ECU: 0,72–0,77 V estável com catalisador bom. A sonda pré (0114) responde A=FF e o LTFT (0107) não é confiável, por isso não são lidos",
         "command": "0115",
         "bytes": 2,
         "outputs": [
-          { "id": "lambda_b1s2_v", "name": "Sonda Lambda B1S2", "formula": "A/200", "unit": "V", "decimals": 3, "min": 0, "max": 1.275 }
+          { "id": "lambda_b1s2_v", "name": "氧传感器 B1S2", "formula": "A/200", "unit": "V", "decimals": 3, "min": 0, "max": 1.275 }
         ]
       }
     ],
@@ -187,19 +187,19 @@
     "diagnostics": [
       {
         "id": "mil_status",
-        "name": "Status da Lâmpada de Injeção (MIL)",
+        "name": "发动机故障灯（MIL）状态",
         "command": "0101",
         "bytes": 4,
         "outputs": [
-          { "id": "mil_on", "name": "Luz de Injeção (MIL)", "formula": "(A >> 7) & 1" },
-          { "id": "dtc_count", "name": "DTCs Armazenados", "formula": "A & 127" },
-          { "id": "readiness_b", "name": "Prontidão (byte B)", "formula": "B", "hidden": true },
-          { "id": "readiness_c", "name": "Prontidão (byte C)", "formula": "C", "hidden": true },
-          { "id": "readiness_d", "name": "Prontidão (byte D)", "formula": "D", "hidden": true }
+          { "id": "mil_on", "name": "发动机故障灯（MIL）", "formula": "(A >> 7) & 1" },
+          { "id": "dtc_count", "name": "已存储 DTC", "formula": "A & 127" },
+          { "id": "readiness_b", "name": "就绪状态（字节 B）", "formula": "B", "hidden": true },
+          { "id": "readiness_c", "name": "就绪状态（字节 C）", "formula": "C", "hidden": true },
+          { "id": "readiness_d", "name": "就绪状态（字节 D）", "formula": "D", "hidden": true }
         ]
       },
-      { "id": "active_dtc", "name": "DTCs Confirmados", "command": "03", "decoder": "dtc", "dtc_kind": "confirmed" },
-      { "id": "pending_dtc", "name": "DTCs Pendentes", "command": "07", "decoder": "dtc", "dtc_kind": "pending" }
+      { "id": "active_dtc", "name": "已确认 DTC", "command": "03", "decoder": "dtc", "dtc_kind": "confirmed" },
+      { "id": "pending_dtc", "name": "待定 DTC", "command": "07", "decoder": "dtc", "dtc_kind": "pending" }
     ]
   },
 
@@ -232,14 +232,14 @@
     "displacement_l": 0.999,
     "volumetric_efficiency": 0.984,
     "decel_fuel_cut_condition": "rpm > 1500 && map < 30",
-    "gasoline": { "name": "Gasolina C (E32)", "afr": 12.73, "density_g_per_l": 756 },
-    "ethanol":  { "name": "Etanol hidratado (EHC)", "afr": 8.4, "density_g_per_l": 809 },
+    "gasoline": { "name": "汽油 C（E32）", "afr": 12.73, "density_g_per_l": 756 },
+    "ethanol":  { "name": "含水乙醇（EHC）", "afr": 8.4, "density_g_per_l": 809 },
     "default_ethanol_pct": 0,
     "gasoline_ethanol_pct": 32,
-    "gasoline_a": { "name": "Gasolina A", "afr": 14.6, "density_g_per_l": 740, "lhv_mj_per_kg": 43.54 },
-    "anhydrous_ethanol": { "name": "Etanol anidro", "afr": 9.0, "density_g_per_l": 789, "lhv_mj_per_kg": 28.26 },
+    "gasoline_a": { "name": "汽油 A", "afr": 14.6, "density_g_per_l": 740, "lhv_mj_per_kg": 43.54 },
+    "anhydrous_ethanol": { "name": "无水乙醇", "afr": 9.0, "density_g_per_l": 789, "lhv_mj_per_kg": 28.26 },
     "reference_consumption": {
-      "source": "PBE/Inmetro 2012 e 2013, Novo Uno Vivace Evo 1.0 8V flex, câmbio manual (ensaio com a gasolina de referência E22)",
+      "source": "PBE/Inmetro 2012 和 2013，Novo Uno Vivace Evo 1.0 8V flex，手动变速箱（使用参考汽油 E22 测试）",
       "gasoline_city": 12.3,
       "gasoline_highway": 14.5,
       "ethanol_city": 8.3,
@@ -250,20 +250,20 @@
 
   "_comment_maintenance": "Plano de manutenção programada do manual do proprietário (Uno Vivace 1.0 Fire Flex, impresso 60355478 V/2013, cap. D). Óleo a cada 7.500 km em uso severo (trajetos curtos < 8 km, muita marcha lenta, estrada de terra).",
   "maintenance_plan": [
-    { "name": "Troca de óleo e filtro de óleo", "interval_km": 15000, "interval_months": 12, "wear": "engine_oil", "oil_viscosity": "5W-30", "oil_api_min": "SL", "notes": "Selènia K Pure Energy 5W30 (API SL), 2,7 L com filtro. Uso severo: 7.500 km." },
-    { "name": "Filtro de ar do motor", "interval_km": 15000, "notes": "Conferir a cada 500 km; trocar antes se estiver muito sujo." },
-    { "name": "Filtro de combustível", "interval_km": 15000 },
-    { "name": "Filtro antipólen (cabine)", "interval_km": 15000, "notes": "Verificar e trocar se preciso; mais cedo em estrada de terra." },
-    { "name": "Velas de ignição", "interval_km": 30000, "notes": "NGK BKR6E ou Bosch FR6DE; conferir os cabos." },
-    { "name": "Folga de válvulas", "interval_km": 30000 },
-    { "name": "Correia dentada", "interval_km": 60000, "interval_months": 36, "notes": "Trocar também as correias auxiliares." },
-    { "name": "Fluido de freio", "interval_km": 45000, "interval_months": 24, "notes": "DOT 4 (Tutela TOP 4/S)." },
-    { "name": "Líquido de arrefecimento", "interval_months": 24, "notes": "50% Coolant UP (vermelho) + 50% água pura; nunca o verde." },
-    { "name": "Óleo do câmbio", "interval_km": 120000, "notes": "Tutela Car Epyx 80W90, 2,0 L; conferir o nível aos 45, 90 e 135 mil km." },
-    { "name": "Lonas e tambores do freio traseiro", "interval_km": 60000 },
-    { "name": "Rodízio dos pneus", "interval_km": 10000, "notes": "Sem cruzar lados; depois, balanceamento e alinhamento. 28 psi (32 com carga)." },
-    { "name": "Palhetas do limpador", "interval_months": 12 },
-    { "name": "Gasolina do tanquinho de partida a frio", "interval_months": 3, "notes": "Trocar se não for consumida (gasolina aditivada ou de alta octanagem)." }
+    { "name": "更换机油和机油滤清器", "interval_km": 15000, "interval_months": 12, "wear": "engine_oil", "oil_viscosity": "5W-30", "oil_api_min": "SL", "notes": "Selènia K Pure Energy 5W30（API SL），含滤清器 2.7 L。严苛工况：7,500 km。" },
+    { "name": "发动机空气滤清器", "interval_km": 15000, "notes": "每 500 km 检查一次；过脏时提前更换。" },
+    { "name": "燃油滤清器", "interval_km": 15000 },
+    { "name": "花粉滤清器（座舱）", "interval_km": 15000, "notes": "按需检查并更换；多尘土路段应提前更换。" },
+    { "name": "火花塞", "interval_km": 30000, "notes": "NGK BKR6E 或 Bosch FR6DE；检查点火线。" },
+    { "name": "气门间隙", "interval_km": 30000 },
+    { "name": "正时齿形皮带", "interval_km": 60000, "interval_months": 36, "notes": "同时更换辅助皮带。" },
+    { "name": "制动液", "interval_km": 45000, "interval_months": 24, "notes": "DOT 4（Tutela TOP 4/S）。" },
+    { "name": "冷却液", "interval_months": 24, "notes": "50% Coolant UP（红色）+ 50% 纯水；切勿使用绿色冷却液。" },
+    { "name": "变速箱油", "interval_km": 120000, "notes": "Tutela Car Epyx 80W90，2.0 L；在 45,000、90,000 与 135,000 km 时检查油位。" },
+    { "name": "后制动蹄片与制动鼓", "interval_km": 60000 },
+    { "name": "轮胎换位", "interval_km": 10000, "notes": "不要左右交叉换位；之后做动平衡和四轮定位。28 psi（满载时 32 psi）。" },
+    { "name": "雨刮片", "interval_months": 12 },
+    { "name": "冷启动辅助小油箱的汽油", "interval_months": 3, "notes": "若未消耗则更换（使用含添加剂汽油或高标号汽油）。" }
   ],
 
   "_comment_shift": "Velocidades de troca econômica do manual do proprietário. gear_kmh_per_1000rpm medido numa viagem de teste (picos de km/h por 1000 rpm em ~6.000 pares RPM/velocidade).",
@@ -293,23 +293,23 @@
   "can_listen": {
     "bitrate_kbps": 50,
     "signals": [
-      { "id": "can_speed", "name": "Velocidade (painel)", "frame": "2A0", "start": 0, "length": 2, "formula": "((A*256)+B)/16", "unit": "km/h", "decimals": 0, "min": 0, "max": 250, "status": "confirmado" },
-      { "id": "fuel_level_pct", "name": "Nível do tanque", "frame": "380", "start": 5, "length": 1, "formula": "A", "unit": "%", "decimals": 0, "min": 1, "max": 100, "status": "confirmado" },
-      { "id": "odometer_km", "name": "Hodômetro", "frame": "603", "start": 1, "length": 3, "formula": "(A*65536)+(B*256)+C", "unit": "km", "decimals": 0, "min": 0, "max": 2000000, "status": "confirmado" },
-      { "id": "trip_km", "name": "Parcial do painel", "frame": "643", "start": 5, "length": 3, "formula": "((A*65536)+(B*256)+C)/160", "unit": "km", "decimals": 1, "min": 0, "max": 100000, "status": "confirmado" },
-      { "id": "can_rpm", "name": "Rotação (painel)", "frame": "281", "start": 6, "length": 1, "formula": "A*32 + 16*(A > 0)", "unit": "RPM", "decimals": 0, "min": 0, "max": 8000, "status": "confirmado" },
-      { "id": "can_coolant_temp", "name": "Temperatura do motor (painel)", "frame": "281", "start": 3, "length": 1, "formula": "A-40", "unit": "°C", "decimals": 0, "min": -40, "max": 150, "status": "confirmado" },
-      { "id": "can_voltage", "name": "Tensão da bateria (painel)", "frame": "3E0", "start": 1, "length": 1, "formula": "A*0.16", "unit": "V", "decimals": 1, "min": 0, "max": 20, "status": "confirmado" },
-      { "id": "can_fuel_lph", "name": "Consumo da injeção (painel)", "frame": "281", "start": 4, "length": 1, "formula": "A*0.66", "unit": "L/h", "decimals": 1, "min": 0, "max": 40, "status": "confirmado" },
-      {"id": "can_ac", "name": "Ar-condicionado ligado (painel)", "frame": "281", "start": 2, "length": 1, "formula": "(A >> 6) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_lights", "name": "Luzes acesas (painel)", "frame": "380", "start": 0, "length": 1, "formula": "(A >> 3) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_defog", "name": "Desembaçador ligado (painel)", "frame": "180", "start": 2, "length": 1, "formula": "(A >> 4) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_fuel_reserve", "name": "Aviso de reserva (painel)", "frame": "380", "start": 4, "length": 1, "formula": "(A >> 1) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_warn_a", "name": "Luz da carga A (painel)", "frame": "380", "start": 2, "length": 1, "formula": "(A >> 3) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_warn_b", "name": "Luz da carga B (painel)", "frame": "3C0", "start": 0, "length": 1, "formula": "(A >> 6) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_oil_light", "name": "Luz do óleo (painel)", "frame": "281", "start": 1, "length": 1, "formula": "(A >> 7) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_oil_sensor_off", "name": "Luz do óleo piscando, sensor desligado (painel)", "frame": "281", "start": 1, "length": 1, "formula": "(A >> 6) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
-      {"id": "can_engine_light", "name": "Luz da injeção (painel)", "frame": "281", "start": 2, "length": 1, "formula": "(A >> 4) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"}
+      { "id": "can_speed", "name": "车速（仪表）", "frame": "2A0", "start": 0, "length": 2, "formula": "((A*256)+B)/16", "unit": "km/h", "decimals": 0, "min": 0, "max": 250, "status": "confirmado" },
+      { "id": "fuel_level_pct", "name": "油箱液位", "frame": "380", "start": 5, "length": 1, "formula": "A", "unit": "%", "decimals": 0, "min": 1, "max": 100, "status": "confirmado" },
+      { "id": "odometer_km", "name": "里程表", "frame": "603", "start": 1, "length": 3, "formula": "(A*65536)+(B*256)+C", "unit": "km", "decimals": 0, "min": 0, "max": 2000000, "status": "confirmado" },
+      { "id": "trip_km", "name": "仪表小计里程", "frame": "643", "start": 5, "length": 3, "formula": "((A*65536)+(B*256)+C)/160", "unit": "km", "decimals": 1, "min": 0, "max": 100000, "status": "confirmado" },
+      { "id": "can_rpm", "name": "转速（仪表）", "frame": "281", "start": 6, "length": 1, "formula": "A*32 + 16*(A > 0)", "unit": "RPM", "decimals": 0, "min": 0, "max": 8000, "status": "confirmado" },
+      { "id": "can_coolant_temp", "name": "发动机温度（仪表）", "frame": "281", "start": 3, "length": 1, "formula": "A-40", "unit": "°C", "decimals": 0, "min": -40, "max": 150, "status": "confirmado" },
+      { "id": "can_voltage", "name": "蓄电池电压（仪表）", "frame": "3E0", "start": 1, "length": 1, "formula": "A*0.16", "unit": "V", "decimals": 1, "min": 0, "max": 20, "status": "confirmado" },
+      { "id": "can_fuel_lph", "name": "喷油消耗（仪表）", "frame": "281", "start": 4, "length": 1, "formula": "A*0.66", "unit": "L/h", "decimals": 1, "min": 0, "max": 40, "status": "confirmado" },
+      {"id": "can_ac", "name": "空调开启（仪表）", "frame": "281", "start": 2, "length": 1, "formula": "(A >> 6) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_lights", "name": "车灯点亮（仪表）", "frame": "380", "start": 0, "length": 1, "formula": "(A >> 3) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_defog", "name": "除雾器开启（仪表）", "frame": "180", "start": 2, "length": 1, "formula": "(A >> 4) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_fuel_reserve", "name": "备用油量报警（仪表）", "frame": "380", "start": 4, "length": 1, "formula": "(A >> 1) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_warn_a", "name": "充电指示灯 A（仪表）", "frame": "380", "start": 2, "length": 1, "formula": "(A >> 3) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_warn_b", "name": "充电指示灯 B（仪表）", "frame": "3C0", "start": 0, "length": 1, "formula": "(A >> 6) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_oil_light", "name": "机油指示灯（仪表）", "frame": "281", "start": 1, "length": 1, "formula": "(A >> 7) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_oil_sensor_off", "name": "机油灯闪烁，机油传感器断开（仪表）", "frame": "281", "start": 1, "length": 1, "formula": "(A >> 6) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"},
+      {"id": "can_engine_light", "name": "发动机故障灯（仪表）", "frame": "281", "start": 2, "length": 1, "formula": "(A >> 4) & 1", "unit": "", "decimals": 0, "min": 0, "max": 1, "status": "confirmado"}
     ]
   },
 
@@ -319,33 +319,33 @@
 
   "_comment_dtc": "Descrições da tabela de códigos de defeito do manual Mecânica 2000 (pág. 163). No manual, P0420 e P0443 aparecem deslocados em relação à SAE J2012; aqui seguem o padrão SAE, e P0500 (VSS) foi incluído.",
   "dtc_descriptions": {
-    "P0105": "Sensor de pressão do coletor (MAP) – conjunto medidor de densidade (CMD)",
-    "P0110": "Circuito do sensor de temperatura do ar do coletor (CMD)",
-    "P0115": "Sensor de temperatura do líquido de arrefecimento (ECT)",
-    "P0120": "Potenciômetro 1 da borboleta motorizada (ETC)",
-    "P0130": "Sonda lambda pré-catalisador (HEGO 1)",
-    "P0135": "Aquecedor da sonda lambda pré-catalisador (HEGO 1)",
-    "P0141": "Aquecedor da sonda lambda pós-catalisador (HEGO 2)",
-    "P0201": "Eletroinjetor do cilindro 1",
-    "P0202": "Eletroinjetor do cilindro 2",
-    "P0203": "Eletroinjetor do cilindro 3",
-    "P0204": "Eletroinjetor do cilindro 4",
-    "P0300": "Falha de ignição (aleatória/múltiplos cilindros)",
-    "P0301": "Falha de ignição no cilindro 1",
-    "P0302": "Falha de ignição no cilindro 2",
-    "P0303": "Falha de ignição no cilindro 3",
-    "P0304": "Falha de ignição no cilindro 4",
-    "P0325": "Sensor de detonação (KS)",
-    "P0335": "Sensor de rotação (CKP)",
-    "P0340": "Sensor de posição do comando de válvulas (CMP)",
-    "P0351": "Bobina de ignição (DIS) – cilindros 1 e 4",
-    "P0352": "Bobina de ignição (DIS) – cilindros 2 e 3",
-    "P0353": "Bobina de ignição (DIS)",
-    "P0354": "Bobina de ignição (DIS)",
-    "P0420": "Eficiência do catalisador abaixo do limite",
-    "P0443": "Eletroválvula de purga do cânister (CANP)",
-    "P0500": "Sensor de velocidade do veículo (VSS)",
-    "P1122": "Potenciômetro 2 da borboleta motorizada (ETC)"
+    "P0105": "进气歧管压力传感器（MAP）– 密度测量组件（CMD）",
+    "P0110": "进气歧管空气温度传感器电路（CMD）",
+    "P0115": "冷却液温度传感器（ECT）",
+    "P0120": "电子节气门电位计 1（ETC）",
+    "P0130": "催化器前氧传感器（HEGO 1）",
+    "P0135": "催化器前氧传感器加热器（HEGO 1）",
+    "P0141": "催化器后氧传感器加热器（HEGO 2）",
+    "P0201": "1 缸电子喷油器",
+    "P0202": "2 缸电子喷油器",
+    "P0203": "3 缸电子喷油器",
+    "P0204": "4 缸电子喷油器",
+    "P0300": "失火（随机/多缸）",
+    "P0301": "第 1 缸失火",
+    "P0302": "第 2 缸失火",
+    "P0303": "第 3 缸失火",
+    "P0304": "第 4 缸失火",
+    "P0325": "爆震传感器（KS）",
+    "P0335": "曲轴位置传感器（CKP）",
+    "P0340": "凸轮轴位置传感器（CMP）",
+    "P0351": "点火线圈（DIS）– 1 缸和 4 缸",
+    "P0352": "点火线圈（DIS）– 2 缸和 3 缸",
+    "P0353": "点火线圈（DIS）",
+    "P0354": "点火线圈（DIS）",
+    "P0420": "催化器效率低于阈值",
+    "P0443": "碳罐净化电磁阀（CANP）",
+    "P0500": "车速传感器（VSS）",
+    "P1122": "电子节气门电位计 2（ETC）"
   },
 
   "alerts": [
@@ -353,28 +353,28 @@
       "id": "coolant_critical",
       "level": "critical",
       "condition": "coolant_temp > 105",
-      "message": "Superaquecimento: {coolant_temp} °C. Pare em local seguro e desligue o motor.",
+      "message": "发动机过热：{coolant_temp} °C。请安全停车并关闭发动机。",
       "sustain_ms": 3000
     },
     {
       "id": "coolant_fan2",
       "level": "warning",
       "condition": "coolant_temp >= 103 && coolant_temp <= 105",
-      "message": "Temperatura alta ({coolant_temp} °C): eletroventilador em 2ª velocidade.",
+      "message": "温度过高（{coolant_temp} °C）：冷却风扇 2 挡运行。",
       "sustain_ms": 5000
     },
     {
       "id": "coolant_fan1",
       "level": "info",
       "condition": "coolant_temp >= 97 && coolant_temp < 103",
-      "message": "Eletroventilador em 1ª velocidade ({coolant_temp} °C).",
+      "message": "冷却风扇 1 挡运行（{coolant_temp} °C）。",
       "notify": false
     },
     {
       "id": "cold_engine_high_rpm",
       "level": "warning",
       "condition": "coolant_temp < 60 && rpm > 3500",
-      "message": "Motor frio ({coolant_temp} °C): evite rotações altas.",
+      "message": "发动机温度低（{coolant_temp} °C）：避免高转速。",
       "sustain_ms": 2000,
       "notify": false
     },
@@ -382,21 +382,21 @@
       "id": "rpm_redline",
       "level": "critical",
       "condition": "rpm >= 6250",
-      "message": "Faixa vermelha: {rpm} RPM",
+      "message": "红色转速区：{rpm} RPM",
       "notify": false
     },
     {
       "id": "charging_low",
       "level": "warning",
       "condition": "battery_volts < 12.5 && rpm > 700",
-      "message": "Tensão baixa com motor ligado ({battery_volts} V): verifique alternador/correia.",
+      "message": "发动机运转时电压过低（{battery_volts} V）：检查发电机/皮带。",
       "sustain_ms": 10000
     },
     {
       "id": "overvoltage",
       "level": "critical",
       "condition": "battery_volts > 15.0",
-      "message": "Sobretensão no sistema elétrico: {battery_volts} V (regulador do alternador).",
+      "message": "电气系统过压：{battery_volts} V（发电机调节器）。",
       "sustain_ms": 5000
     },
     {
@@ -404,28 +404,28 @@
       "_comment": "Com a lanterna ou o farol acesos a tensão cai sem a bateria estar fraca (18/11/2026: 11,7 V com a lanterna e o farol, 12,1 V ao desligar). can_lights vem da escuta CAN; sem ela o sinal é desconhecido e o alerta vale como antes.",
       "level": "warning",
       "condition": "battery_volts < 11.8 && rpm < 100 && can_lights != 1",
-      "message": "Bateria fraca com motor desligado: {battery_volts} V.",
+      "message": "发动机熄火时蓄电池电量不足：{battery_volts} V。",
       "sustain_ms": 5000
     },
     {
       "id": "mil_on",
       "level": "critical",
       "condition": "mil_on == 1",
-      "message": "Luz de injeção (MIL) acesa: {dtc_count} falha(s) armazenada(s).",
+      "message": "发动机故障灯（MIL）点亮：已存储 {dtc_count} 个故障。",
       "sustain_ms": 0
     },
     {
       "id": "pending_dtc",
       "level": "warning",
       "condition": "dtc_pending_count > 0",
-      "message": "Falha pendente detectada ({dtc_pending_count}).",
+      "message": "检测到待定故障（{dtc_pending_count}）。",
       "notify": false
     },
     {
       "id": "fuel_trim_high",
       "level": "warning",
       "condition": "coolant_temp >= 70 && abs(stft_b1) > 25",
-      "message": "Correção de mistura elevada ({stft_b1}%) com o motor quente. Pode acontecer nos minutos depois de abastecer (adaptação flex); persistindo, verifique entrada falsa de ar/injetores.",
+      "message": "发动机热态时混合气修正值偏高（{stft_b1}%）。加油后几分钟内可能出现（Flex 自适应）；若持续存在，请检查是否有漏气或喷油器故障。",
       "sustain_ms": 120000,
       "notify": false
     },
@@ -433,7 +433,7 @@
       "id": "idle_unstable",
       "level": "warning",
       "condition": "coolant_temp >= 80 && speed < 1 && throttle < 2 && rpm > 300 && (rpm < 700 || rpm > 1000)",
-      "message": "Marcha lenta fora do normal: {rpm} RPM (especificado 815 ± 50). Verifique corpo de borboleta, entrada falsa de ar e velas.",
+      "message": "怠速异常：{rpm} RPM（规定值 815 ± 50）。请检查节气门体、漏气及火花塞。",
       "sustain_ms": 15000,
       "notify": false
     },
@@ -441,14 +441,14 @@
       "id": "fuel_reserve",
       "level": "warning",
       "condition": "fuel_remaining_l <= 7.5",
-      "message": "Reserva estimada: {fuel_remaining_l} L restantes.",
+      "message": "估算备用油量：剩余 {fuel_remaining_l} L。",
       "sustain_ms": 10000
     },
     {
       "id": "fuel_reserve_panel",
       "level": "warning",
       "condition": "can_fuel_reserve == 1",
-      "message": "Reserva no painel do carro (FUEL piscando).",
+      "message": "车辆仪表显示备用油量（FUEL 闪烁）。",
       "sustain_ms": 5000
     },
     {
@@ -456,7 +456,7 @@
       "_comment": "Luz do óleo pela escuta CAN (0x281 b1 bit 7, confirmada no teste do conector do sensor em 05/12/2026): acesa com a chave ligada, apaga logo depois de o motor pegar.",
       "level": "critical",
       "condition": "can_rpm > 500 && can_oil_light == 1 && can_oil_sensor_off == 0",
-      "message": "Luz do óleo acesa com o motor ligado: pressão do óleo baixa. Pare em local seguro, desligue o motor e confira o nível do óleo.",
+      "message": "发动机运转时机油指示灯点亮：机油压力过低。请安全停车、关闭发动机并检查机油液位。",
       "sustain_ms": 5000
     },
     {
@@ -464,7 +464,7 @@
       "_comment": "0x281 b1 bit 6: a injeção pisca a luz do óleo quando o circuito do sensor de pressão fica aberto (teste de 05/12/2026), sem gravar código de falha.",
       "level": "warning",
       "condition": "can_oil_sensor_off == 1",
-      "message": "Luz do óleo piscando: o sensor de pressão do óleo está desligado ou com mau contato. Confira o conector dele, perto do filtro de óleo.",
+      "message": "机油灯闪烁：机油压力传感器已断开或接触不良。请检查机油滤清器附近的传感器接头。",
       "sustain_ms": 3000
     },
     {
@@ -472,7 +472,7 @@
       "_comment": "Luzes da carga pela escuta CAN (0x380 b2 bit 3 e 0x3C0 b0 bit 6): não mudam com o sensor do óleo solto (05/12/2026); acesas com a chave ligada, apagam depois de o motor pegar.",
       "level": "critical",
       "condition": "can_rpm > 500 && (can_warn_a == 1 || can_warn_b == 1)",
-      "message": "Luz da carga acesa com o motor ligado: o alternador não está carregando a bateria. Confira a correia do alternador e procure uma oficina.",
+      "message": "发动机运转时充电指示灯点亮：发电机未给蓄电池充电。请检查发电机皮带并前往维修厂检修。",
       "sustain_ms": 5000
     }
   ]

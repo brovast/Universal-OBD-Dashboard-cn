@@ -270,13 +270,13 @@ export default function accountRoutes(app, {
         );
         await client.query(
           'INSERT INTO mail_outbox (recipient, subject, body) VALUES ($1, $2, $3)',
-          [newEmail, 'Confirme seu e-mail', [
-            `Foi pedida a inclusão deste e-mail na conta "${user.username}" da Telemetria OBD.`,
+          [newEmail, '确认您的邮箱', [
+            `已请求将此邮箱添加到 Telemetria OBD 的账户“${user.username}”中。`,
             '',
-            `Para confirmar, abra este link em até ${EMAIL_LINK_HOURS} hora:`,
+            `如需确认，请在 ${EMAIL_LINK_HOURS} 小时内打开此链接：`,
             `${config.appUrl}/meus-dados/email/confirmar?token=${token}`,
             '',
-            'Se não foi você, ignore esta mensagem. Nada será alterado.',
+            '如果这不是您本人操作，请忽略此邮件。不会进行任何更改。',
           ].join('\n')],
         );
         await client.query('COMMIT');
@@ -319,7 +319,7 @@ export default function accountRoutes(app, {
       if (old.rows[0].email) {
         await client.query(
           'INSERT INTO mail_outbox (recipient, subject, body) VALUES ($1, $2, $3)',
-          [old.rows[0].email, 'Seu e-mail foi alterado', `O e-mail da conta "${old.rows[0].username}" na Telemetria OBD foi alterado.\n\nSe não foi você, troque sua senha e fale com o administrador.`],
+          [old.rows[0].email, '您的邮箱已更改', `Telemetria OBD 的账户“${old.rows[0].username}”的邮箱已被更改。\n\n如果这不是您本人操作，请修改密码并联系管理员。`],
         );
       }
       await audit(client, { actor: old.rows[0].username, action: 'email_confirmado', target: old.rows[0].username, ip: request.clientIp });

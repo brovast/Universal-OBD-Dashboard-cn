@@ -30,37 +30,44 @@ object AlertSpeech {
     fun text(level: AlertLevel, message: String): String {
         val clean = spoken(message)
         val body = if (level == AlertLevel.CRITICAL) clean else firstSentence(clean)
-        val prefix = if (level == AlertLevel.CRITICAL) "Alerta crítico." else "Atenção."
-        return "$prefix $body".trim().take(MAX_CHARS)
+        val prefix = if (level == AlertLevel.CRITICAL) "严重警报。" else "注意。"
+        return "$prefix$body".trim().take(MAX_CHARS)
     }
 
     internal fun spoken(message: String): String {
         var s = message.filterNot { it.isISOControl() }
-        s = s.replace(Regex("(\\p{L})\\(s\\)"), "$1s")                       // falha(s) → falhas
-        s = s.replace(Regex("\\(MIL\\)"), "")
+        s = s.replace(Regex("\\s*\\(s\\)"), "")
+        s = s.replace(Regex("\\s*[（(]\\s*MIL\\s*[）)]"), "")
         // Código de falha soletrado: P0301 → "P 0 3 0 1"
         s = s.replace(Regex("\\b([PBCU])([0-9A-F]{4})\\b")) { m -> m.groupValues[1] + " " + m.groupValues[2].toList().joinToString(" ") }
-        s = s.replace(Regex("(\\d)\\.(\\d)"), "$1,$2")                       // 12.1 → 12,1
-        s = s.replace(Regex("\\s*°\\s*C\\b"), " graus")
-        s = s.replace(Regex("(\\d)\\s*km/h\\b"), "$1 quilômetros por hora")
-        s = s.replace(Regex("(\\d)\\s*km/l\\b"), "$1 quilômetros por litro")
-        s = s.replace(Regex("(\\d)\\s*L/h\\b"), "$1 litros por hora")
-        s = s.replace(Regex("(\\d)\\s*L\\b"), "$1 litros")
-        s = s.replace(Regex("(\\d)\\s*V\\b"), "$1 volts")
-        s = s.replace(Regex("(\\d)\\s*%"), "$1 por cento")
-        s = s.replace(Regex("\\bRPM\\b", RegexOption.IGNORE_CASE), "rotações por minuto")
-        s = s.replace("±", " mais ou menos ")
-        s = s.replace(Regex("(\\p{L})/(\\p{L})"), "$1 ou $2")                 // alternador/correia
-        s = s.replace(Regex("\\s*\\(([^()]*)\\)"), ", $1,")                   // parênteses viram pausas
+        s = s.replace(Regex("(\\d),(\\d)"), "$1点$2")
+        s = s.replace(Regex("\\s*°\\s*C\\b", RegexOption.IGNORE_CASE), "摄氏度")
+        s = s.replace("℃", "摄氏度")
+        s = s.replace("°", "度")
+        s = s.replace(Regex("([0-9]+(?:\\.[0-9]+)?)\\s*km/h\\b", RegexOption.IGNORE_CASE), "$1 公里每小时")
+        s = s.replace(Regex("([0-9]+(?:\\.[0-9]+)?)\\s*km/l\\b", RegexOption.IGNORE_CASE), "$1 公里每升")
+        s = s.replace(Regex("([0-9]+(?:\\.[0-9]+)?)\\s*L/h\\b", RegexOption.IGNORE_CASE), "$1 升每小时")
+        s = s.replace(Regex("([0-9]+(?:\\.[0-9]+)?)\\s*L\\b", RegexOption.IGNORE_CASE), "$1 升")
+        s = s.replace(Regex("([0-9]+(?:\\.[0-9]+)?)\\s*V\\b", RegexOption.IGNORE_CASE), "$1 伏")
+        s = s.replace(Regex("([0-9]+(?:\\.[0-9]+)?)\\s*%"), "百分之$1")
+        s = s.replace(Regex("([0-9]+(?:\\.[0-9]+)?)\\s*RPM\\b", RegexOption.IGNORE_CASE), "每分钟$1转")
+        s = s.replace(Regex("\\bRPM\\b", RegexOption.IGNORE_CASE), "每分钟转数")
+        s = s.replace("km/h", "公里每小时")
+        s = s.replace("km/l", "公里每升")
+        s = s.replace("L/h", "升每小时")
+        s = s.replace("±", "正负")
+        s = s.replace(Regex("(\\p{L})/(\\p{L})"), "$1或$2")
+        s = s.replace(Regex("\\s*[（(]([^()（）]*)[）)]"), "，$1，")
         // Ícones e emojis (⚠, ▲…) não são lidos: saem depois de o "°" virar "graus"
         s = s.filter { Character.getType(it) != Character.OTHER_SYMBOL.toInt() && !it.isSurrogate() }
-        s = s.replace(Regex(",\\s*([,.:;])"), "$1")
+        s = s.replace(Regex("[，,]\\s*([，,。.：:；;！？!?])"), "$1")
+        s = s.replace(Regex("\\s+([，。：；！？])"), "$1")
         s = s.replace(Regex("\\s+"), " ").trim()
         return s
     }
 
     private fun firstSentence(s: String): String {
-        val end = Regex("[.!?](\\s|$)").find(s) ?: return s
+        val end = Regex("[。！？]|[.!?](?=\\s|$|[^\\x00-\\x7F])").find(s) ?: return s
         return s.substring(0, end.range.first + 1)
     }
 

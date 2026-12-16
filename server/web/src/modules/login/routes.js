@@ -13,7 +13,7 @@ export default function loginRoutes(app, { config, api, cookieName, cookieOption
   const loginView = async (request, reply, status = 200, error = null) => {
     const { open } = await api(request, 'GET', '/internal/signup');
     return reply.code(status).view('modules/login/views/login.hbs', {
-      title: 'Entrar',
+      title: '登录',
       error,
       flash: NOTICES[request.query?.ok],
       signupOpen: open,
@@ -85,7 +85,7 @@ export default function loginRoutes(app, { config, api, cookieName, cookieOption
     }
   });
 
-  const mfaView = (reply, status = 200, error = null) => reply.code(status).view('modules/login/views/mfa.hbs', { title: 'Verificação', error });
+  const mfaView = (reply, status = 200, error = null) => reply.code(status).view('modules/login/views/mfa.hbs', { title: '两步验证', error });
 
   app.get('/login/verificacao', async (request, reply) => {
     if (!request.cookies[MFA_COOKIE]) return reply.redirect('/login');
@@ -116,7 +116,7 @@ export default function loginRoutes(app, { config, api, cookieName, cookieOption
   // ---------- Esqueci a senha ----------
 
   const forgotView = (reply, extra = {}) => reply.view('modules/login/views/forgot.hbs', {
-    title: 'Esqueci minha senha',
+    title: '忘记密码',
     formToken: issueFormToken(config.formSecret, 'forgot'),
     ...extra,
   });
@@ -138,7 +138,7 @@ export default function loginRoutes(app, { config, api, cookieName, cookieOption
   });
 
   const resetView = (reply, token, status = 200, error = null) => reply.code(status).view('modules/login/views/reset.hbs', {
-    title: 'Criar nova senha', token, error,
+    title: '设置新密码', token, error,
   });
 
   // O token vem na URL: esta rota fica fora dos logs comuns.
@@ -163,7 +163,7 @@ export default function loginRoutes(app, { config, api, cookieName, cookieOption
   });
 
   const registerView = (reply, status = 200, error = null) => reply.code(status).view('modules/login/views/register.hbs', {
-    title: 'Criar conta',
+    title: '注册',
     error,
     formToken: issueFormToken(config.formSecret, 'register'),
   });

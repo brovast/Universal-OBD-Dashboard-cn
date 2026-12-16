@@ -19,11 +19,11 @@ class EscutaSenhaTest {
     }
 
     @Test fun mensagensDaTroca() {
-        assertEquals("Digite a senha.", EscutaSenha.problemaTroca("", ""))
-        assertEquals("A senha precisa ter pelo menos 4 caracteres.", EscutaSenha.problemaTroca("abc", "abc"))
-        assertEquals("A senha pode ter no máximo 16 caracteres.", EscutaSenha.problema("a".repeat(17)))
+        assertEquals("请输入密码。", EscutaSenha.problemaTroca("", ""))
+        assertEquals("密码至少需要 4 个字符。", EscutaSenha.problemaTroca("abc", "abc"))
+        assertEquals("密码最多 16 个字符。", EscutaSenha.problema("a".repeat(17)))
         assertNotNull(EscutaSenha.problema("ab cd"))
-        assertEquals("As duas senhas não são iguais.", EscutaSenha.problemaTroca("abcd1", "abcd2"))
+        assertEquals("两次输入的密码不一致。", EscutaSenha.problemaTroca("abcd1", "abcd2"))
         assertNull(EscutaSenha.problemaTroca("Abcd12", "Abcd12"))
     }
 
@@ -48,8 +48,8 @@ class EscutaSenhaTest {
         assertNull(EscutaSenha.interpreta("# senha qualquer"))
         assertNull(EscutaSenha.interpreta("# saude v=2.7 senha=padrao"))
         assertNull(EscutaSenha.interpreta("t2C18..."))
-        assertTrue(EscutaSenha.mensagemErro("formato").contains("4 a 16"))
-        assertTrue(EscutaSenha.mensagemErro("gravacao").contains("anterior continua"))
+        assertTrue(EscutaSenha.mensagemErro("formato").contains("4 至 16"))
+        assertTrue(EscutaSenha.mensagemErro("gravacao").contains("原密码仍然有效"))
     }
 
     @Test fun mandaASenhaSoDepoisDoPedidoEUmaVez() {
@@ -96,8 +96,8 @@ class EscutaSenhaTest {
     }
 
     @Test fun textosDeEstadoSemASenha() {
-        assertEquals("Senha do Bluetooth da escuta recusada", EscutaSenha.statusTexto(EscutaSenha.Resposta.Errada))
-        assertEquals("Escuta CAN: muitas senhas erradas; o ESP32 recusa novas tentativas por 60 s", EscutaSenha.statusTexto(EscutaSenha.Resposta.Espera(60)))
+        assertEquals("监听设备的蓝牙密码被拒绝", EscutaSenha.statusTexto(EscutaSenha.Resposta.Errada))
+        assertEquals("CAN 监听：密码错误次数过多；ESP32 拒绝新的尝试，请等待 60 秒", EscutaSenha.statusTexto(EscutaSenha.Resposta.Espera(60)))
         assertNull(EscutaSenha.statusTexto(EscutaSenha.Resposta.Trocada))
     }
 }

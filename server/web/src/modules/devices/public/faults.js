@@ -4,7 +4,7 @@
   if (typeof window.dtcDescribe !== 'function') return;
   document.querySelectorAll('[data-dtc-describe]').forEach(function (cell) {
     var d = window.dtcDescribe(cell.dataset.dtcDescribe, {});
-    cell.textContent = d.text || 'Sem descrição conhecida';
+    cell.textContent = d.text || '暂无已知说明';
     if (d.source === 'grupo') cell.classList.add('text-body-secondary');
   });
 }());

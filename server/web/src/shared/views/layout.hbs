@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-bs-theme="light">
+<html lang="zh-CN" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,21 +33,21 @@
   {{> sidebar}}
   <div class="app-main">
     <header class="app-topbar">
-      <button class="btn topbar-btn" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Abrir menu">
+      <button class="btn topbar-btn" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="打开菜单">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
       <span class="topbar-title text-truncate">{{title}}</span>
-      <a class="topbar-live" data-live-link hidden href="/painel"><span class="live-dot" aria-hidden="true"></span><span data-live-text>Ao vivo</span></a>
-      <button class="btn topbar-btn" type="button" data-theme-toggle aria-label="Tema">
+      <a class="topbar-live" data-live-link hidden href="/painel"><span class="live-dot" aria-hidden="true"></span><span data-live-text>实时</span></a>
+      <button class="btn topbar-btn" type="button" data-theme-toggle aria-label="主题">
         <i class="fa-solid fa-fw fa-circle-half-stroke" data-theme-icon aria-hidden="true"></i>
       </button>
     </header>
     {{#if user.impersonatedBy}}
     <div class="impersonation-bar d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2" role="status">
-      <span class="small"><i class="fa-solid fa-user-secret me-2" aria-hidden="true"></i><strong>Modo suporte:</strong> vendo como {{user.username}}. Dados pessoais e de segurança ficam bloqueados.</span>
+      <span class="small"><i class="fa-solid fa-user-secret me-2" aria-hidden="true"></i><strong>支持模式：</strong>正在以 {{user.username}} 的身份查看。个人及安全数据已锁定。</span>
       <form method="post" action="/meus-dados/personificacao/sair" class="m-0">
         <input type="hidden" name="_csrf" value="{{csrf}}">
-        <button class="btn btn-warning btn-sm" type="submit">Voltar à minha conta</button>
+        <button class="btn btn-warning btn-sm" type="submit">返回我的账户</button>
       </form>
     </div>
     {{/if}}
@@ -59,16 +59,16 @@
   {{else if publicPage}}
   <header class="auth-header gap-2">
     <a class="sidebar-link-plain" href="/projeto"><img class="brand-logo" src="/assets/logos/eletroinfo.svg" alt=""><span class="d-none d-sm-inline">Telemetria OBD</span></a>
-    <nav class="public-nav ms-auto d-flex align-items-center gap-1 gap-sm-2" aria-label="Projeto">
-      <a class="btn btn-sm {{#if (eq activeTab "projeto")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto" title="O projeto" {{#if (eq activeTab "projeto")}}aria-current="page"{{/if}}><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Projeto</span></a>
-      <a class="btn btn-sm {{#if (eq activeTab "sobre")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/sobre" title="Sobre" {{#if (eq activeTab "sobre")}}aria-current="page"{{/if}}><i class="fa-solid fa-heart" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Sobre</span></a>
-      <a class="btn btn-sm {{#if (eq activeTab "placa")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/placa" title="Placa 3D" {{#if (eq activeTab "placa")}}aria-current="page"{{/if}}><i class="fa-solid fa-cube" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Placa 3D</span></a>
-      <a class="btn btn-sm {{#if (eq activeTab "notas")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/notas" title="Notas do projeto" {{#if (eq activeTab "notas")}}aria-current="page"{{/if}}><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Notas</span></a>
-      <a class="btn btn-sm {{#if (eq activeTab "perfis")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/perfis" title="Perfis de carro" {{#if (eq activeTab "perfis")}}aria-current="page"{{/if}}><i class="fa-solid fa-car" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Perfis</span></a>
-      <a class="btn btn-sm {{#if (eq activeTab "veiculos")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/veiculos" title="Veículos" {{#if (eq activeTab "veiculos")}}aria-current="page"{{/if}}><i class="fa-solid fa-car-side" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">Veículos</span></a>
+    <nav class="public-nav ms-auto d-flex align-items-center gap-1 gap-sm-2" aria-label="项目">
+      <a class="btn btn-sm {{#if (eq activeTab "projeto")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto" title="项目" {{#if (eq activeTab "projeto")}}aria-current="page"{{/if}}><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">项目</span></a>
+      <a class="btn btn-sm {{#if (eq activeTab "sobre")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/sobre" title="关于" {{#if (eq activeTab "sobre")}}aria-current="page"{{/if}}><i class="fa-solid fa-heart" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">关于</span></a>
+      <a class="btn btn-sm {{#if (eq activeTab "placa")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/placa" title="3D 电路板" {{#if (eq activeTab "placa")}}aria-current="page"{{/if}}><i class="fa-solid fa-cube" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">3D 电路板</span></a>
+      <a class="btn btn-sm {{#if (eq activeTab "notas")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/notas" title="项目动态" {{#if (eq activeTab "notas")}}aria-current="page"{{/if}}><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">项目动态</span></a>
+      <a class="btn btn-sm {{#if (eq activeTab "perfis")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/perfis" title="车辆配置档案" {{#if (eq activeTab "perfis")}}aria-current="page"{{/if}}><i class="fa-solid fa-car" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">配置档案</span></a>
+      <a class="btn btn-sm {{#if (eq activeTab "veiculos")}}btn-secondary{{else}}btn-outline-secondary{{/if}}" href="/projeto/veiculos" title="车辆库" {{#if (eq activeTab "veiculos")}}aria-current="page"{{/if}}><i class="fa-solid fa-car-side" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">车辆库</span></a>
       <a class="btn btn-sm btn-outline-secondary" href="{{repoUrl}}" target="_blank" rel="noopener" title="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="d-none d-lg-inline ms-1">GitHub</span></a>
-      <a class="btn btn-sm btn-primary" href="/login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Entrar</span></a>
-      <button class="btn topbar-btn" type="button" data-theme-toggle aria-label="Tema">
+      <a class="btn btn-sm btn-primary" href="/login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">登录</span></a>
+      <button class="btn topbar-btn" type="button" data-theme-toggle aria-label="主题">
         <i class="fa-solid fa-fw fa-circle-half-stroke" data-theme-icon aria-hidden="true"></i>
       </button>
     </nav>
@@ -79,25 +79,25 @@
   {{else}}
   <header class="auth-header">
     <a class="sidebar-link-plain" href="/"><img class="brand-logo" src="/assets/logos/eletroinfo.svg" alt=""><span>Telemetria OBD</span></a>
-    <button class="btn topbar-btn ms-auto" type="button" data-theme-toggle aria-label="Tema">
+    <button class="btn topbar-btn ms-auto" type="button" data-theme-toggle aria-label="主题">
       <i class="fa-solid fa-fw fa-circle-half-stroke" data-theme-icon aria-hidden="true"></i>
     </button>
   </header>
   <main class="auth-main">
     <aside class="auth-hero" aria-hidden="true">
       <img class="auth-hero-logo" src="/assets/logos/eletroinfo.svg" alt="">
-      <h2>Telemetria do seu veículo, em tempo real</h2>
+      <h2>您的车辆实时遥测</h2>
       <ul>
-        <li><i class="fa-solid fa-gauge-high"></i>Painel ao vivo e percurso no mapa</li>
-        <li><i class="fa-solid fa-gas-pump"></i>Consumo real, abastecimentos e relatórios</li>
-        <li><i class="fa-solid fa-triangle-exclamation"></i>Falhas do motor e alertas</li>
-        <li><i class="fa-solid fa-shield-halved"></i>Dados no seu próprio servidor</li>
+        <li><i class="fa-solid fa-gauge-high"></i>实时仪表盘与地图轨迹</li>
+        <li><i class="fa-solid fa-gas-pump"></i>实际油耗、加油记录与报告</li>
+        <li><i class="fa-solid fa-triangle-exclamation"></i>发动机故障与警报</li>
+        <li><i class="fa-solid fa-shield-halved"></i>数据存储在您自己的服务器上</li>
       </ul>
     </aside>
     <div class="auth-card">
       <div class="auth-brand">
         <img class="auth-logo" src="/assets/logos/eletroinfo.svg" alt="">
-        <p class="small text-body-secondary mb-0">Telemetria do seu veículo, em tempo real</p>
+        <p class="small text-body-secondary mb-0">您的车辆实时遥测</p>
       </div>
       {{{body}}}
     </div>

@@ -34,7 +34,7 @@ class CaptureScriptTest {
         val gauge = s.groups.flatMap { it.steps }.first { it.id == "economy_gauge" }
         assertTrue("indicador de economia com o passageiro", gauge.passenger)
         assertEquals(listOf("red", "neutral", "green"), gauge.zones!!.map { it.color })
-        assertEquals(listOf("Alto", "Médio", "Baixo"), gauge.zones!!.first().options)
+        assertEquals(listOf("高", "中", "低"), gauge.zones!!.first().options)
         // O roteiro volta à tela pelo encode; precisa sair igual
         assertEquals(s, CaptureScript.parse(CaptureScript.encode(s)))
     }
@@ -68,11 +68,11 @@ class CaptureScriptTest {
 
     @Test fun invalidScriptsAreRefused() {
         fun refused(json: String) = runCatching { CaptureScript.parse(json) }.exceptionOrNull() is CaptureScript.ScriptException
-        assertTrue("dois formatos no mesmo passo", refused(generic.replaceFirst("\"phases\": [{ \"say\": \"Ignição ligada. Não toque em nada.\", \"s\": 60 }]", "\"phases\": [{ \"say\": \"x\", \"s\": 60 }], \"events\": [\"a\"], \"max_s\": 60")))
+        assertTrue("dois formatos no mesmo passo", refused(generic.replaceFirst("\"phases\": [{ \"say\": \"点火开关已打开。请不要触碰任何部件。\", \"s\": 60 }]", "\"phases\": [{ \"say\": \"x\", \"s\": 60 }], \"events\": [\"a\"], \"max_s\": 60")))
         assertTrue("id repetido", refused(generic.replaceFirst("\"id\": \"door_passenger\"", "\"id\": \"door_driver\"")))
         assertTrue("duração fora da faixa", refused(generic.replaceFirst("\"on_s\": 10", "\"on_s\": 0")))
         assertTrue("passo comum em movimento", refused(generic.replace("{ \"id\": \"economy_gauge\"", "{ \"id\": \"x\", \"title\": \"x\", \"phases\": [{ \"say\": \"x\", \"s\": 1 }] }, { \"id\": \"economy_gauge\"")))
-        assertTrue("passo do passageiro em grupo parado", refused(generic.replaceFirst("\"id\": \"door_driver\", \"title\": \"Porta do motorista\",", "\"id\": \"door_driver\", \"title\": \"Porta do motorista\", \"passenger\": true,")))
+        assertTrue("passo do passageiro em grupo parado", refused(generic.replaceFirst("\"id\": \"door_driver\", \"title\": \"驾驶员车门\",", "\"id\": \"door_driver\", \"title\": \"驾驶员车门\", \"passenger\": true,")))
         assertTrue("cor desconhecida", refused(generic.replace("\"color\": \"red\"", "\"color\": \"azul\"")))
         assertTrue("texto ilegível", refused("{"))
     }

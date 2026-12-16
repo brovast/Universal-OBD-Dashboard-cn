@@ -2,7 +2,7 @@
  {
   "arquivo": "fiat_uno_vivace_7gf.json",
   "id": "fiat_uno_vivace_7gf",
-  "carro": "Fiat Uno Vivace 1.0 Flex",
+  "carro": "菲亚特 Uno Vivace 1.0 Flex",
   "ano": "2012/2013",
   "motor": "Fire EVO 1.0 8V Flex (999 cm³)",
   "central": "Magneti Marelli IAW 7GF",
@@ -21,39 +21,39 @@
   },
   "luzes": [
    {
-    "nome": "Injeção (MIL)",
-    "fonte": "OBD ou CAN"
+    "nome": "发动机故障灯（MIL）",
+    "fonte": "OBD 或 CAN"
    },
    {
-    "nome": "Temperatura do motor",
+    "nome": "发动机温度",
     "fonte": "OBD"
    },
    {
-    "nome": "Carga da bateria",
-    "fonte": "OBD ou CAN"
+    "nome": "蓄电池充电",
+    "fonte": "OBD 或 CAN"
    },
    {
-    "nome": "Pressão do óleo",
+    "nome": "机油压力",
     "fonte": "CAN"
    },
    {
-    "nome": "Reserva",
-    "fonte": "CAN ou cálculo"
+    "nome": "备用油量",
+    "fonte": "CAN 或 计算"
    },
    {
-    "nome": "Eletroventilador ligado",
+    "nome": "电子风扇已开启",
     "fonte": "OBD"
    },
    {
-    "nome": "Farol ou lanterna acesos",
+    "nome": "前照灯或示宽灯已开启",
     "fonte": "CAN"
    },
    {
-    "nome": "Ar-condicionado ligado",
+    "nome": "空调已开启",
     "fonte": "CAN"
    },
    {
-    "nome": "Desembaçador traseiro ligado",
+    "nome": "后窗除雾已开启",
     "fonte": "CAN"
    }
   ],
@@ -63,12 +63,12 @@
  {
   "arquivo": "generic_obd2.json",
   "id": "generic_obd2",
-  "carro": "Veículo OBD-II Genérico",
+  "carro": "通用 OBD-II 车辆",
   "ano": null,
   "motor": null,
   "central": "SAE J1979",
   "protocolo": {
-   "nome": "Busca automática",
+   "nome": "自动搜索",
    "comando": "ATSP0"
   },
   "pids": 16,
@@ -78,16 +78,16 @@
   "can": null,
   "luzes": [
    {
-    "nome": "Injeção (MIL)",
+    "nome": "发动机故障灯（MIL）",
     "fonte": "OBD"
    },
    {
-    "nome": "Carga da bateria",
+    "nome": "蓄电池充电",
     "fonte": "OBD"
    },
    {
-    "nome": "Reserva",
-    "fonte": "cálculo"
+    "nome": "备用油量",
+    "fonte": "计算"
    }
   ],
   "pasta": null,

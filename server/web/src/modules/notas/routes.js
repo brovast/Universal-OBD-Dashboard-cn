@@ -29,7 +29,7 @@ export default function notasRoutes(app) {
     lastVersion: released[0]?.version,
   };
   app.get('/projeto/notas', async (_request, reply) => reply.view('modules/notas/views/notas.hbs', {
-    publicPage: true, repoUrl: REPO_URL, title: 'Notas do projeto', activeTab: 'notas',
+    publicPage: true, repoUrl: REPO_URL, title: '项目动态', activeTab: 'notas',
     pageCss: ['/modules/projeto/projeto.css', '/modules/notas/notas.css'], timeline, stats,
   }));
   // Endereço antigo, de quando a página era só do Super Admin

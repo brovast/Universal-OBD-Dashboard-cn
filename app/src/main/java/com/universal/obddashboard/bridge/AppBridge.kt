@@ -125,13 +125,13 @@ class AppBridge(private val activity: MainActivity) {
      */
     @JavascriptInterface
     fun calibrateBattery(multimeterV: Double): String {
-        if (!ObdForegroundService.isRunning) return "Comece a captura com o ESP32 ligado para calibrar."
+        if (!ObdForegroundService.isRunning) return "请先开启 ESP32 并开始采集后再校准。"
         val now = System.currentTimeMillis()
         val shown = TelemetryHub.state.value.value(com.universal.obddashboard.can.Slcan.ESP_BATT_V, now)
-            ?: return "O ESP32 ainda não mandou a tensão da bateria (precisa do divisor no D34 e do firmware 1.6 ou mais novo)."
+            ?: return "ESP32 尚未发送蓄电池电压（需要 D34 上的分压器及 1.6 或更新固件）。"
         val raw = shown / (AppSettings.batteryCalibration(activity)?.factor ?: 1.0)
         com.universal.obddashboard.telemetry.BatteryCalibration.problem(multimeterV, raw)?.let { return it }
-        val cal = com.universal.obddashboard.telemetry.BatteryCalibration.of(multimeterV, raw, now) ?: return "Não foi possível calibrar agora."
+        val cal = com.universal.obddashboard.telemetry.BatteryCalibration.of(multimeterV, raw, now) ?: return "当前无法校准。"
         AppSettings.setBatteryCalibration(activity, cal)
         return "ok"
     }
@@ -143,7 +143,7 @@ class AppBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun applyBatteryFactor(factor: Double, multimeterV: Double, espV: Double): String {
         val c = com.universal.obddashboard.telemetry.BatteryCalibration
-        if (!factor.isFinite() || factor !in c.MIN_FACTOR..c.MAX_FACTOR) return "Fator fora de ×${c.MIN_FACTOR} a ×${c.MAX_FACTOR}: confira a fiação antes de calibrar."
+        if (!factor.isFinite() || factor !in c.MIN_FACTOR..c.MAX_FACTOR) return "系数超出 ×${c.MIN_FACTOR} 至 ×${c.MAX_FACTOR}：校准前请检查接线。"
         AppSettings.setBatteryCalibration(activity, com.universal.obddashboard.telemetry.BatteryCalibration(Math.round(factor * 1000) / 1000.0, multimeterV, espV, System.currentTimeMillis()))
         return "ok"
     }
@@ -175,7 +175,7 @@ class AppBridge(private val activity: MainActivity) {
             "compass" -> TelemetryHub.ImuRequest.FORGET_COMPASS
             "phone" -> TelemetryHub.ImuRequest.FORGET_PHONE
             "speed" -> TelemetryHub.ImuRequest.FORGET_SPEED
-            else -> return "Opção inválida."
+            else -> return "选项无效。"
         }
         // Reaprender a velocidade recomeça também a sugestão do histórico (as leituras de antes eram de outro pneu)
         if (r == TelemetryHub.ImuRequest.FORGET_SPEED) AppSettings.setSpeedResetAt(activity, Vehicles.selectedId(activity), System.currentTimeMillis())
@@ -245,8 +245,8 @@ class AppBridge(private val activity: MainActivity) {
     /** A captura grava no veículo em que começou: trocar no meio misturaria os dados. */
     @JavascriptInterface
     fun selectVehicle(id: String): String = when {
-        ObdForegroundService.isRunning -> "Encerre a captura antes de trocar de veículo."
-        Vehicles.get(activity, id) == null -> "Veículo não encontrado."
+        ObdForegroundService.isRunning -> "更换车辆前请先结束采集。"
+        Vehicles.get(activity, id) == null -> "未找到车辆。"
         else -> {
             Vehicles.select(activity, id)
             // Hodômetro e consumo real mudam com o veículo: não espera a releitura de cada minuto
@@ -258,9 +258,9 @@ class AppBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun addVehicle(name: String, profileId: String, plate: String): String = try {
         when {
-            ObdForegroundService.isRunning -> throw IllegalStateException("Encerre a captura antes de trocar de veículo.")
-            name.isBlank() -> throw IllegalArgumentException("Informe o nome do veículo.")
-            Vehicles.all(activity).size >= MAX_VEHICLES -> throw IllegalStateException("Limite de $MAX_VEHICLES veículos atingido.")
+            ObdForegroundService.isRunning -> throw IllegalStateException("更换车辆前请先结束采集。")
+            name.isBlank() -> throw IllegalArgumentException("请输入车辆名称。")
+            Vehicles.all(activity).size >= MAX_VEHICLES -> throw IllegalStateException("已达到 $MAX_VEHICLES 辆车上限。")
         }
         ProfileParser.load(activity, profileId) // valida o perfil
         val v = Vehicles.add(activity, name, profileId, plate)
@@ -268,12 +268,12 @@ class AppBridge(private val activity: MainActivity) {
         activity.lifecycleScope.launch { activity.refreshTotalKm() }
         "ok"
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     @JavascriptInterface
     fun renameVehicle(name: String, plate: String): String {
-        if (name.isBlank()) return "Informe o nome do veículo."
+        if (name.isBlank()) return "请输入车辆名称。"
         Vehicles.update(activity, Vehicles.selected(activity).copy(name = name, plate = plate))
         return "ok"
     }
@@ -286,7 +286,7 @@ class AppBridge(private val activity: MainActivity) {
                 Vehicles.update(activity, Vehicles.selected(activity).copy(manufactureYear = fab, modelYear = mod))
                 "ok"
             },
-            onFailure = { it.message ?: "erro" },
+            onFailure = { it.message ?: "错误" },
         )
 
     @JavascriptInterface
@@ -295,7 +295,7 @@ class AppBridge(private val activity: MainActivity) {
         Vehicles.update(activity, Vehicles.selected(activity).copy(profileId = id))
         "ok"
     } catch (e: Exception) {
-        e.message ?: "erro"
+        e.message ?: "错误"
     }
 
     @JavascriptInterface
@@ -373,9 +373,9 @@ class AppBridge(private val activity: MainActivity) {
         val p = activity.currentProfile()
         val list = AppSettings.userAlarms(activity)
         return when {
-            output !in p.outputs -> "Sinal inválido."
-            !value.isFinite() -> "Informe o valor do alarme."
-            list.size >= UserAlarm.MAX_ALARMS -> "Limite de ${UserAlarm.MAX_ALARMS} alarmes atingido."
+            output !in p.outputs -> "信号无效。"
+            !value.isFinite() -> "请输入警报值。"
+            list.size >= UserAlarm.MAX_ALARMS -> "已达到 ${UserAlarm.MAX_ALARMS} 个警报上限。"
             else -> {
                 AppSettings.setUserAlarms(activity, list + UserAlarm(UUID.randomUUID().toString().take(8), output, above, value, critical))
                 "ok"
@@ -424,7 +424,7 @@ class AppBridge(private val activity: MainActivity) {
     /** Ajustes → Ao dirigir → Ouvir um exemplo: fala um aviso de atenção do jeito que sai no carro. */
     @JavascriptInterface
     fun testAlertVoice() {
-        AlertVoice.speak(activity, AlertSpeech.text(AlertLevel.WARNING, "Exemplo de aviso falado: temperatura alta (104 °C)."))
+        AlertVoice.speak(activity, AlertSpeech.text(AlertLevel.WARNING, "语音警报示例：温度过高（104 °C）。"))
     }
 
     /** Vale a partir da próxima captura. 0 = nunca encerrar por inatividade. */
@@ -464,13 +464,13 @@ class AppBridge(private val activity: MainActivity) {
         fun item(id: String, label: String, ok: Boolean, hint: String) =
             JSONObject().put("id", id).put("label", label).put("ok", ok).put("hint", hint)
         return JSONArray()
-            .put(item("bluetooth", "Permissão de Bluetooth", activity.hasBluetoothPermission(), "Necessária para falar com o adaptador OBD."))
-            .put(item("adapter", "Adaptador OBD pareado e escolhido", adapterFound, "Pareie o adaptador no Android (ou, se for BLE, procure-o em Conexões) e escolha-o em Bluetooth, abaixo."))
-            .put(item("notifications", "Notificações", activity.notificationsEnabled(), "Mostram que a captura está rodando e os alertas do motor."))
-            .put(item("location", "Localização (GPS)", activity.granted(Manifest.permission.ACCESS_FINE_LOCATION), "Trajeto, distância e velocidade pelo GPS."))
-            .put(item("bgLocation", "Localização \"o tempo todo\"", activity.hasBackgroundLocation(), "Mantém o GPS quando a captura começa sozinha."))
-            .put(item("battery", "Sem restrição de bateria", pm.isIgnoringBatteryOptimizations(activity.packageName), "Evita que o sistema corte a captura com a tela desligada. Na Xiaomi: Economia de bateria → Sem restrições e Início automático."))
-            .put(item("trigger", "Início automático pelo carro", AppSettings.extraTriggerDevices(ctx).isNotEmpty(), "Opcional: marque a multimídia do carro como gatilho em Bluetooth, abaixo."))
+            .put(item("bluetooth", "蓝牙权限", activity.hasBluetoothPermission(), "用于与 OBD 适配器通信。"))
+            .put(item("adapter", "已配对并选择 OBD 适配器", adapterFound, "请在 Android 中配对适配器（BLE 适配器请在“连接”中搜索），然后在下方“蓝牙”中选择。"))
+            .put(item("notifications", "通知", activity.notificationsEnabled(), "显示采集运行状态和发动机警报。"))
+            .put(item("location", "位置（GPS）", activity.granted(Manifest.permission.ACCESS_FINE_LOCATION), "通过 GPS 记录轨迹、距离和车速。"))
+            .put(item("bgLocation", "位置“始终允许”", activity.hasBackgroundLocation(), "自动开始采集时保持 GPS 运行。"))
+            .put(item("battery", "电池不受限制", pm.isIgnoringBatteryOptimizations(activity.packageName), "避免系统在息屏时中断采集。小米设备：省电策略 → 无限制，并开启自启动。"))
+            .put(item("trigger", "车辆自动启动", AppSettings.extraTriggerDevices(ctx).isNotEmpty(), "可选：在下方“蓝牙”中将车载多媒体设为触发设备。"))
             .toString()
     }
 
@@ -501,7 +501,7 @@ class AppBridge(private val activity: MainActivity) {
         val scanner = BleScanner(activity)
         scanner.missingPermission()?.let { p ->
             activity.runOnUiThread { activity.requestPermission(p) }
-            throw java.io.IOException("Permita \"Aparelhos por perto\" e toque em Procurar de novo.")
+            throw java.io.IOException("请允许“附近的设备”权限，然后再次点击搜索。")
         }
         val list = scanner.scan()
         JSONObject().put(

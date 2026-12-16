@@ -67,7 +67,7 @@
       .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
       .then(function (res) {
         if (!res.ok) {
-          showError(res.data.error || 'Não foi possível adicionar. Tente de novo.');
+          showError(res.data.error || '无法添加，请重试。');
           return;
         }
         changed = true;
@@ -77,7 +77,7 @@
         step('wait');
         poll(res.data.id);
       })
-      .catch(function () { showError('Sem conexão com o painel. Tente de novo.'); })
+      .catch(function () { showError('无法连接面板，请重试。'); })
       .then(function () { button.disabled = false; });
   }, true);
 

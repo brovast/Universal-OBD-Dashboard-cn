@@ -1,12 +1,12 @@
-{{#> pageHeader title="Dispositivos" icon="fa-mobile-screen" subtitle="Veículos que enviam dados ao painel"}}
+{{#> pageHeader title="设备" icon="fa-mobile-screen" subtitle="向面板发送数据的车辆"}}
   {{#if (canManage user)}}
-  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#add-device-modal"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Adicionar dispositivo</button>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#add-device-modal"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>添加设备</button>
   {{/if}}
 {{/pageHeader}}
 {{> formError}}
 {{#if vehicles.length}}
 <section class="mb-4" aria-labelledby="fleet-title">
-  <h2 class="visually-hidden" id="fleet-title">Veículos</h2>
+  <h2 class="visually-hidden" id="fleet-title">车辆</h2>
   <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-3">
     {{#each vehicles}}
     <div class="col">
@@ -20,18 +20,18 @@
           <span class="badge text-bg-{{status.tone}}">{{#if status.live}}<span class="live-dot" aria-hidden="true"></span>{{/if}}{{status.label}}</span>
         </header>
         <dl class="vehicle-card-stats">
-          <div><dt>Falhas ativas</dt><dd class="font-telemetry{{#if dtcCount}} text-danger{{/if}}">{{dtcCount}}</dd></div>
-          <div><dt>Consumo real</dt><dd class="font-telemetry">{{#if avgKmPerL}}{{num avgKmPerL 1}} <small>km/l</small>{{else}}—{{/if}}</dd></div>
-          <div><dt>Gasto em {{../monthLabel}}</dt><dd class="font-telemetry">{{brl monthCost}}</dd></div>
-          <div><dt>Hodômetro{{#if odometerFromFuelUp}} <span class="fw-normal">(no último abastecimento)</span>{{/if}}</dt><dd class="font-telemetry">{{#if odometerKm}}{{num odometerKm 0}} <small>km</small>{{else}}—{{/if}}</dd></div>
-          <div><dt>Autonomia até a reserva</dt><dd class="font-telemetry">{{#if computer.rangeReserveKm}}{{num computer.rangeReserveKm 0}} <small>km</small>{{else}}—{{/if}}{{#if computer.rangeEmptyKm}} <small class="text-body-secondary">· vazio {{num computer.rangeEmptyKm 0}}</small>{{/if}}</dd></div>
-          <div><dt>Desde o abastecimento</dt><dd class="font-telemetry">{{#if computer.fuelUpKmPerL}}{{num computer.fuelUpKmPerL 1}} <small>km/l</small>{{else}}—{{/if}}{{#if computer.fuelUpKm}} <small class="text-body-secondary">· {{num computer.fuelUpKm 0}} km</small>{{/if}}</dd></div>
+          <div><dt>活跃故障</dt><dd class="font-telemetry{{#if dtcCount}} text-danger{{/if}}">{{dtcCount}}</dd></div>
+          <div><dt>实测油耗</dt><dd class="font-telemetry">{{#if avgKmPerL}}{{num avgKmPerL 1}} <small>km/l</small>{{else}}—{{/if}}</dd></div>
+          <div><dt>{{../monthLabel}} 支出</dt><dd class="font-telemetry">{{brl monthCost}}</dd></div>
+          <div><dt>里程表{{#if odometerFromFuelUp}} <span class="fw-normal">（最近一次加油）</span>{{/if}}</dt><dd class="font-telemetry">{{#if odometerKm}}{{num odometerKm 0}} <small>km</small>{{else}}—{{/if}}</dd></div>
+          <div><dt>到备用油量的续航</dt><dd class="font-telemetry">{{#if computer.rangeReserveKm}}{{num computer.rangeReserveKm 0}} <small>km</small>{{else}}—{{/if}}{{#if computer.rangeEmptyKm}} <small class="text-body-secondary">· 耗尽 {{num computer.rangeEmptyKm 0}}</small>{{/if}}</dd></div>
+          <div><dt>自上次加油以来</dt><dd class="font-telemetry">{{#if computer.fuelUpKmPerL}}{{num computer.fuelUpKmPerL 1}} <small>km/l</small>{{else}}—{{/if}}{{#if computer.fuelUpKm}} <small class="text-body-secondary">· {{num computer.fuelUpKm 0}} km</small>{{/if}}</dd></div>
         </dl>
-        {{#if computer}}<p class="vehicle-card-note"><i class="fa-solid fa-gauge-simple me-1" aria-hidden="true"></i>Computador de bordo {{computerAgo}}</p>{{/if}}
+        {{#if computer}}<p class="vehicle-card-note"><i class="fa-solid fa-gauge-simple me-1" aria-hidden="true"></i>行车电脑 {{computerAgo}}</p>{{/if}}
         <footer class="vehicle-card-actions">
-          <a class="btn btn-primary btn-sm" href="/dispositivos/{{id}}"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Detalhes</a>
-          <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{id}}"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>Painel do veículo</a>
-          {{#if dtcCount}}<a class="btn btn-outline-danger btn-sm" href="/dispositivos/{{id}}#falhas"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Falhas</a>{{/if}}
+          <a class="btn btn-primary btn-sm" href="/dispositivos/{{id}}"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>详情</a>
+          <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{id}}"><i class="fa-solid fa-gauge-high me-1" aria-hidden="true"></i>车辆仪表盘</a>
+          {{#if dtcCount}}<a class="btn btn-outline-danger btn-sm" href="/dispositivos/{{id}}#falhas"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>故障</a>{{/if}}
           {{#if maintenanceLabel}}<a class="btn btn-sm {{#if maintenanceDue}}btn-outline-danger{{else}}btn-outline-warning{{/if}}" href="/dispositivos/{{id}}#manutencao"><i class="fa-solid fa-wrench me-1" aria-hidden="true"></i>{{maintenanceLabel}}</a>{{/if}}
         </footer>
       </article>
@@ -39,44 +39,44 @@
     {{/each}}
   </div>
 </section>
-<h2 class="h6 text-body-secondary mb-2">Todos os dispositivos</h2>
+<h2 class="h6 text-body-secondary mb-2">全部设备</h2>
 {{/if}}
 {{#if devices.length}}
 {{#> dataTable}}
     <thead class="table-dark">
-      <tr><th>Nome</th>{{#if (eq user.role "superadmin")}}<th>Conta</th>{{/if}}<th>Situação</th><th>Último envio</th><th>ID da instalação</th><th scope="col" class="text-center">Ação</th></tr>
+      <tr><th>名称</th>{{#if (eq user.role "superadmin")}}<th>账户</th>{{/if}}<th>状态</th><th>上次发送</th><th>安装 ID</th><th scope="col" class="text-center">操作</th></tr>
     </thead>
     <tbody>
       {{#each devices}}
       <tr>
-        <td data-label="Nome" class="text-break">{{name}}</td>
-        {{#if (eq ../user.role "superadmin")}}<td data-label="Conta">{{owner}}</td>{{/if}}
-        <td data-label="Situação">
-          {{#if revokedAt}}<span class="badge text-bg-secondary">Revogado</span>
-          {{else if pairedAt}}<span class="badge text-bg-success">Pareado</span>
-          {{else}}<span class="badge text-bg-warning">Aguardando pareamento</span>{{/if}}
+        <td data-label="名称" class="text-break">{{name}}</td>
+        {{#if (eq ../user.role "superadmin")}}<td data-label="账户">{{owner}}</td>{{/if}}
+        <td data-label="状态">
+          {{#if revokedAt}}<span class="badge text-bg-secondary">已吊销</span>
+          {{else if pairedAt}}<span class="badge text-bg-success">已配对</span>
+          {{else}}<span class="badge text-bg-warning">等待配对</span>{{/if}}
         </td>
-        <td data-label="Último envio">{{date lastSeenAt}}</td>
-        <td data-label="ID da instalação" class="small text-body-secondary font-monospace text-break">{{installationId}}</td>
+        <td data-label="上次发送">{{date lastSeenAt}}</td>
+        <td data-label="安装 ID" class="small text-body-secondary font-monospace text-break">{{installationId}}</td>
         <td class="table-actions text-center">
-          {{#if pairedAt}}<a class="btn btn-primary btn-sm" href="/dispositivos/{{id}}" title="Visualizar" aria-label="Visualizar {{name}}"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
-          <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{id}}" title="Painel do veículo" aria-label="Painel do veículo de {{name}}"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></a>{{/if}}
+          {{#if pairedAt}}<a class="btn btn-primary btn-sm" href="/dispositivos/{{id}}" title="查看" aria-label="查看 {{name}}"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>
+          <a class="btn btn-outline-primary btn-sm" href="/painel-veiculo?dispositivo={{id}}" title="车辆仪表盘" aria-label="{{name}} 的车辆仪表盘"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></a>{{/if}}
           {{#if (canManage ../user)}}
           {{#unless revokedAt}}
           {{#if pairedAt}}
-          <form method="post" action="/dispositivos/{{id}}/novo-codigo" class="d-inline" data-confirm="Gerar um novo código de pareamento para {{name}}? Use para trocar de celular ou reinstalar o app sem perder o histórico. Quando o app novo parear, o atual deixa de enviar dados." data-confirm-label="Gerar código" data-confirm-tone="primary">
+          <form method="post" action="/dispositivos/{{id}}/novo-codigo" class="d-inline" data-confirm="为 {{name}} 生成新的配对码？用于更换手机或重装应用而不丢失历史记录。新应用配对后，当前应用将停止发送数据。" data-confirm-label="生成配对码" data-confirm-tone="primary">
             <input type="hidden" name="_csrf" value="{{../csrf}}">
-            <button class="btn btn-outline-primary btn-sm" type="submit" title="Novo código de pareamento" aria-label="Novo código de pareamento para {{name}}"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></button>
+            <button class="btn btn-outline-primary btn-sm" type="submit" title="新配对码" aria-label="为 {{name}} 生成新配对码"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></button>
           </form>
           {{/if}}
-          <form method="post" action="/dispositivos/{{id}}/revogar" class="d-inline" data-confirm="Revogar {{name}}? O aparelho deixa de enviar dados." data-confirm-label="Revogar" data-confirm-tone="warning">
+          <form method="post" action="/dispositivos/{{id}}/revogar" class="d-inline" data-confirm="吊销 {{name}}？该设备将停止发送数据。" data-confirm-label="吊销" data-confirm-tone="warning">
             <input type="hidden" name="_csrf" value="{{../csrf}}">
-            <button class="btn btn-outline-warning btn-sm" type="submit">Revogar</button>
+            <button class="btn btn-outline-warning btn-sm" type="submit">吊销</button>
           </form>
           {{/unless}}
-          <form method="post" action="/dispositivos/{{id}}/excluir" class="d-inline" data-confirm="Apagar {{name}} e toda a sua telemetria? Não tem como desfazer." data-confirm-label="Apagar" data-confirm-tone="danger">
+          <form method="post" action="/dispositivos/{{id}}/excluir" class="d-inline" data-confirm="删除 {{name}} 及其全部遥测数据？此操作无法撤销。" data-confirm-label="删除" data-confirm-tone="danger">
             <input type="hidden" name="_csrf" value="{{../csrf}}">
-            <button class="btn btn-outline-danger btn-sm" type="submit">Apagar com dados</button>
+            <button class="btn btn-outline-danger btn-sm" type="submit">删除并清除数据</button>
           </form>
         {{/if}}
         </td>
@@ -84,10 +84,10 @@
       {{/each}}
     </tbody>
 {{/dataTable}}
-{{> pagination pager=pager label="Páginas de dispositivos"}}
+{{> pagination pager=pager label="设备分页"}}
 {{else}}
 <div class="card">
-  {{#if (canManage user)}}{{> emptyState icon="fa-mobile-screen" title="Nenhum dispositivo ainda" text="Toque em Adicionar dispositivo para gerar o código de pareamento e ligar o app."}}{{else}}{{> emptyState icon="fa-mobile-screen" title="Nenhum dispositivo ainda" text="Quando o dono da conta parear um celular, ele aparece aqui."}}{{/if}}
+  {{#if (canManage user)}}{{> emptyState icon="fa-mobile-screen" title="尚无设备" text="点击“添加设备”生成配对码并连接应用。"}}{{else}}{{> emptyState icon="fa-mobile-screen" title="尚无设备" text="账户所有者配对手机后，设备会显示在这里。"}}{{/if}}
 </div>
 {{/if}}
 
@@ -96,44 +96,44 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title h5" id="add-device-title">Adicionar dispositivo</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        <h2 class="modal-title h5" id="add-device-title">添加设备</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
       </div>
       <div class="modal-body">
         <div id="add-device-step-form">
           <div class="alert alert-danger" id="add-device-error" role="alert" hidden></div>
           <form method="post" action="/dispositivos" id="add-device-form" data-validate>
             <input type="hidden" name="_csrf" value="{{csrf}}">
-            <label class="form-label fw-semibold required-mark" for="name">Nome do dispositivo</label>
-            <input class="form-control" id="name" name="name" placeholder="Ex.: celular do carro" maxlength="60" required>
+            <label class="form-label fw-semibold required-mark" for="name">设备名称</label>
+            <input class="form-control" id="name" name="name" placeholder="例如：车载手机" maxlength="60" required>
           </form>
         </div>
         <div id="add-device-step-wait" class="text-center" hidden>
-          <p class="text-body-secondary mb-2">Código de pareamento</p>
+          <p class="text-body-secondary mb-2">配对码</p>
           <p class="pairing-code font-monospace mb-2" id="add-device-code"></p>
-          <p class="small text-body-secondary">Vale por <span id="add-device-minutes"></span> minutos, uma única vez.</p>
+          <p class="small text-body-secondary">有效期 <span id="add-device-minutes"></span> 分钟，仅可使用一次。</p>
           <ol class="text-start small">
-            <li>No app, abra <strong>Ajustes → Conexões → Telemetria remota</strong>.</li>
-            <li>Informe o endereço <strong class="text-break">{{serverUrl}}</strong> e o código acima.</li>
-            <li>Toque em <strong>Parear</strong>.</li>
+            <li>在应用中打开 <strong>设置 → 连接 → 远程遥测</strong>。</li>
+            <li>输入地址 <strong class="text-break">{{serverUrl}}</strong> 和上方配对码。</li>
+            <li>点击 <strong>配对</strong>。</li>
           </ol>
           <div class="d-flex justify-content-center align-items-center gap-2" role="status">
             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-            <span>Aguardando o app se conectar…</span>
+            <span>正在等待应用连接…</span>
           </div>
         </div>
         <div id="add-device-step-done" class="text-center" role="status" hidden>
           <i class="fa-solid fa-circle-check fa-3x text-success mb-3" aria-hidden="true"></i>
-          <p class="mb-0 fw-semibold">Dispositivo conectado.</p>
+          <p class="mb-0 fw-semibold">设备已连接。</p>
         </div>
         <div id="add-device-step-expired" class="text-center" role="status" hidden>
           <i class="fa-solid fa-clock fa-3x text-warning mb-3" aria-hidden="true"></i>
-          <p class="mb-0">O código venceu. Feche e adicione de novo.</p>
+          <p class="mb-0">配对码已过期。请关闭后重新添加。</p>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" id="add-device-cancel" data-bs-dismiss="modal">Fechar</button>
-        <button type="submit" form="add-device-form" class="btn btn-primary" id="add-device-submit">Adicionar</button>
+        <button type="button" class="btn btn-outline-secondary" id="add-device-cancel" data-bs-dismiss="modal">关闭</button>
+        <button type="submit" form="add-device-form" class="btn btn-primary" id="add-device-submit">添加</button>
         <button type="button" class="btn btn-success" id="add-device-ok" data-bs-dismiss="modal" hidden>OK</button>
       </div>
     </div>

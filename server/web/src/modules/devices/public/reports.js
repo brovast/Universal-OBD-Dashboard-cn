@@ -30,7 +30,7 @@
           },
         ].concat(data.avg ? [{
           type: 'line',
-          label: 'Média',
+          label: '平均',
           data: data.labels.map(function () { return data.avg; }),
           borderColor: muted,
           borderDash: [6, 4],
