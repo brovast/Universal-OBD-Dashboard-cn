@@ -16,6 +16,46 @@
   ]
  },
  {
+  "version": "0.9.131-cn.1",
+  "date": "2026-12-16",
+  "sections": [
+   {
+    "kind": "other",
+    "title": "新增",
+    "items": [
+     {
+      "title": "简体中文界面。",
+      "text": "App 与 Web 面板的全部用户界面完成简体中文汉化。"
+     },
+     {
+      "title": "Fork 发布流水线。",
+      "text": "新增 GitHub Actions 流水线，执行单元测试、Lint 与 R8 优化的 assembleSmoke 构建，并通过 cn-v* 标签发布 APK 与 SHA-256 校验文件。"
+     }
+    ]
+   },
+   {
+    "kind": "other",
+    "title": "变更",
+    "items": [
+     {
+      "title": "测试与镜像同步。",
+      "text": "同步更新与中文本地化相关的测试及镜像资源。"
+     }
+    ]
+   },
+   {
+    "kind": "other",
+    "title": "说明",
+    "items": [
+     {
+      "title": "",
+      "text": "本版本使用仓库内置调试签名（R8 优化的 assembleSmoke），无法覆盖安装上游发布签名 APK；需先卸载上游版本再安装，卸载会清除本地数据，请先备份。"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "version": "0.9.131",
   "date": "2026-12-15",
   "sections": [

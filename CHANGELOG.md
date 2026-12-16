@@ -9,6 +9,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Alterado
 - **Painel: área Veículos.** `/projeto/veiculos` mostra um card por carro mapeado (carro, ano, central, rede, sinais confirmados e pendentes, bits não verificados, medidas certas e a data da última conferência) e cada carro tem a sua página em `/projeto/veiculos/<carro>`, com as abas Resumo, Perfil, Mapa da rede, Medidas, Ligação (pinos do conector OBD, velocidade, transceptor e a placa 3D) e Notas do carro (o README da pasta, com as imagens). Tudo sai da pasta do carro: ficha nova em `veiculo.json`, copiada com as notas e a ligação por `server/web/scripts/veiculos.mjs`, e o mapa por `tools/can-capture/mapa_conferencia.py`, agora para todas as pastas (o inventário é opcional). O Mapa de conferência virou as abas Mapa da rede e Medidas, e `/projeto/conferencia` leva para lá; o menu troca "Conferência" por "Veículos"; a galeria de perfis abre a página do carro. Modelos em `veiculos/_modelo/` (`veiculo.json` e `mapa-conferencia.json`).
 
+## [0.9.131-cn.1] - 2026-12-16
+
+### 新增
+- **简体中文界面。** App 与 Web 面板的全部用户界面完成简体中文汉化。
+- **Fork 发布流水线。** 新增 GitHub Actions 流水线，执行单元测试、Lint 与 R8 优化的 `assembleSmoke` 构建，并通过 `cn-v*` 标签发布 APK 与 SHA-256 校验文件。
+
+### 变更
+- **测试与镜像同步。** 同步更新与中文本地化相关的测试及镜像资源。
+
+### 说明
+- 本版本使用仓库内置调试签名（R8 优化的 `assembleSmoke`），无法覆盖安装上游发布签名 APK；需先卸载上游版本再安装，卸载会清除本地数据，请先备份。
+
 ## [0.9.131] - 2026-12-15
 
 ### Adicionado

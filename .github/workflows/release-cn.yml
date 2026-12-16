@@ -1,0 +1,109 @@
+name: Release CN
+
+# 简体中文 fork 发布流水线。上游 release.yml 依赖签名 secrets，此处不复用也不改动；
+# 本流水线使用仓库内置调试签名的 R8 优化 assembleSmoke 产物，仅在 cn-v* 标签上发布。
+on:
+  push:
+    tags: ['cn-v*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-cn-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+
+      - name: Testes, lint e APK otimizado (R8)
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleSmoke --console=plain
+
+      - name: Conferir tag e versionName
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME#cn-v}"
+          NAME="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)"
+          if [ "$TAG" != "$NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME não confere com versionName '$NAME' em app/build.gradle.kts"
+            exit 1
+          fi
+
+      - name: Preparar APK e SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="app/build/outputs/apk/smoke/app-smoke.apk"
+          test -f "$SRC"
+          APK="universal-obd-dashboard-${GITHUB_REF_NAME}.apk"
+          cp "$SRC" "$APK"
+          sha256sum "$APK" > "${APK}.sha256"
+          sha256sum -c "${APK}.sha256"
+          {
+            echo "APK_NAME=$APK"
+          } >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: universal-obd-dashboard-cn
+          path: |
+            ${{ env.APK_NAME }}
+            ${{ env.APK_NAME }}.sha256
+          if-no-files-found: error
+
+      - name: Extrair notas do CHANGELOG
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'cn-v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#cn-v}"
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on && /^\[[^]]+\]: / { exit }
+            on { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::Seção '## [$VERSION]' não encontrada no CHANGELOG.md"
+            exit 1
+          fi
+          cat >> "$RUNNER_TEMP/notes.md" <<'EOF'
+
+          ---
+
+          > **注意：** 本发布由 Universal-OBD-Dashboard-cn fork 构建，APK 使用仓库内置调试签名的 R8 优化 `assembleSmoke` 变体，并非上游发布签名。由于签名证书不同，无法在保留数据的情况下覆盖安装上游已发布的 APK；请先卸载上游版本再安装（卸载会清除本地行程与设置，请先备份）。
+          EOF
+
+      - name: Publicar no GitHub Releases
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'cn-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" "$APK_NAME" "${APK_NAME}.sha256" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md"
